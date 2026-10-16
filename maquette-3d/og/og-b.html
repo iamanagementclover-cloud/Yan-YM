@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>OG B — Logo</title>
+<link rel="stylesheet" href="../../css/fonts.css">
+<style>
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 1200px; height: 630px; overflow: hidden; background: #03050c; }
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: 'Space Grotesk', sans-serif; color: #f2f7ff; background: #04040f; }
+/* l'objet en verre à droite, le bloc logo à gauche */
+.plate { position: absolute; inset: 0; background: url('plate-violet.png') no-repeat; background-size: 1500px 788px;
+  background-position: 170px -80px; opacity: 1; filter: saturate(1.2); }
+.card::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(4,4,15,.92) 0%, rgba(4,4,15,.7) 48%, rgba(4,4,15,0) 78%), radial-gradient(70% 90% at 50% 50%, transparent 40%, rgba(4,4,15,.7)); }
+.inner { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-right: 330px; }
+.logo { width: 560px; height: auto; filter: drop-shadow(0 0 40px rgba(59,107,253,.45)); }
+h1 { margin-top: 24px; font-weight: 400; font-size: 30px; max-width: 640px; letter-spacing: -0.01em; color: #e9eef8; }
+.chips { margin-top: 26px; display: flex; gap: 12px; }
+.chips span { padding: 10px 20px; border-radius: 999px; font-size: 16px; letter-spacing: .04em; color: #eef2fa;
+  border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); }
+.url { position: absolute; bottom: 34px; left: 0; right: 330px; z-index: 1; text-align: center; font-size: 16px; letter-spacing: .22em; text-transform: uppercase; color: #8f9ab3; }
+</style></head>
+<body><div class="card"><div class="plate"></div><div class="inner">
+  <img class="logo" src="../../assets/yan-agency-logo-neon.png" alt="">
+  <h1>Sites web, logiciels &amp; automatisations IA</h1>
+  <div class="chips"><span>Design 3D premium</span><span>Livré en 2 semaines</span><span>FR · EN</span></div>
+</div><div class="url">yan-ym.web.app</div></div></body></html>
