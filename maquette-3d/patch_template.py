@@ -1,0 +1,188 @@
+"""Greffe les sections YAN AGENCY sur le fork du template Premium 3D Glass.
+
+    python -X utf8 patch_template.py
+
+Idempotent : repart toujours de index.html.orig / app.js.orig.
+"""
+import pathlib
+import re
+import shutil
+
+HERE = pathlib.Path(__file__).resolve().parent
+TPL = HERE / 'template'
+SOURCE = HERE.parent / 'index-backup-avant-3d-glass.html'   # ancien site : icônes des secteurs
+WA = 'https://wa.me/261321926659?text=' + 'Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet.'
+
+WA_ICON = ('<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>')
+CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+
+
+def metier_items():
+    html = SOURCE.read_text(encoding='utf-8')
+    block = re.search(r'<div class="marquee-set">(.*?)</div>', html[html.index('marquee-metiers'):], re.S).group(1)
+    return re.findall(r'<span class="metier-item">.*?</span>', block, re.S)
+
+
+SERVICES = [
+    ('sites-professionnels', 'Sites vitrines', "Un design sur mesure, rapide sur mobile, construit pour transformer chaque visite en prise de contact.", ['Design personnalisé', 'Mobile-first', 'SEO inclus'], 'site-web-madagascar'),
+    ('ecommerce-reservation', 'E-commerce & réservation', "Catalogue, panier, commande WhatsApp ou paiement en ligne : vos clients achètent sans friction.", ['Catalogue', 'Commande WhatsApp', 'Suivi des commandes'], 'boutique-en-ligne'),
+    ('gestion-stocks', 'Gestion des stocks', "Seuils d'alerte et prévisions par IA : vous anticipez les ruptures au lieu de les subir.", ["Seuils d'alerte", 'Alerte IA', 'Multi-produits'], 'orbit'),
+    ('devis-facturation', 'Devis & facturation', "Factures numérotées automatiquement, reçus scannés par IA, trésorerie suivie en temps réel.", ['Scan IA', 'Numérotation auto', 'Trésorerie'], 'orbit'),
+    ('gestion-entreprise', "Gestion d'entreprise", "Clients, fournisseurs et rapports réunis dans un tableau de bord unique et lisible.", ['Clients & fournisseurs', 'Rapports'], 'orbit'),
+    ('ia-automatisation', 'Automatisation & IA', "Des automatisations concrètes qui libèrent vos équipes des tâches à faible valeur.", ['Assistant IA', 'Workflows', 'Gain de temps'], 'automatisation'),
+]
+
+PROJECTS = [
+    ('maxi-market', 'Maxi Market', 'E-commerce', "Courses en ligne : commande sur le site ou par WhatsApp, livraison en moins de 3 h.", 'https://maximarket.mg/fr', ''),
+    ('fleur-dylang', "Hôtel Fleur d'Ylang", 'Hôtellerie', "Site vitrine d'un boutique-hôtel, au service d'une expérience de charme.", 'https://www.hotelfleurdylang-nosybe.com/home', ''),
+    ('vaovao-hotel', 'VaoVao Hotel', 'Hôtellerie', "Hébergement familial en bord de mer : chambres et appartements présentés pour déclencher la réservation.", 'https://www.vaovaohotel.com', ''),
+    ('immersion-evasion', 'Immersion Evasion', 'Agence de voyage', "Retraites immersives bien-être et culture, racontées avec soin.", 'https://www.immersion-evasion.com', ' invert'),
+    ('nosy-mitsio', 'Nosy Mitsio', 'Tourisme', "Excursions et séjours premium dans un archipel préservé, réservables en quelques clics.", 'https://www.nosymitsio.com', ''),
+    ('akonba-kite', 'Akomba Kite', 'Tourisme & sport', "École de kitesurf certifiée IKO : cours, location et réservation en ligne.", 'https://www.kitesurfnosybe.com/fr', ''),
+    ('bat-store', "Bat'Store", 'Quincaillerie', "Quincaillerie en ligne : outillage, plomberie et électricité livrés rapidement.", 'https://bat-store.com', ''),
+]
+
+PRODUCTS = [
+    ('lemon', 'Lemon', 'Logiciel hôtelier PMS & POS', "Réservations, chambres, restaurant et facturation réunis dans une seule application, pour petits comme grands hôtels."),
+    ('orbit', 'Orbit', 'Caisse intelligente', "Caisse, stock, comptabilité, RH et CRM pilotés par l'IA, pensés pour les commerces et les PME."),
+    ('mahay-ia', 'Mahay IA', "Formation à l'IA", "123 leçons en français, sans jargon, pour maîtriser l'intelligence artificielle au quotidien."),
+    ('jarvis', 'Jarvis', 'Employé IA', "Traite vos e-mails, relance vos clients et gère l'administratif 24 h/24, connecté à vos outils."),
+]
+
+ENGAGEMENTS = ['Design réellement sur mesure', 'Sites rapides sur mobile', 'Livraison en 2 semaines maximum',
+               'Accompagnement après le lancement', 'Communication claire, sans jargon', 'Solutions évolutives dans le temps']
+
+STEPS = [
+    ('01', 'Nous écoutons votre projet', "Un premier échange pour comprendre votre activité, vos objectifs et votre budget. Vous repartez avec une vision claire."),
+    ('02', 'Nous cadrons la solution', "Structure, design et fonctionnalités sont définis et validés avec vous avant la moindre ligne de code."),
+    ('03', 'Nous livrons en 2 semaines', "Développement, tests et mise en ligne dans le délai annoncé, puis un accompagnement pour bien démarrer."),
+]
+
+
+def head(eyebrow, title, lead=''):
+    lead_html = f'<p class="yx-lead">{lead}</p>' if lead else ''
+    return (f'<div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>{eyebrow}</p>'
+            f'<h2 class="yx-title">{title}</h2>{lead_html}</div>')
+
+
+def extras():
+    out = ['<div class="yx" id="yx">']
+    # bandeau secteurs
+    out.append('<section class="yx-band" aria-label="Secteurs accompagnés"><p class="yx-band-label">Secteurs accompagnés</p>'
+               '<div class="mq"><div class="mq-track" style="--mq-dur:42s"><div class="mq-set">'
+               + ''.join(metier_items()) + '</div></div></div></section>')
+    # services
+    cards = ''.join(
+        f'<article class="svc"><div class="svc-thumb"><img src="./assets/yan/services/{img}.jpg" alt="" loading="lazy"></div>'
+        f'<div class="svc-body"><h3>{t}</h3><p>{p}</p><div class="svc-tags">{"".join(f"<span>{x}</span>" for x in tags)}</div>'
+        f'<button type="button" class="yx-link" data-sol="{sol}">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article>'
+        for img, t, p, tags, sol in SERVICES)
+    out.append(f'<section class="yx-sec" id="expertises">{head("Expertises", "Tout ce dont votre activité<br>a besoin pour grandir.", "Du site vitrine au logiciel sur mesure, chaque solution répond à un enjeu concret : vendre, organiser, gagner du temps.")}<div class="svc-grid">{cards}</div></section>')
+    # video
+    out.append('<section class="yx-video" aria-label="Présentation vidéo"><video id="yxVideo" src="./assets/yan/presentation.mp4" autoplay muted loop playsinline preload="metadata"></video>'
+               '<button type="button" class="yx-mute" id="yxMute" aria-label="Activer le son">Son <span>off</span></button></section>')
+    # réalisations
+    projs = ''.join(
+        f'<article class="proj" style="background-image:url(\'./assets/yan/shots/{slug}.jpg\')">'
+        f'<div class="proj-logo"><img class="{cls.strip()}" src="./assets/yan/logos/{slug}.png" alt="{name}" loading="lazy"></div>'
+        f'<span class="chip">{tag}</span><h3>{name}</h3><p>{desc}</p>'
+        f'<a class="yx-link" href="{url}" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article>'
+        for slug, name, tag, desc, url, cls in PROJECTS)
+    out.append(f'<section class="yx-sec yx-full" id="realisations">{head("Réalisations", "Ils nous confient<br>leur présence en ligne.", "Hôtellerie, tourisme, e-commerce : chaque projet est mené de bout en bout, du cahier des charges à la mise en ligne.")}'
+               f'<div class="mq mq-cards"><div class="mq-track" style="--mq-dur:48s"><div class="mq-set">{projs}</div></div></div></section>')
+    # solutions
+    out.append(f'<section class="yx-sec" id="solutions">{head("Solutions", "Une solution adaptée<br>à chaque activité.", "Sites, logiciels, formation, automatisation : des réponses éprouvées aux enjeux concrets de chaque secteur.")}<div class="sol-grid" id="solGrid"></div></section>')
+    # produits
+    prods = ''.join(
+        f'<article class="prod"><div class="prod-logo"><img src="./assets/yan/logos/{slug}.png" alt="{name}" loading="lazy"></div>'
+        f'<p class="prod-kicker">{kick}</p><p>{desc}</p>'
+        f'<button type="button" class="yx-link" data-sol="{slug}">Découvrir {name} <span aria-hidden="true">&#8599;</span></button></article>'
+        for slug, name, kick, desc in PRODUCTS)
+    out.append(f'<section class="yx-sec yx-full" id="produits">{head("Nos logiciels", "Des produits maison,<br>éprouvés sur le terrain.", "Conçus et maintenus par YAN AGENCY, utilisés chaque jour par de vraies entreprises.")}'
+               f'<div class="mq mq-cards mq-reverse"><div class="mq-track" style="--mq-dur:40s"><div class="mq-set">{prods}</div></div></div></section>')
+    # engagements
+    eng = ''.join(f'<li>{CHECK}{e}</li>' for e in ENGAGEMENTS)
+    out.append(f'<section class="yx-sec" id="engagements">{head("Engagements", "Une technologie soignée,<br>simple à utiliser.")}<ul class="eng">{eng}</ul></section>')
+    # méthode
+    steps = ''.join(f'<li class="step"><span class="step-num">{n}</span><h3>{t}</h3><p>{p}</p></li>' for n, t, p in STEPS)
+    out.append(f'<section class="yx-sec" id="methode">{head("Méthode", "Une méthode claire,<br>sans mauvaise surprise.")}<ol class="steps">{steps}</ol></section>')
+    # bandeau CTA
+    out.append(f'<section class="yx-cta"><div class="yx-cta-inner"><h2>Votre projet mérite<br>un partenaire fiable.</h2>'
+               f'<div class="yx-cta-actions"><a class="yx-btn yx-btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON}Écrire sur WhatsApp</a>'
+               f'<a class="yx-btn yx-btn-ghost" href="#contact" data-go="contact">Envoyer une demande</a></div></div></section>')
+    out.append('</div>')
+    return '\n'.join(out)
+
+
+def patch_html():
+    orig = TPL / 'index.html.orig'
+    if not orig.exists():
+        shutil.copyfile(TPL / 'index.html', orig)
+    html = orig.read_text(encoding='utf-8')
+    html = html.replace('<link rel="stylesheet" href="./css/styles.css?v={{VERSION}}">',
+                        '<link rel="stylesheet" href="./css/styles.css?v={{VERSION}}">\n'
+                        '<link rel="stylesheet" href="./css/yan.css?v={{VERSION}}">\n'
+                        '<link rel="icon" href="./assets/brand/mark.svg">')
+    html = html.replace('<a href="#slide-4" class="nav-link">{{NAV_4}}</a>',
+                        '<a href="#slide-4" class="nav-link">{{NAV_4}}</a>\n'
+                        '    <a href="#realisations" class="nav-x">Réalisations</a>\n'
+                        '    <a href="#solutions" class="nav-x">Solutions</a>\n'
+                        '    <a href="#produits" class="nav-x">Logiciels</a>')
+    html = html.replace('<div class="scroll-stage" aria-hidden="true"></div>',
+                        '<div class="scroll-stage" aria-hidden="true"></div>\n' + extras())
+    # contact : WhatsApp + infos pratiques sous l'e-mail
+    html = html.replace('<a class="contact-mail" href="mailto:{{EMAIL}}">{{EMAIL}} <span class="arrow">&#8599;</span></a>',
+                        '<a class="contact-mail" href="mailto:{{EMAIL}}">{{EMAIL}} <span class="arrow">&#8599;</span></a>\n'
+                        f'      <a class="yx-btn yx-btn-wa contact-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON}Écrire sur WhatsApp</a>\n'
+                        '      <dl class="contact-facts"><div><dt>Intervention</dt><dd>International, à distance</dd></div>'
+                        '<div><dt>Réponse</dt><dd>Sous 2 h en semaine</dd></div><div><dt>Langues</dt><dd>Français · English</dd></div></dl>')
+    html = html.replace('<canvas id="webgl"></canvas>',
+                        f'<canvas id="webgl"></canvas>\n<a class="wa-float" href="{WA}" target="_blank" rel="noopener" aria-label="Contacter YAN AGENCY sur WhatsApp">{WA_ICON}</a>\n'
+                        '<div class="sol-modal" id="solModal" hidden><div class="sol-modal-backdrop" data-close></div>'
+                        '<div class="sol-modal-card" role="dialog" aria-modal="true" aria-labelledby="smTitle">'
+                        '<button type="button" class="sol-modal-close" data-close aria-label="Fermer">&times;</button>'
+                        '<p class="yx-eyebrow"><span class="eyebrow-dot"></span><span id="smCat"></span></p>'
+                        '<h3 id="smTitle"></h3><p class="sm-lead" id="smLead"></p><div class="sm-feats" id="smFeats"></div>'
+                        '<div class="sm-cases" id="smCases"></div><div class="sm-cta" id="smCta"></div></div></div>\n'
+                        '<script src="./js/yan.js?v={{VERSION}}" defer></script>')
+    (TPL / 'index.html').write_text(html, encoding='utf-8')
+
+
+def patch_app():
+    orig = TPL / 'js/app.js.orig'
+    if not orig.exists():
+        shutil.copyfile(TPL / 'js/app.js', orig)
+    app = orig.read_text(encoding='utf-8')
+    reps = [
+        # le chapitre contact s'annonce dès qu'il entre dans l'écran, pas à la fin de la scène
+        ("contactSection.classList.toggle('is-visible', currentContact > 0.45);",
+         "contactSection.classList.toggle('is-visible', contactSection.getBoundingClientRect().top < window.innerHeight * 0.75);"),
+        ("const subject = `Project enquiry from ${name}${company ? ` (${company})` : ''}`;",
+         "const subject = `Demande de projet : ${name}${company ? ` (${company})` : ''}`;"),
+        ("const body = [`Name: ${name}`, `E-mail: ${email}`, company ? `Company: ${company}` : null, '', project]",
+         "const body = [`Nom : ${name}`, `E-mail : ${email}`, company ? `Entreprise : ${company}` : null, '', project]"),
+        ("form.dataset.email || 'juliendumas33500@gmail.com'", "form.dataset.email"),
+    ]
+    for old, new in reps:
+        if old not in app:
+            raise SystemExit(f'motif introuvable dans app.js : {old[:60]}')
+        app = app.replace(old, new)
+    (TPL / 'js/app.js').write_text(app, encoding='utf-8')
+
+
+def sync_assets():
+    """Recopie depuis assets/ du site les images et la vidéo utilisées par les sections."""
+    src, dst = HERE.parent / 'assets', TPL / 'assets/yan'
+    for sub in ('shots', 'services'):
+        shutil.copytree(src / sub, dst / sub, dirs_exist_ok=True)
+    (dst / 'logos').mkdir(parents=True, exist_ok=True)
+    for slug in [p[0] for p in PROJECTS] + [p[0] for p in PRODUCTS]:
+        shutil.copyfile(src / f'{slug}.png', dst / 'logos' / f'{slug}.png')
+    shutil.copyfile(src / 'presentation.mp4', dst / 'presentation.mp4')
+
+
+if __name__ == '__main__':
+    sync_assets()
+    patch_html()
+    patch_app()
+    print('template patché')

@@ -1,1508 +1,206 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>YAN AGENCY — Développeur web & produits digitaux</title>
-<meta name="description" content="Portfolio de YAN AGENCY — développeur web à Nosy Be, sites vitrines, e-commerce et produits digitaux sur-mesure, PMS Lemon, formation IA Mahay IA.">
-<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YAN AGENCY — Sites web, logiciels & automatisations IA</title>
+<meta name="description" content="YAN AGENCY conçoit des sites web, des logiciels de gestion et des automatisations IA pour les hôtels, commerces et entreprises, partout dans le monde. Livraison en 2 semaines maximum.">
+<link rel="stylesheet" href="./css/styles.css?v=20261016">
+<link rel="stylesheet" href="./css/yan.css?v=20261016">
+<link rel="icon" type="image/png" href="./assets/favicon.png">
+<link rel="canonical" href="https://yan-ym.web.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yan-ym.web.app">
 <meta property="og:site_name" content="YAN AGENCY">
-<meta property="og:title" content="YAN AGENCY — Des sites web qui donnent vie à vos projets.">
-<meta property="og:description" content="Sites vitrines, e-commerce, produits digitaux et automatisations IA sur-mesure. Développeur web basé à Nosy Be, actif à yan-ym.web.app">
+<meta property="og:title" content="YAN AGENCY — Sites web, logiciels &amp; automatisations IA">
+<meta property="og:description" content="Sites vitrines, e-commerce, logiciels de gestion et automatisations IA sur mesure, livrés en 2 semaines maximum.">
 <meta property="og:image" content="https://yan-ym.web.app/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="YAN AGENCY — Des sites web qui donnent vie à vos projets.">
-<meta name="twitter:description" content="Sites vitrines, e-commerce, produits digitaux et automatisations IA sur-mesure. Développeur web basé à Nosy Be, actif à yan-ym.web.app">
+<meta name="twitter:title" content="YAN AGENCY — Sites web, logiciels &amp; automatisations IA">
+<meta name="twitter:description" content="Sites vitrines, e-commerce, logiciels de gestion et automatisations IA sur mesure, livrés en 2 semaines maximum.">
 <meta name="twitter:image" content="https://yan-ym.web.app/assets/og-image.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "name": "YAN AGENCY",
   "url": "https://yan-ym.web.app",
-  "description": "Développeur web à Nosy Be — sites vitrines, e-commerce, produits digitaux et automatisations IA pour tout type de projet.",
-  "areaServed": "Nosy Be, Madagascar",
-  "address": { "@type": "PostalAddress", "addressLocality": "Nosy Be", "addressCountry": "MG" }
+  "logo": "https://yan-ym.web.app/assets/yan-agency-logo.png",
+  "description": "Sites web, logiciels de gestion et automatisations IA sur mesure pour hôtels, commerces et entreprises.",
+  "areaServed": "Worldwide",
+  "availableLanguage": ["fr", "en"],
+  "email": "ia.management.clover@gmail.com"
 }
 </script>
-<style>
-  :root{
-    --bg:#050b16;
-    --bg-alt:#0a1626;
-    --glass:rgba(255,255,255,.045);
-    --glass-hover:rgba(255,255,255,.075);
-    --border:rgba(255,255,255,.09);
-    --border-strong:rgba(255,255,255,.16);
-    --text:#f3f5f8;
-    --muted:#93a0b3;
-    --muted-dim:#5f6c80;
-    --pink:#17d3f2;
-    --orange:#b95af7;
-    --blue:#3b6bfd;
-    --lime:#caff33;
-    --grad: linear-gradient(90deg,var(--pink),var(--blue) 55%,var(--orange));
-    --glow: 0 0 0 1px rgba(185,90,247,.25), 0 8px 30px -6px rgba(23,211,242,.45);
-    --radius-lg:24px;
-    --radius-md:16px;
-    --radius-sm:10px;
-    --maxw:1180px;
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/examples/jsm/loaders/SVGLoader.js": "./vendor/SVGLoader.js"
   }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:
-      radial-gradient(900px 500px at 15% -8%, rgba(23,211,242,.14), transparent 60%),
-      radial-gradient(800px 480px at 100% 10%, rgba(185,90,247,.10), transparent 55%),
-      var(--bg);
-    color:var(--text);
-    font-family:'Inter',system-ui,-apple-system,sans-serif;
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-  }
-  img{max-width:100%;display:block;}
-  a{color:inherit;text-decoration:none;}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
-  h1,h2,h3{font-family:'Manrope',sans-serif;text-wrap:balance;}
-  ::selection{background:var(--pink);color:#05060a;}
-
-  /* eyebrow badge */
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:9px;
-    padding:8px 16px 8px 12px;border-radius:999px;
-    background:var(--glass);border:1px solid var(--border);
-    font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
-    color:var(--muted);
-  }
-  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px 2px rgba(202,255,51,.6);flex-shrink:0;}
-
-  .btn{
-    display:inline-flex;align-items:center;gap:8px;
-    padding:15px 28px;border-radius:999px;
-    font-weight:700;font-size:15px;white-space:nowrap;
-    transition:filter .2s, transform .2s;
-    border:none;cursor:pointer;font-family:inherit;
-  }
-  .btn-primary{background:var(--grad);color:#0b0508;box-shadow:var(--glow);}
-  .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px);}
-  .btn-ghost{background:var(--glass);border:1px solid var(--border-strong);color:var(--text);}
-  .btn-ghost:hover{background:var(--glass-hover);}
-
-  /* header */
-  header{position:sticky;top:0;z-index:100;background:rgba(5,11,22,.7);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid var(--border);}
-  nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;max-width:var(--maxw);margin:0 auto;}
-  .logo-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:20px;letter-spacing:.01em;display:flex;align-items:center;gap:7px;flex-shrink:0;}
-  .logo-name .logo-yan{height:clamp(30px,6vw,44px);width:auto;}
-  nav ul{list-style:none;display:flex;align-items:center;gap:26px;flex-wrap:wrap;}
-  nav a{color:var(--muted);font-size:14px;font-weight:600;transition:color .2s;}
-  nav a:hover{color:var(--text);}
-  nav .btn-primary{padding:11px 22px;font-size:14px;}
-
-  .nav-toggle-input{position:absolute;opacity:0;pointer-events:none;}
-  .nav-toggle-btn{display:none;flex-direction:column;justify-content:center;gap:5px;width:38px;height:38px;border-radius:10px;background:var(--glass);border:1px solid var(--border-strong);cursor:pointer;flex-shrink:0;}
-  .nav-toggle-btn span{display:block;width:18px;height:2px;margin:0 auto;background:var(--text);border-radius:2px;transition:transform .25s,opacity .25s;}
-  .nav-toggle-input:checked ~ .nav-toggle-btn span:nth-child(1){transform:translateY(7px) rotate(45deg);}
-  .nav-toggle-input:checked ~ .nav-toggle-btn span:nth-child(2){opacity:0;}
-  .nav-toggle-input:checked ~ .nav-toggle-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
-
-  section{padding:112px 0;}
-  .section-head{max-width:640px;margin-bottom:52px;}
-  .section-head h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;margin:16px 0 12px;line-height:1.12;}
-  .section-head p{color:var(--muted);font-size:16.5px;}
-  .eyebrow-row{margin-bottom:16px;}
-
-  /* HERO + ABOUT share one continuous background video */
-  .media-band{position:relative;overflow:hidden;}
-  .shared-bg-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;}
-
-  .hero{padding-top:88px;padding-bottom:80px;position:relative;}
-  .hero-bg-overlay{position:absolute;inset:0;z-index:0;pointer-events:none;
-    background:
-      linear-gradient(180deg, rgba(5,11,22,.5) 0%, rgba(5,11,22,.68) 55%, rgba(5,11,22,.85) 100%),
-      radial-gradient(900px 500px at 15% -8%, rgba(23,211,242,.16), transparent 60%);}
-  #heroCanvas{position:absolute;inset:0;z-index:0;pointer-events:none;}
-
-  .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:56px;align-items:center;}
-  .hero h1{font-size:clamp(38px,5.2vw,58px);font-weight:800;line-height:1.06;margin:22px 0 20px;letter-spacing:-.01em;}
-  .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .hero p.lead{font-size:18px;color:var(--muted);max-width:460px;margin-bottom:34px;}
-  .cta-row{display:flex;gap:14px;flex-wrap:wrap;}
-
-  /* ABOUT (3D flip business card) */
-  .about{position:relative;}
-  .about-bg-overlay{position:absolute;inset:0;z-index:0;pointer-events:none;
-    background:
-      linear-gradient(180deg, rgba(5,11,22,.85) 0%, rgba(5,11,22,.78) 20%, rgba(5,11,22,.85) 60%, rgba(5,11,22,.94) 100%),
-      radial-gradient(900px 500px at 85% 10%, rgba(185,90,247,.14), transparent 60%);}
-  #aboutCanvas{position:absolute;inset:0;z-index:0;pointer-events:none;}
-  .about .wrap{position:relative;z-index:1;display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:center;}
-  .hero-photo{
-    width:100%;max-width:420px;aspect-ratio:1/1;
-    perspective:1400px;cursor:pointer;
-    border-radius:var(--radius-lg);overflow:hidden;
-    background:var(--grad);
-    padding:10px;
-    box-shadow:0 30px 70px -24px rgba(0,0,0,.6);
-  }
-  .card-3d{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .9s cubic-bezier(.65,0,.35,1);}
-  .card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--radius-lg) - 10px);overflow:hidden;}
-  .card-face img, .card-face video{width:100%;height:100%;object-fit:cover;display:block;}
-  .card-front{transform:translateZ(30px);}
-  .card-back{transform:rotateY(180deg) translateZ(30px);background:var(--grad);display:flex;align-items:center;justify-content:center;}
-  .card-edge{position:absolute;transform-origin:0 0;}
-  .card-edge-l, .card-edge-r{width:30px;top:0;height:100%;background:var(--grad);}
-  .card-edge-l{left:0;transform-origin:left center;transform:rotateY(90deg);}
-  .card-edge-r{left:100%;transform-origin:left center;transform:rotateY(90deg);}
-  .card-edge-t, .card-edge-b{height:30px;left:0;width:100%;background:var(--grad);}
-  .card-edge-t{top:0;transform-origin:center top;transform:rotateX(-90deg);}
-  .card-edge-b{top:100%;transform-origin:center top;transform:rotateX(-90deg);}
-  .hero-photo:focus-visible{outline:2px solid var(--orange);outline-offset:6px;}
-  @media (prefers-reduced-motion:reduce){.card-3d{transition:none;}}
-  .about h3{font-size:clamp(24px,3vw,32px);font-weight:800;margin:14px 0 14px;}
-  .about p{color:var(--muted);font-size:16.5px;max-width:480px;}
-
-  /* SECTEURS BAND — bandeau défilant gradient + drag-to-scroll */
-  .metiers{padding:64px 0;}
-  .metiers .wrap{margin-bottom:26px;}
-  .marquee{overflow:hidden;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);}
-  .marquee.dragging{cursor:grabbing;}
-  .marquee-track{display:flex;width:max-content;animation:marquee-scroll linear infinite;touch-action:pan-y;}
-  .marquee-set{display:contents;user-select:none;}
-  .marquee.dragging .marquee-set{user-select:none;}
-  @keyframes marquee-scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
-  @media (prefers-reduced-motion:reduce){.marquee-track{animation:none;}.marquee{overflow-x:auto;}}
-  .metiers-band{background:linear-gradient(90deg,var(--pink),var(--orange),var(--lime),var(--orange),var(--pink));background-size:200% auto;padding:22px 0;border-top:1px solid rgba(0,0,0,.15);border-bottom:1px solid rgba(0,0,0,.15);}
-  .metiers-band .marquee-track{animation-duration:32s;animation-direction:reverse;gap:0;}
-  .metier-item{display:flex;align-items:center;gap:12px;padding:0 28px;color:#0b0d10;font-weight:800;text-transform:uppercase;letter-spacing:.5px;font-size:clamp(16px,2vw,22px);white-space:nowrap;border-right:2px solid rgba(11,13,16,.25);}
-  .metier-item svg{width:22px;height:22px;flex:none;stroke:#0b0d10;}
-
-  /* VIDEO PRESENTATION */
-  .video-section{padding:0;line-height:0;background:#000;position:relative;}
-  .video-section video{width:100%;display:block;height:auto;}
-  .video-mute{position:absolute;bottom:20px;right:20px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;}
-  .video-mute svg{width:18px;height:18px;}
-
-  /* PLAY SPHERE — mini-jeu interactif */
-  .play-section{position:relative;height:600px;background:var(--bg);overflow:hidden;border-bottom:1px solid var(--border);}
-  .play-section canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;}
-  .play-cue{position:absolute;top:9%;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none;transition:opacity .5s ease, transform .5s ease;}
-  .play-cue.is-hidden{opacity:0;transform:translateX(-50%) translateY(-10px);}
-  .play-cue-icon{width:32px;height:32px;animation:playCuePulse 1.8s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(255,255,255,.3));}
-  .play-cue-title{font-size:16px;font-weight:800;color:var(--text);font-family:'Manrope',sans-serif;}
-  .play-cue-hint{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.02em;}
-  @keyframes playCuePulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(.84);opacity:.6;}}
-  @media (max-width:900px){.play-section{height:360px;}}
-  @media (prefers-reduced-motion:reduce){.play-cue-icon{animation:none;}}
-
-  /* SERVICES */
-  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-  .svc-card{position:relative;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;transition:border-color .2s, transform .2s, background .2s;}
-  .svc-card:hover{border-color:var(--border-strong);background:var(--glass-hover);transform:translateY(-3px);}
-  .svc-thumb{height:168px;background:var(--bg-alt);}
-  .svc-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-  .svc-icon{position:absolute;top:145px;left:20px;width:46px;height:46px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -6px rgba(0,0,0,.6), 0 0 0 4px var(--bg);}
-  .svc-icon svg{width:22px;height:22px;color:#0b0508;}
-  .svc-body{padding:36px 24px 24px;}
-  .svc-card h3{font-size:18px;font-weight:800;margin-bottom:9px;}
-  .svc-card p{color:var(--muted);font-size:14.5px;margin-bottom:16px;}
-  .svc-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
-  .svc-tags span{font-size:11.5px;font-weight:600;color:var(--muted-dim);padding:4px 10px;border:1px solid var(--border);border-radius:999px;}
-  .svc-card .link{font-size:13px;font-weight:700;color:var(--orange);}
-
-  /* REALISATIONS — bandeau défilant */
-  .marquee-projects{padding:6px 0;}
-  .marquee-projects .marquee-track{gap:20px;animation-duration:38s;}
-  .proj-card{flex:0 0 340px;position:relative;z-index:0;background-color:var(--bg-alt);background-size:cover;background-position:center;border-radius:var(--radius-md);padding:22px;transition:transform .2s;}
-  .proj-card::after{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:calc(var(--radius-md) + 3px);background:var(--grad);}
-  .proj-card::before{content:"";position:absolute;inset:0;z-index:0;border-radius:var(--radius-md);background:linear-gradient(180deg, rgba(5,11,22,.08) 0%, rgba(5,11,22,.4) 40%, rgba(5,11,22,.88) 64%, rgba(5,11,22,.96) 100%);}
-  .proj-card:hover{transform:translateY(-3px);}
-  .proj-card>*{position:relative;z-index:1;}
-  .proj-logo{width:100%;height:120px;border-radius:12px;background:rgba(10,22,38,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:18px;overflow:hidden;}
-  .proj-logo img{max-width:66%;max-height:60%;object-fit:contain;}
-  .invert-logo{filter:brightness(0) invert(1);}
-  .tag-chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lime);background:rgba(202,255,51,.08);border:1px solid rgba(202,255,51,.25);padding:5px 11px;border-radius:999px;margin-bottom:12px;}
-  .proj-card h3{font-size:16.5px;font-weight:800;margin-bottom:7px;}
-  .proj-card p{font-size:13.5px;color:var(--muted);margin-bottom:14px;}
-  .proj-card .link{font-size:13px;font-weight:700;color:var(--orange);}
-
-  /* SOLUTIONS TEASER */
-  .solutions-teaser{padding:64px 0;}
-  .solutions-cta-panel{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(23,211,242,.14),rgba(185,90,247,.06) 55%,var(--glass));border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:64px 56px;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;}
-  .solutions-cta-panel::before{content:"";position:absolute;top:-40%;right:-10%;width:420px;height:420px;background:radial-gradient(circle, rgba(202,255,51,.16), transparent 70%);pointer-events:none;}
-  .solutions-cta-panel > div{position:relative;max-width:560px;}
-  .solutions-cta-panel h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin:16px 0 12px;line-height:1.15;}
-  .solutions-cta-panel p{color:var(--muted);font-size:16px;}
-  .btn-lg{position:relative;padding:21px 42px;font-size:16.5px;flex-shrink:0;}
-
-  /* PRODUITS */
-  .marquee-produits{padding:6px 0;}
-  .marquee-produits .marquee-track{gap:20px;animation-duration:34s;animation-direction:reverse;}
-  .prod-card{flex:0 0 320px;position:relative;z-index:0;background:var(--glass);border-radius:var(--radius-md);padding:26px;display:flex;flex-direction:column;gap:16px;transition:transform .2s;}
-  .prod-card::after{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:calc(var(--radius-md) + 3px);background:var(--grad);}
-  .prod-card::before{content:"";position:absolute;inset:0;z-index:0;border-radius:var(--radius-md);background:rgba(5,11,22,.88);}
-  .prod-card>*{position:relative;z-index:1;}
-  .prod-card:hover{transform:translateY(-3px);}
-  .prod-logo{width:100%;height:120px;border-radius:12px;background:rgba(10,22,38,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;}
-  .prod-logo img{max-width:66%;max-height:60%;object-fit:contain;}
-  .prod-card p{color:var(--muted);font-size:14px;flex:1;}
-  .prod-card .link{font-size:13px;font-weight:700;color:var(--orange);}
-
-  /* SOLUTIONS (grid + pages détail) */
-  .solutions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-  .sol-card{display:flex;flex-direction:column;gap:12px;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-md);padding:26px;cursor:pointer;transition:border-color .2s, transform .2s, background .2s;}
-  .sol-card:hover{border-color:var(--border-strong);background:var(--glass-hover);transform:translateY(-3px);}
-  .sol-card h3{font-size:16.5px;font-weight:800;}
-  .sol-card p{font-size:13.5px;color:var(--muted);flex:1;}
-  .sol-card .go{font-size:12.5px;font-weight:700;color:var(--orange);}
-
-  .page-solutions{padding:64px 0 110px;min-height:55vh;}
-  .back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:30px;}
-  .back-link:hover{color:var(--text);}
-  #sdTitle{font-size:clamp(28px,3.6vw,42px);font-weight:800;margin-bottom:16px;line-height:1.12;}
-  .sd-lead{font-size:17px;color:var(--muted);max-width:660px;margin-bottom:44px;}
-  .sd-features{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 40px;margin-bottom:44px;}
-  .sd-feat h4{font-size:15.5px;font-weight:800;margin-bottom:7px;}
-  .sd-feat p{font-size:14px;color:var(--muted);}
-  .sd-cases{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px;}
-  .sd-case{display:flex;align-items:center;gap:10px;padding:11px 16px;border:1px solid var(--border);border-radius:999px;background:var(--glass);font-size:13px;font-weight:700;transition:border-color .2s;}
-  .sd-case:hover{border-color:var(--border-strong);}
-  .sd-case img{width:22px;height:22px;object-fit:contain;border-radius:5px;}
-  .sd-case.cross{color:var(--orange);border-color:rgba(185,90,247,.3);background:rgba(185,90,247,.06);}
-
-  /* ENGAGEMENTS */
-  .engage-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-  .engage-item{display:flex;align-items:center;gap:12px;padding:16px 18px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--glass);font-size:14px;font-weight:600;color:var(--text);}
-  .engage-item svg{width:18px;height:18px;color:var(--lime);flex-shrink:0;}
-
-  /* PROCESS / MÉTHODE */
-  .process-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;}
-  .process-grid::before{content:"";position:absolute;top:26px;left:8%;right:8%;height:1px;background:var(--border);z-index:0;}
-  .step{position:relative;z-index:1;padding-right:24px;opacity:0;transform:translateY(28px);transition:opacity .6s cubic-bezier(.2,.7,.3,1), transform .6s cubic-bezier(.2,.7,.3,1);}
-  .process-grid.is-visible .step{opacity:1;transform:translateY(0);}
-  .process-grid.is-visible .step:nth-child(1){transition-delay:0s;}
-  .process-grid.is-visible .step:nth-child(2){transition-delay:.15s;}
-  .process-grid.is-visible .step:nth-child(3){transition-delay:.3s;}
-  .step-num{font-family:'Manrope';font-weight:800;font-size:14px;color:var(--bg);background:var(--grad);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:22px;box-shadow:var(--glow);}
-  .step h3{font-size:17px;font-weight:800;margin-bottom:8px;}
-  .step p{font-size:14px;color:var(--muted);}
-  @media (prefers-reduced-motion:reduce){.step{opacity:1;transform:none;transition:none;}}
-
-  /* CONTACT */
-  .contact-panel{background:linear-gradient(155deg,rgba(23,211,242,.12),rgba(185,90,247,.05) 60%,var(--glass));border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:56px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;}
-  .contact-panel h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:14px;}
-  .contact-panel > div:first-child p{color:var(--muted);font-size:16px;max-width:420px;}
-  .contact-side{border-left:1px solid var(--border);padding-left:40px;display:flex;flex-direction:column;gap:16px;}
-  .contact-side .label{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dim);}
-  .contact-side span{font-size:15px;font-weight:700;}
-
-  /* FOOTER */
-  footer{border-top:1px solid var(--border);}
-  .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding:64px 0 40px;}
-  .footer-brand .logo-name{margin-bottom:0;}
-  .footer-brand p{color:var(--muted-dim);font-size:13.5px;margin-top:14px;max-width:260px;}
-  footer h4{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-dim);margin-bottom:16px;}
-  footer .footer-grid > div > a{display:block;font-size:13.5px;color:var(--muted);font-weight:500;margin-bottom:11px;}
-  footer .footer-grid > div > a:hover{color:var(--text);}
-  .footer-bottom{border-top:1px solid var(--border);padding:22px 0;font-size:13px;color:var(--muted-dim);}
-
-  .whatsapp-btn{
-    position:fixed;bottom:max(24px, env(safe-area-inset-bottom));right:max(24px, env(safe-area-inset-right));z-index:60;
-    width:58px;height:58px;border-radius:50%;background:#25D366;border:1px solid rgba(255,255,255,.25);
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 1px 0 rgba(255,255,255,.3) inset, 0 6px 20px rgba(0,0,0,.4);transition:transform .2s;
-  }
-  .whatsapp-btn:hover{transform:scale(1.08);}
-  .whatsapp-btn svg{width:30px;height:30px;}
-
-  [hidden]{display:none!important;}
-
-  @media (max-width:900px){
-    .hero-inner, .about .wrap{grid-template-columns:1fr;}
-    .hero-photo{margin:0 auto;}
-    .services-grid, .engage-strip, .process-grid, .solutions-grid{grid-template-columns:1fr;}
-    .sd-features{grid-template-columns:1fr;}
-    .process-grid::before{display:none;}
-    .contact-panel{grid-template-columns:1fr;padding:34px;}
-    .contact-side{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:28px;}
-    .footer-grid{grid-template-columns:1fr 1fr;}
-    .solutions-cta-panel{padding:40px 28px;flex-direction:column;align-items:flex-start;}
-    .btn-lg{width:100%;justify-content:center;}
-    section{padding:72px 0;}
-
-    nav{position:relative;flex-wrap:nowrap;}
-    .nav-toggle-btn{display:flex;order:3;}
-    nav ul{
-      position:absolute;top:calc(100% + 1px);left:0;right:0;
-      flex-direction:column;align-items:stretch;flex-wrap:nowrap;
-      gap:0;padding:10px 28px 18px;
-      background:var(--grad);
-      border-bottom:1px solid var(--border);
-      box-shadow:0 20px 40px -12px rgba(0,0,0,.5);
-      max-height:0;opacity:0;overflow:hidden;pointer-events:none;
-      transition:max-height .35s ease, opacity .25s ease;
-    }
-    .nav-toggle-input:checked ~ ul{max-height:520px;opacity:1;pointer-events:auto;}
-    nav ul li{width:100%;}
-    nav ul a{display:block;color:#1a0a06;padding:13px 2px;font-size:15px;border-bottom:1px solid rgba(11,5,8,.14);}
-    nav ul li:last-child a{border-bottom:none;}
-    nav ul a:hover{color:#000;}
-    nav .btn-primary{background:#0b0508;color:#fff;box-shadow:none;margin-top:10px;justify-content:center;width:100%;padding:13px 22px;}
-  }
-  @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto;}
-    .btn:hover,.whatsapp-btn:hover{transform:none;}
-  }
-</style>
+}
+</script>
 </head>
 <body>
-
-<header>
-  <nav>
-    <a href="#/" class="logo-name"><img class="logo-yan" src="assets/yan-agency-logo.png" alt="Yan Agency"></a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle-input">
-    <label for="nav-toggle" class="nav-toggle-btn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></label>
-    <ul>
-      <li><a href="#/">Accueil</a></li>
-      <li><a href="#services">Services</a></li>
-      <li><a href="#projets">Réalisations</a></li>
-      <li><a href="#/solutions">Solutions</a></li>
-      <li><a href="#process">Méthode</a></li>
-      <li><a href="#about">À propos</a></li>
-      <li><a href="#contact" class="btn btn-primary">Contact</a></li>
-    </ul>
-  </nav>
-</header>
-
-<div id="pageHome">
-
-<div class="media-band">
-<video class="shared-bg-video" autoplay muted loop playsinline preload="auto" src="assets/hero-showcase.mp4"></video>
-<section class="hero">
-  <div class="hero-bg-overlay" aria-hidden="true"></div>
-  <canvas id="heroCanvas" aria-hidden="true"></canvas>
-  <div class="wrap hero-inner">
-    <div>
-      <div class="eyebrow"><span class="dot"></span>DÉVELOPPEUR WEB · NOSY BE, MADAGASCAR & L'INTERNATIONAL</div>
-      <h1>Des sites web qui donnent <em>vie</em> à vos projets</h1>
-      <p class="lead">Sites web qui donnent envie d'acheter, systèmes de gestion qui évitent les erreurs et automatisations qui font gagner du temps. YAN AGENCY construit les outils nécessaires à la croissance de votre entreprise.</p>
-      <div class="cta-row">
-        <a href="#projets" class="btn btn-primary">Voir mes projets</a>
-        <a href="#contact" class="btn btn-ghost">Me contacter</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="about" id="about">
-  <div class="about-bg-overlay" aria-hidden="true"></div>
-  <canvas id="aboutCanvas" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="hero-photo" tabindex="0" role="button" aria-label="Retourner la carte de visite de Yan">
-      <div class="card-3d">
-        <div class="card-face card-front"><img src="assets/yan-portrait.png" alt="Yan"></div>
-        <div class="card-face card-back"><img src="assets/card-back-photo.jpg" alt="Yan Agency"></div>
-        <div class="card-edge card-edge-l"></div>
-        <div class="card-edge card-edge-r"></div>
-        <div class="card-edge card-edge-t"></div>
-        <div class="card-edge card-edge-b"></div>
-      </div>
-    </div>
-    <div>
-      <div class="eyebrow"><span class="dot"></span>À PROPOS</div>
-      <h3>Yan, développeur &amp; créateur de marques</h3>
-      <p>Conception de sites, produits digitaux, identités visuelles et automatisations IA qui simplifient le quotidien des indépendants et entreprises, tous secteurs confondus.</p>
-    </div>
-  </div>
-</section>
-</div>
-
-<section class="metiers">
-  <div class="wrap">
-    <div class="eyebrow"><span class="dot"></span>SECTEURS ACCOMPAGNÉS</div>
-  </div>
-  <div class="metiers-band">
-    <div class="marquee marquee-metiers">
-      <div class="marquee-track">
-        <div class="marquee-set">
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 12h20M6 12V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M2 20v-4h20v4"/></svg>Hôtellerie</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h1v11M6 2v6M10 2v6M14 2c0 3-2 4-2 7s2 4 2 4v9"/></svg>Restauration</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Artisans</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>E-commerce</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Professions libérales</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>Coachs &amp; formateurs</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>Immobilier</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 2.5 5 6 5c2 0 3.5 1 4.5 2.5C11.5 6 13 5 15 5c3.5 0 5.5 3.5 3.5 7.5C16 16.65 12 21 12 21Z"/></svg>Bien-être &amp; beauté</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"/></svg>Tourisme</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>Auto-entrepreneurs</span>
-        </div>
-        <div class="marquee-set" aria-hidden="true">
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 12h20M6 12V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M2 20v-4h20v4"/></svg>Hôtellerie</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h1v11M6 2v6M10 2v6M14 2c0 3-2 4-2 7s2 4 2 4v9"/></svg>Restauration</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Artisans</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>E-commerce</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Professions libérales</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>Coachs &amp; formateurs</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>Immobilier</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 2.5 5 6 5c2 0 3.5 1 4.5 2.5C11.5 6 13 5 15 5c3.5 0 5.5 3.5 3.5 7.5C16 16.65 12 21 12 21Z"/></svg>Bien-être &amp; beauté</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"/></svg>Tourisme</span>
-          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>Auto-entrepreneurs</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="video-section">
-  <video id="presoVideo" src="assets/presentation.mp4" autoplay muted loop playsinline preload="auto"></video>
-  <button type="button" class="video-mute" id="videoMuteBtn" aria-label="Activer le son">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
-  </button>
-</section>
-
-<section class="play-section" id="playSection">
-  <canvas id="playSphereCanvas"></canvas>
-  <div class="play-cue" id="playCue">
-    <img class="play-cue-icon" src="assets/LOGO (3).png" alt="">
-    <span class="play-cue-title">Amusez-vous…</span>
-    <span class="play-cue-hint">Cliquez et étirez la sphère</span>
-  </div>
-</section>
-
-<section id="services">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>SERVICES</div></div>
-      <h2>Un seul interlocuteur, tous les outils dont votre activité a besoin.</h2>
-      <p>Du site vitrine au produit digital sur-mesure, chaque projet est pensé pour résoudre un vrai problème métier.</p>
-    </div>
-    <div class="services-grid">
-      <div class="svc-card">
-        <div class="svc-thumb"><img src="assets/services/sites-professionnels.jpg" alt="" loading="lazy"></div>
-        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M2 8h20"/></svg></div>
-        <div class="svc-body">
-          <h3>Sites vitrines</h3>
-          <p>Design sur-mesure, mobile-first, pensé pour convertir un visiteur en client.</p>
-          <div class="svc-tags"><span>Design personnalisé</span><span>Mobile-first</span><span>SEO de base</span></div>
-          <a class="link" href="#/solutions/site-web-madagascar">En savoir plus →</a>
-        </div>
-      </div>
-      <div class="svc-card">
-        <div class="svc-thumb"><img src="assets/services/ecommerce-reservation.jpg" alt="" loading="lazy"></div>
-        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
-        <div class="svc-body">
-          <h3>E-commerce &amp; réservation</h3>
-          <p>Catalogue, panier, commande WhatsApp ou paiement en ligne — vendez sans friction.</p>
-          <div class="svc-tags"><span>Catalogue</span><span>Commande WhatsApp</span><span>Gestion commandes</span></div>
-          <a class="link" href="#/solutions/boutique-en-ligne">En savoir plus →</a>
-        </div>
-      </div>
-      <div class="svc-card">
-        <div class="svc-thumb"><img src="assets/services/gestion-stocks.jpg" alt="" loading="lazy"></div>
-        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 6v12a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 18v-2"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg></div>
-        <div class="svc-body">
-          <h3>Gestion des stocks</h3>
-          <p>Seuils d'alerte, catalogue produits et alertes de rupture pilotées par IA.</p>
-          <div class="svc-tags"><span>Seuils d'alerte</span><span>Alerte IA</span><span>Multi-produits</span></div>
-          <a class="link" href="#/solutions/orbit">En savoir plus →</a>
-        </div>
-      </div>
-      <div class="svc-card">
-        <div class="svc-thumb"><img src="assets/services/devis-facturation.jpg" alt="" loading="lazy"></div>
-        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h6"/></svg></div>
-        <div class="svc-body">
-          <h3>Devis &amp; facturation</h3>
-          <p>Factures numérotées automatiquement, scan de reçus par IA, suivi de trésorerie.</p>
-          <div class="svc-tags"><span>Scan facture IA</span><span>Numérotation auto</span><span>Trésorerie</span></div>
-          <a class="link" href="#/solutions/orbit">En savoir plus →</a>
-        </div>
-      </div>
-      <div class="svc-card">
-        <div class="svc-thumb"><img src="assets/services/gestion-entreprise.jpg" alt="" loading="lazy"></div>
-        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg></div>
-        <div class="svc-body">
-          <h3>Gestion d'entreprise</h3>
-          <p>Clients, fournisseurs et rapports réunis dans un seul tableau de bord.</p>
-          <div class="svc-tags"><span>Clients &amp; fournisseurs</span><span>Rapports</span></div>
-          <a class="link" href="#/solutions/orbit">En savoir plus →</a>
-        </div>
-      </div>
-      <div class="svc-card">
-        <div class="svc-thumb"><img src="assets/services/ia-automatisation.jpg" alt="" loading="lazy"></div>
-        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg></div>
-        <div class="svc-body">
-          <h3>Automatisation &amp; IA</h3>
-          <p>Faites gagner du temps à votre activité avec des automatisations concrètes.</p>
-          <div class="svc-tags"><span>Assistant IA</span><span>Workflows</span><span>Gain de temps</span></div>
-          <a class="link" href="#/solutions/automatisation">En savoir plus →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="projets">
-  <div class="wrap">
-    <div class="section-head" style="margin-bottom:36px;">
-      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>RÉALISATIONS</div></div>
-      <h2>Sites livrés pour l'hôtellerie, le tourisme &amp; l'e-commerce</h2>
-      <p>Chaque projet : cahier des charges, design, développement, mise en ligne.</p>
-    </div>
-  </div>
-  <div class="marquee marquee-projects">
-    <div class="marquee-track">
-      <div class="marquee-set">
-        <div class="proj-card" style="background-image:url('assets/shots/maxi-market.jpg')">
-          <div class="proj-logo"><img src="assets/maxi-market.png" alt="Maxi Market"></div>
-          <span class="tag-chip">E-commerce</span>
-          <h3>Maxi Market</h3>
-          <p>Livraison de courses en ligne à Nosy Be, commande via site ou WhatsApp, livraison en moins de 3h.</p>
-          <a class="link" href="https://maximarket.mg/fr" target="_blank" rel="noopener">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/fleur-dylang.jpg')">
-          <div class="proj-logo"><img src="assets/fleur-dylang.png" alt="Hôtel Fleur d'Ylang"></div>
-          <span class="tag-chip">Hôtellerie</span>
-          <h3>Hôtel Fleur d'Ylang</h3>
-          <p>Site vitrine boutique hôtel à Nosy Be — charme authentique, confort &amp; calme.</p>
-          <a class="link" href="https://www.hotelfleurdylang-nosybe.com/home" target="_blank" rel="noopener">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/vaovao-hotel.jpg')">
-          <div class="proj-logo"><img src="assets/vaovao-hotel.png" alt="VaoVao Hotel"></div>
-          <span class="tag-chip">Hôtellerie</span>
-          <h3>VaoVao Hotel</h3>
-          <p>Hébergement familial en bord de mer, chambres &amp; appartements T2.</p>
-          <a class="link" href="https://www.vaovaohotel.com" target="_blank" rel="noopener">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/immersion-evasion.jpg')">
-          <div class="proj-logo"><img class="invert-logo" src="assets/immersion-evasion.png" alt="Immersion Evasion"></div>
-          <span class="tag-chip">Agence de voyage</span>
-          <h3>Immersion Evasion</h3>
-          <p>Agence de voyage spécialisée dans les retraites immersives bien-être &amp; culture à Nosy Be.</p>
-          <a class="link" href="https://www.immersion-evasion.com" target="_blank" rel="noopener">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/nosy-mitsio.jpg')">
-          <div class="proj-logo"><img src="assets/nosy-mitsio.png" alt="Nosy Mitsio"></div>
-          <span class="tag-chip">Tourisme</span>
-          <h3>Nosy Mitsio</h3>
-          <p>Excursions &amp; séjours premium à Nosy Mitsio au départ de Nosy Be.</p>
-          <a class="link" href="https://www.nosymitsio.com" target="_blank" rel="noopener">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/akonba-kite.jpg')">
-          <div class="proj-logo"><img src="assets/akonba-kite.png" alt="Akomba Kite"></div>
-          <span class="tag-chip">Tourisme &amp; sport</span>
-          <h3>Akomba Kite</h3>
-          <p>École de kitesurf &amp; sports nautiques à Nosy Be — cours, location, moniteurs certifiés IKO.</p>
-          <a class="link" href="https://www.kitesurfnosybe.com/fr" target="_blank" rel="noopener">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/bat-store.jpg')">
-          <div class="proj-logo"><img src="assets/bat-store.png" alt="Bat'Store"></div>
-          <span class="tag-chip">Quincaillerie</span>
-          <h3>Bat'Store</h3>
-          <p>Quincaillerie en ligne — outillage, plomberie, électricité, livraison rapide.</p>
-          <a class="link" href="https://bat-store.com" target="_blank" rel="noopener">Voir le site →</a>
-        </div>
-      </div>
-      <div class="marquee-set" aria-hidden="true">
-        <div class="proj-card" style="background-image:url('assets/shots/maxi-market.jpg')">
-          <div class="proj-logo"><img src="assets/maxi-market.png" alt="" aria-hidden="true"></div>
-          <span class="tag-chip">E-commerce</span>
-          <h3>Maxi Market</h3>
-          <p>Livraison de courses en ligne à Nosy Be, commande via site ou WhatsApp, livraison en moins de 3h.</p>
-          <a class="link" href="https://maximarket.mg/fr" tabindex="-1">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/fleur-dylang.jpg')">
-          <div class="proj-logo"><img src="assets/fleur-dylang.png" alt="" aria-hidden="true"></div>
-          <span class="tag-chip">Hôtellerie</span>
-          <h3>Hôtel Fleur d'Ylang</h3>
-          <p>Site vitrine boutique hôtel à Nosy Be — charme authentique, confort &amp; calme.</p>
-          <a class="link" href="https://www.hotelfleurdylang-nosybe.com/home" tabindex="-1">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/vaovao-hotel.jpg')">
-          <div class="proj-logo"><img src="assets/vaovao-hotel.png" alt="" aria-hidden="true"></div>
-          <span class="tag-chip">Hôtellerie</span>
-          <h3>VaoVao Hotel</h3>
-          <p>Hébergement familial en bord de mer, chambres &amp; appartements T2.</p>
-          <a class="link" href="https://www.vaovaohotel.com" tabindex="-1">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/immersion-evasion.jpg')">
-          <div class="proj-logo"><img class="invert-logo" src="assets/immersion-evasion.png" alt="" aria-hidden="true"></div>
-          <span class="tag-chip">Agence de voyage</span>
-          <h3>Immersion Evasion</h3>
-          <p>Agence de voyage spécialisée dans les retraites immersives bien-être &amp; culture à Nosy Be.</p>
-          <a class="link" href="https://www.immersion-evasion.com" tabindex="-1">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/nosy-mitsio.jpg')">
-          <div class="proj-logo"><img src="assets/nosy-mitsio.png" alt="" aria-hidden="true"></div>
-          <span class="tag-chip">Tourisme</span>
-          <h3>Nosy Mitsio</h3>
-          <p>Excursions &amp; séjours premium à Nosy Mitsio au départ de Nosy Be.</p>
-          <a class="link" href="https://www.nosymitsio.com" tabindex="-1">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/akonba-kite.jpg')">
-          <div class="proj-logo"><img src="assets/akonba-kite.png" alt="" aria-hidden="true"></div>
-          <span class="tag-chip">Tourisme &amp; sport</span>
-          <h3>Akomba Kite</h3>
-          <p>École de kitesurf &amp; sports nautiques à Nosy Be — cours, location, moniteurs certifiés IKO.</p>
-          <a class="link" href="https://www.kitesurfnosybe.com/fr" tabindex="-1">Voir le site →</a>
-        </div>
-        <div class="proj-card" style="background-image:url('assets/shots/bat-store.jpg')">
-          <div class="proj-logo"><img src="assets/bat-store.png" alt="" aria-hidden="true"></div>
-          <span class="tag-chip">Quincaillerie</span>
-          <h3>Bat'Store</h3>
-          <p>Quincaillerie en ligne — outillage, plomberie, électricité, livraison rapide.</p>
-          <a class="link" href="https://bat-store.com" tabindex="-1">Voir le site →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="solutions-teaser">
-  <div class="wrap">
-    <div class="solutions-cta-panel">
-      <div>
-        <div class="eyebrow"><span class="dot"></span>NOS SOLUTIONS</div>
-        <h2>Une solution pensée pour votre type de projet</h2>
-        <p>Hôtel, boutique en ligne, tourisme, gestion d'entreprise ou formation IA — chaque activité a ses propres besoins. Découvrez l'approche et les outils adaptés à la vôtre.</p>
-      </div>
-      <a href="#/solutions" class="btn btn-primary btn-lg">Voir nos solutions →</a>
-    </div>
-  </div>
-</section>
-
-<section id="produits">
-  <div class="wrap">
-    <div class="section-head" style="margin-bottom:36px;">
-      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>PRODUITS</div></div>
-      <h2>Au-delà des sites vitrines</h2>
-      <p>Nos solutions d'entreprises.</p>
-    </div>
-  </div>
-  <div class="marquee marquee-produits">
-    <div class="marquee-track">
-      <div class="marquee-set">
-        <div class="prod-card">
-          <div class="prod-logo"><img src="assets/lemon.png" alt="Lemon PMS"></div>
-          <p>Lemon — logiciel de gestion hôtelière (PMS & POS) : réservations, chambres, facturation, pour petits comme grands hôtels.</p>
-          <a class="link" href="#/solutions/lemon">En savoir plus →</a>
-        </div>
-        <div class="prod-card">
-          <div class="prod-logo"><img src="assets/mahay-ia.png" alt="Mahay IA"></div>
-          <p>Mahay IA — formation pour apprendre à utiliser l'intelligence artificielle au quotidien, en langue accessible.</p>
-          <a class="link" href="#/solutions/mahay-ia">En savoir plus →</a>
-        </div>
-        <div class="prod-card">
-          <div class="prod-logo"><img src="assets/orbit.png" alt="Orbit"></div>
-          <p>Orbit — logiciel de caisse intelligente : caisse, stock, comptabilité, RH et CRM pilotés par IA, en Ariary.</p>
-          <a class="link" href="#/solutions/orbit">En savoir plus →</a>
-        </div>
-        <div class="prod-card">
-          <div class="prod-logo"><img src="assets/jarvis.png" alt="Jarvis"></div>
-          <p>Jarvis — l'employé IA développé par YAN AGENCY : traite vos emails, relance vos clients et gère l'administratif 24h/24, branché sur vos outils.</p>
-          <a class="link" href="#/solutions/jarvis">En savoir plus →</a>
-        </div>
-      </div>
-      <div class="marquee-set" aria-hidden="true">
-        <div class="prod-card">
-          <div class="prod-logo"><img src="assets/lemon.png" alt="" aria-hidden="true"></div>
-          <p>Lemon — logiciel de gestion hôtelière (PMS & POS) : réservations, chambres, facturation, pour petits comme grands hôtels.</p>
-          <a class="link" href="#/solutions/lemon" tabindex="-1">En savoir plus →</a>
-        </div>
-        <div class="prod-card">
-          <div class="prod-logo"><img src="assets/mahay-ia.png" alt="" aria-hidden="true"></div>
-          <p>Mahay IA — formation pour apprendre à utiliser l'intelligence artificielle au quotidien, en langue accessible.</p>
-          <a class="link" href="#/solutions/mahay-ia" tabindex="-1">En savoir plus →</a>
-        </div>
-        <div class="prod-card">
-          <div class="prod-logo"><img src="assets/orbit.png" alt="" aria-hidden="true"></div>
-          <p>Orbit — logiciel de caisse intelligente : caisse, stock, comptabilité, RH et CRM pilotés par IA, en Ariary.</p>
-          <a class="link" href="#/solutions/orbit" tabindex="-1">En savoir plus →</a>
-        </div>
-        <div class="prod-card">
-          <div class="prod-logo"><img src="assets/jarvis.png" alt="" aria-hidden="true"></div>
-          <p>Jarvis — l'employé IA développé par YAN AGENCY : traite vos emails, relance vos clients et gère l'administratif 24h/24, branché sur vos outils.</p>
-          <a class="link" href="#/solutions/jarvis" tabindex="-1">En savoir plus →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="engagements">
-  <div class="wrap">
-    <div class="section-head" style="margin-bottom:32px;">
-      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>ENGAGEMENTS</div></div>
-      <h2>Une technologie soignée qui reste simple à utiliser.</h2>
-    </div>
-    <div class="engage-strip">
-      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Design réellement personnalisé</div>
-      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Site rapide sur mobile</div>
-      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Livraison en 2 semaines max</div>
-      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Accompagnement après lancement</div>
-      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Communication claire, sans jargon</div>
-      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Évolutif dans le temps</div>
-    </div>
-  </div>
-</section>
-
-<section id="process">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>MÉTHODE</div></div>
-      <h2>Comment on travaille ensemble</h2>
-      <p>Simple, cadré, sans mauvaise surprise.</p>
-    </div>
-    <div class="process-grid">
-      <div class="step">
-        <div class="step-num">01</div>
-        <h3>On discute de votre projet</h3>
-        <p>Un échange pour comprendre votre besoin, vos objectifs et votre budget.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">02</div>
-        <h3>On élabore le plan et la structure</h3>
-        <p>Structure du site, design et fonctionnalités — validés ensemble avant de commencer.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">03</div>
-        <h3>Projet livré en maximum 2 semaines</h3>
-        <p>Développement, tests et mise en ligne.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="contact">
-  <div class="wrap">
-    <div class="contact-panel">
-      <div>
-        <h2>Parlons de votre projet.</h2>
-        <p>Site vitrine, e-commerce, ou produit sur-mesure. Décrivez votre besoin en quelques lignes, sans engagement.</p>
-        <div class="cta-row" style="margin-top:26px;">
-          <a href="https://wa.me/261321926659?text=Bonjour%20Yan%2C%20je%20souhaite%20un%20site%20pour..." class="btn btn-primary" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
-        </div>
-      </div>
-      <div class="contact-side">
-        <div><div class="label">Basé à</div><span>Nosy Be, Madagascar</span></div>
-        <div><div class="label">Réponse</div><span>Sous 2h en semaine</span></div>
-        <div><div class="label">Langues</div><span>Français · English</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-</div><!-- /pageHome -->
-
-<div id="pageSolutions" class="page-solutions" hidden>
-  <div class="wrap">
-    <a href="#/" class="back-link">← Accueil</a>
-    <div class="section-head" style="margin-bottom:52px;">
-      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>SOLUTIONS</div></div>
-      <h2>Une solution pour chaque type de projet</h2>
-      <p>Sites vitrines, boutiques en ligne et logiciels de gestion — développés et utilisés en conditions réelles, pas des maquettes.</p>
-    </div>
-    <div class="solutions-grid" id="solutionsCards"></div>
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader-inner">
+    <span class="loader-value"><span id="loader-count">00</span><span class="loader-unit">%</span></span>
+    <span class="loader-bar"><span id="loader-fill"></span></span>
+    <span class="loader-hint">Chargement</span>
   </div>
 </div>
-
-<div id="pageSolutionDetail" class="page-solutions" hidden>
-  <div class="wrap">
-    <a href="#/solutions" class="back-link">← Solutions</a>
-    <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span><span id="sdCat">SOLUTIONS</span></div></div>
-    <h2 id="sdTitle"></h2>
-    <p class="sd-lead" id="sdLead"></p>
-    <div class="sd-features" id="sdFeatures"></div>
-    <div class="sd-cases" id="sdCases"></div>
-    <div class="cta-row" id="sdCta"></div>
-  </div>
-</div>
-
-<footer>
-  <div class="wrap footer-grid">
-    <div class="footer-brand">
-      <div class="logo-name"><img class="logo-yan" src="assets/yan-agency-logo.png" alt="Yan Agency"></div>
-      <p>Développeur web à Nosy Be — sites vitrines, e-commerce, produits digitaux et automatisations IA.</p>
-    </div>
-    <div>
-      <h4>Navigation</h4>
-      <a href="#services">Services</a>
-      <a href="#projets">Réalisations</a>
-      <a href="#process">Méthode</a>
-      <a href="#about">À propos</a>
-      <a href="#contact">Contact</a>
-    </div>
-    <div>
-      <h4>Solutions</h4>
-      <a href="#/solutions/site-web-madagascar">Site web à Madagascar</a>
-      <a href="#/solutions/site-hotel">Site pour hôtel</a>
-      <a href="#/solutions/boutique-en-ligne">Boutique en ligne</a>
-      <a href="#/solutions/lemon">Lemon — PMS &amp; POS hôtelier</a>
-      <a href="#/solutions/orbit">Orbit — caisse &amp; gestion</a>
-      <a href="#/solutions/mahay-ia">Mahay IA — formation</a>
-      <a href="#/solutions/jarvis">Jarvis — assistant IA</a>
-    </div>
-    <div>
-      <h4>Contact</h4>
-      <a href="https://wa.me/261321926659?text=Bonjour%20Yan%2C%20je%20souhaite%20un%20site%20pour..." target="_blank" rel="noopener">WhatsApp</a>
-      <span style="display:block;color:var(--muted-dim);font-size:13.5px;margin-top:2px;">Nosy Be, Madagascar</span>
-    </div>
-  </div>
-  <div class="wrap footer-bottom">© 2026 YAN AGENCY. Tous droits réservés.</div>
-</footer>
-
-<a class="whatsapp-btn" href="https://wa.me/261321926659?text=Bonjour%20Yan%2C%20je%20souhaite%20un%20site%20pour..." target="_blank" rel="noopener" aria-label="Contacter sur WhatsApp">
-  <svg viewBox="0 0 32 32" fill="#fff" xmlns="http://www.w3.org/2000/svg">
-    <path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.83-.55-5.41-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.27-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/>
-  </svg>
-</a>
-
 <script>
-const SOLUTIONS = [
-  {
-    slug:'site-web-madagascar', cat:'Sites vitrines',
-    title:'Site web à Nosy Be & Madagascar',
-    summary:"Une entreprise malgache mérite un site à la hauteur de son marché : rapide, clair sur mobile, et pensé pour convertir — pas un modèle générique déjà vu ailleurs.",
-    lead:"Que vous soyez artisan, commerce ou indépendant, votre site est souvent le premier contact avec vos clients. Il doit charger vite avec une connexion mobile moyenne, se lire clairement sur un petit écran, et donner une seule action claire à faire : appeler, écrire sur WhatsApp, ou commander.",
-    features:[
-      {h:'Design réellement sur-mesure', p:"Pas de thème générique : l'identité, les couleurs et la structure sont construites pour votre activité."},
-      {h:"Pensé mobile d'abord", p:"La majorité de vos visiteurs arrivent depuis leur téléphone — chaque page est conçue et testée sur mobile en premier."},
-      {h:'Livré en 2 semaines maximum', p:'Du cahier des charges à la mise en ligne, sans traîner ni mauvaise surprise.'},
-      {h:'Référencement de base inclus', p:"Structure propre, titres et descriptions optimisés pour être trouvé sur Google dès le lancement."}
-    ],
-    cases:[{name:'Akomba Kite', img:'assets/akonba-kite.png', href:'https://www.kitesurfnosybe.com/fr'}],
-    ctaLabel:'Parler de mon projet'
-  },
-  {
-    slug:'site-hotel', cat:'Hôtellerie',
-    title:'Site pour hôtel',
-    summary:"Un site d'hôtel doit donner envie de réserver en quelques secondes : belles chambres mises en valeur, disponibilités claires, et un chemin de réservation sans friction.",
-    lead:"Vos clients décident souvent en comparant plusieurs hôtels en quelques minutes. Les photos, la clarté de l'offre et la simplicité pour vous contacter font la différence entre une réservation et un onglet fermé.",
-    features:[
-      {h:'Chambres mises en valeur', p:'Galeries et descriptions pensées pour donner envie de réserver, pas juste montrer.'},
-      {h:'Chemin de réservation sans friction', p:'Contact direct par WhatsApp ou formulaire — évolutif vers un moteur de réservation complet avec Lemon.'},
-      {h:'Bilingue par défaut', p:'Clientèle locale et internationale : le site existe en français et en anglais dès le lancement.'}
-    ],
-    cases:[
-      {name:"Hôtel Fleur d'Ylang", img:'assets/fleur-dylang.png', href:'https://www.hotelfleurdylang-nosybe.com/home'},
-      {name:'VaoVao Hotel', img:'assets/vaovao-hotel.png', href:'https://www.vaovaohotel.com'}
-    ],
-    crossSell:{text:'Besoin aussi de gérer réservations, chambres et facturation au quotidien ?', linkText:'Découvrir Lemon →', slug:'lemon'},
-    ctaLabel:'Parler de mon projet'
-  },
-  {
-    slug:'boutique-en-ligne', cat:'E-commerce',
-    title:'Boutique en ligne',
-    summary:"Une boutique qui vend vraiment : catalogue clair, commande simple, et une gestion qui ne vous fait pas perdre de temps.",
-    lead:"Vendre en ligne à Madagascar veut souvent dire composer avec WhatsApp, la livraison locale et un catalogue qui change vite. La boutique s'adapte à ces contraintes plutôt que d'imposer un modèle standard.",
-    features:[
-      {h:'Commande en ligne ou WhatsApp', p:'Le client choisit son canal préféré — le suivi de commande reste centralisé.'},
-      {h:'Catalogue large et structuré', p:'Des centaines de références classées par catégorie, faciles à mettre à jour.'},
-      {h:'Délais de livraison affichés clairement', p:"La confiance se joue avant l'achat : le client sait à quoi s'attendre."}
-    ],
-    cases:[
-      {name:'Maxi Market', img:'assets/maxi-market.png', href:'https://maximarket.mg/fr'},
-      {name:"Bat'Store", img:'assets/bat-store.png', href:'https://bat-store.com'}
-    ],
-    crossSell:{text:'Besoin aussi de gérer stock, caisse et comptabilité au quotidien ?', linkText:'Découvrir Orbit →', slug:'orbit'},
-    ctaLabel:'Parler de mon projet'
-  },
-  {
-    slug:'lemon', cat:'Produit · PMS hôtelier',
-    title:'Gestion hôtelière avec Lemon',
-    summary:"Lemon est le logiciel de gestion hôtelière (PMS & POS) développé par YAN AGENCY : réservations, chambres, facturation et IA, pour petits comme grands hôtels.",
-    lead:"Plutôt que d'empiler un tableur pour les réservations, un carnet pour le ménage et une appli pour la caisse du restaurant, Lemon centralise l'hôtel dans une seule application — disponible sur iOS, Android, Web et Windows.",
-    features:[
-      {h:'Réservations & disponibilités', p:'Calendrier en temps réel, devis multi-chambres exportables en PDF, réservations de groupe.'},
-      {h:'Synchronisation Booking.com & Expedia', p:'Créations, modifications et annulations synchronisées automatiquement toutes les 10 minutes via Channex.'},
-      {h:'Facturation & comptabilité intégrées', p:'Numérotation automatique des factures, rapports journaliers, mensuels et annuels, suivi de trésorerie.'},
-      {h:'Messagerie unifiée', p:'WhatsApp, Gmail, Booking, Airbnb et TripAdvisor regroupés dans une seule boîte, liée à la réservation du client.'},
-      {h:'Assistante IA « Yara »', p:'Répond aux questions sur les chambres, ajoute des charges, gère les check-in / check-out en langage naturel.'},
-      {h:'Module restaurant intégré', p:'Caisse, plan de salle, paiements multiples et rapports du jour, connectés à la même comptabilité.'}
-    ],
-    cases:[],
-    ctaLabel:'Voir le site Lemon',
-    ctaHref:'https://lemon-hotel-site.web.app'
-  },
-  {
-    slug:'orbit', cat:'Produit · Caisse & gestion',
-    title:'Caisse & gestion d’entreprise avec Orbit',
-    summary:"Orbit est le logiciel de caisse intelligente développé par YAN AGENCY : caisse, stock, comptabilité, RH et CRM pilotés par IA, en Ariary.",
-    lead:"Pensé pour un commerce ou une petite entreprise malgache : une caisse rapide au comptoir, une vue claire sur le stock et la trésorerie, et une IA qui répond aux questions plutôt que d'obliger à fouiller des rapports.",
-    features:[
-      {h:'Caisse pensée pour aller vite', p:'Vente, produits favoris, sélection client, stock décrémenté automatiquement, ticket numéroté sans doublon.'},
-      {h:'Stock & alertes intelligentes', p:'Seuils minimum par produit et alerte IA quotidienne avant la rupture.'},
-      {h:'Comptabilité & trésorerie', p:'Entrées/sorties, rapprochement bancaire, prévisionnel de trésorerie, échéances fournisseurs avec relances automatiques.'},
-      {h:'Scan de facture par IA', p:'Une photo de facture devient une écriture comptable, automatiquement rapprochée du catalogue produit.'},
-      {h:'Assistant IA vocal', p:"Interroge le chiffre d'affaires, les dépenses ou le stock à la voix ou à l'écrit, en ariary."},
-      {h:'Clients & fournisseurs', p:'Historique complet et segmentation automatique — VIP, fidèle, nouveau, inactif.'}
-    ],
-    cases:[],
-    ctaLabel:'Voir le site Orbit',
-    ctaHref:'https://orbit-ia-site.web.app'
-  },
-  {
-    slug:'mahay-ia', cat:'Produit · Formation',
-    title:'Formation IA avec Mahay IA',
-    summary:"Mahay IA est la formation développée par YAN AGENCY pour apprendre à utiliser l'intelligence artificielle au quotidien, en langue accessible.",
-    lead:"123 leçons réparties en 15 modules, en français, sans jargon technique — pour des indépendants, coachs ou salariés qui veulent des outils concrets plutôt qu'un cours théorique.",
-    features:[
-      {h:'123 leçons, 15 modules', p:'ChatGPT et prompt engineering, Leonardo AI, ElevenLabs, Suno, n8n, Vibe Coding, et un module complet sur Claude Code.'},
-      {h:'Accessible aux débutants', p:"Un langage clair, pensé pour quelqu'un qui découvre l'IA — pas pour des développeurs."},
-      {h:'Accès à vie', p:'150 000 Ar en paiement unique, sans abonnement.'},
-      {h:'Plateforme dédiée', p:'Espace membre avec navigation par module et suivi de la progression.'}
-    ],
-    cases:[],
-    ctaLabel:'Voir Mahay IA',
-    ctaHref:'https://mahay-ia--mahay-ia.us-central1.hosted.app'
-  },
-  {
-    slug:'jarvis', cat:'Produit · Assistant IA',
-    title:'Assistant IA avec Jarvis',
-    summary:"Jarvis est l'employé IA développé par YAN AGENCY : traite vos emails, relance vos clients, fait la veille et gère l'administratif 24h/24, branché sur vos outils.",
-    lead:"Plutôt qu'un chatbot qui attend qu'on lui parle, Jarvis agit en autonomie sur les tâches répétitives et chronophages — pendant que vous vous concentrez sur votre métier. Connecté aux outils déjà utilisés au quotidien, avec la mémoire complète de votre activité, propulsé par Claude (Anthropic).",
-    features:[
-      {h:'Traitement des emails', p:'Tri, réponses automatisées et gestion des leads directement dans votre boîte de réception.'},
-      {h:'Relances automatiques', p:"Devis, factures, clients à recontacter — Jarvis relance sans attendre qu'on le lui demande."},
-      {h:'Branché sur vos outils', p:'Gmail, Drive, CRM, WhatsApp et autres outils du quotidien connectés pour agir directement, pas seulement répondre.'},
-      {h:'Mémoire persistante', p:"Contrairement à un chatbot générique qui repart de zéro, Jarvis garde le contexte complet de votre activité d'une conversation à l'autre."},
-      {h:'Validation avant envoi', p:"Toute action visible de l'extérieur (email, message) passe par une confirmation — vous gardez le contrôle."},
-      {h:'Instance dédiée par client', p:'Chaque déploiement a sa propre configuration et ses propres données, jamais partagées ni mutualisées.'}
-    ],
-    cases:[],
-    ctaLabel:'Voir le site Jarvis',
-    ctaHref:'https://jarvis-ios.web.app'
-  },
-  {
-    slug:'automatisation', cat:'Automatisation',
-    title:'Automatisation & IA sur-mesure',
-    summary:"Chaque heure passée sur une tâche répétitive est une heure en moins pour développer votre activité. On automatise ce qui peut l'être.",
-    lead:"Relances clients, scan de factures, réponses automatiques, synchronisation entre outils : les mêmes briques qui font tourner Lemon et Orbit peuvent être adaptées à votre propre flux de travail, même sans logiciel complet.",
-    features:[
-      {h:'Assistants IA sur mesure', p:'Un assistant qui répond en langage naturel sur vos propres données — factures, stock, réservations.'},
-      {h:'Connexion entre vos outils', p:'WhatsApp, Gmail, tableurs, plateformes de réservation — reliés pour éviter la ressaisie.'},
-      {h:'Automatisations concrètes', p:'Relances de paiement, alertes de stock, génération de documents — pas des promesses abstraites.'}
-    ],
-    cases:[],
-    ctaLabel:'Parler de mon projet'
+(function () {
+  var el = document.getElementById('loader'), count = document.getElementById('loader-count'), fill = document.getElementById('loader-fill');
+  var start = performance.now(), ready = false, rampAt = 0, shownAtRamp = 0, shown = 0, finished = false;
+  var MIN_HOLD = 0, RAMP = 180;   // ms: minimum time on screen, then the run to 100
+  document.body.classList.add('is-loading');
+  function finish() {
+    if (finished) return;
+    finished = true;
+    count.textContent = '100';
+    fill.style.transform = 'scaleX(1)';
+    el.classList.add('is-done');
+    document.body.classList.remove('is-loading');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 900);
   }
-];
-
-function renderGrid(){
-  const el = document.getElementById('solutionsCards');
-  if(!el) return;
-  el.innerHTML = SOLUTIONS.map(s => `
-    <a class="sol-card" href="#/solutions/${s.slug}">
-      <h3>${s.title}</h3>
-      <p>${s.summary}</p>
-      <span class="go">Voir le projet ↗</span>
-    </a>`).join('');
-}
-
-function renderDetail(slug){
-  const s = SOLUTIONS.find(x => x.slug === slug);
-  if(!s){ location.hash = '#/solutions'; return; }
-  document.getElementById('sdCat').textContent = 'SOLUTIONS · ' + s.cat.toUpperCase();
-  document.getElementById('sdTitle').textContent = s.title;
-  document.getElementById('sdLead').textContent = s.lead;
-  document.getElementById('sdFeatures').innerHTML = s.features.map(f => `<div class="sd-feat"><h4>${f.h}</h4><p>${f.p}</p></div>`).join('');
-  let casesHtml = (s.cases||[]).map(c => `<a class="sd-case" href="${c.href}" target="_blank" rel="noopener"><img src="${c.img}" alt="">${c.name} ↗</a>`).join('');
-  if(s.crossSell){ casesHtml += `<a class="sd-case cross" href="#/solutions/${s.crossSell.slug}">${s.crossSell.linkText}</a>`; }
-  document.getElementById('sdCases').innerHTML = casesHtml;
-  const ctaHref = s.ctaHref || ('https://wa.me/261321926659?text=' + encodeURIComponent('Bonjour Yan, je souhaite un site pour...'));
-  document.getElementById('sdCta').innerHTML = `<a href="${ctaHref}" class="btn btn-primary" target="_blank" rel="noopener">${s.ctaLabel}</a><a href="#projets" class="btn btn-ghost">Voir mes réalisations</a>`;
-}
-
-function showPage(name){
-  document.getElementById('pageHome').hidden = name !== 'home';
-  document.getElementById('pageSolutions').hidden = name !== 'solutions';
-  document.getElementById('pageSolutionDetail').hidden = name !== 'detail';
-  window.scrollTo(0,0);
-}
-
-function route(){
-  const h = location.hash;
-  if(h === '#/solutions'){ renderGrid(); showPage('solutions'); }
-  else if(h.startsWith('#/solutions/')){ renderDetail(h.replace('#/solutions/','')); showPage('detail'); }
-  else if(h && h.startsWith('#') && h !== '#/'){
-    showPage('home');
-    requestAnimationFrame(() => { const el = document.querySelector(h); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
-  } else {
-    showPage('home');
-  }
-}
-renderGrid();
-window.addEventListener('hashchange', route);
-route();
-</script>
-
-<script>
-(function(){
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.marquee-track').forEach(function(track){
-    var wrapEl = track.closest('.marquee');
-    if(!wrapEl) return;
-    var cs = getComputedStyle(track);
-    var duration = parseFloat(cs.animationDuration) || 30;
-    var isReverse = cs.animationDirection === 'reverse';
-    track.style.animation = 'none';
-    var halfWidth = track.scrollWidth / 2;
-    var speed = reduced ? 0 : halfWidth / duration;
-    var dir = isReverse ? 1 : -1;
-    var offset = isReverse ? -halfWidth : 0;
-    var dragging = false, dragStartX = 0, dragStartOffset = 0, hovered = false, last = null;
-
-    function wrap(v){
-      if(halfWidth <= 0) return 0;
-      v = v % halfWidth;
-      if(v > 0) v -= halfWidth;
-      return v;
+  function tick(now) {
+    if (finished) return;
+    if (ready && !rampAt && now - start >= MIN_HOLD) { rampAt = now; shownAtRamp = shown; }
+    if (rampAt) {
+      var k = Math.min(1, (now - rampAt) / RAMP);
+      shown = shownAtRamp + (100 - shownAtRamp) * (1 - Math.pow(1 - k, 3));
+    } else {
+      // Time-based pseudo progress while the modules and the scene are prepared.
+      shown = 92 * (1 - Math.exp(-(now - start) / 1600));
     }
-    function tick(ts){
-      if(last == null) last = ts;
-      var dt = (ts - last) / 1000;
-      last = ts;
-      if(!dragging && !hovered){
-        offset = wrap(offset + dir * speed * dt);
-      }
-      track.style.transform = 'translateX(' + offset.toFixed(2) + 'px)';
-      requestAnimationFrame(tick);
-    }
+    count.textContent = String(Math.round(shown)).padStart(2, '0');
+    fill.style.transform = 'scaleX(' + (shown / 100) + ')';
+    if (rampAt && shown >= 99.5) { finish(); return; }
     requestAnimationFrame(tick);
-
-    function pointerX(e){ return e.touches ? e.touches[0].clientX : e.clientX; }
-    function onDown(e){
-      dragging = true;
-      dragStartX = pointerX(e);
-      dragStartOffset = offset;
-      wrapEl.classList.add('dragging');
-    }
-    function onMove(e){
-      if(!dragging) return;
-      offset = wrap(dragStartOffset + (pointerX(e) - dragStartX));
-    }
-    function onUp(){
-      if(!dragging) return;
-      dragging = false;
-      wrapEl.classList.remove('dragging');
-    }
-    wrapEl.addEventListener('mousedown', onDown);
-    wrapEl.addEventListener('touchstart', onDown, { passive: true });
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('touchmove', onMove, { passive: true });
-    window.addEventListener('mouseup', onUp);
-    window.addEventListener('touchend', onUp);
-    wrapEl.addEventListener('mouseenter', function(){ hovered = true; });
-    wrapEl.addEventListener('mouseleave', function(){ hovered = false; });
-  });
+  }
+  window.__glassLoader = { done: function () { ready = true; } };
+  requestAnimationFrame(tick);
+  setTimeout(function () { window.__glassLoader.done(); }, 15000);   // never trap the visitor
+  setTimeout(finish, 17000);
 })();
 </script>
+<div class="cursor-inner"></div>
+<div class="cursor-outer"><span class="cursor-ticks"><span></span><span></span><span></span><span></span></span></div>
+<div class="cursor-label" aria-hidden="true">000</div>
+<div class="cinematic-container">
+<div class="main-header">
+  <a class="brand" href="#slide-1">
+    <span class="brand-mark" aria-hidden="true"><svg role="img" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" fill-rule="evenodd" d="M797.6 509.8 L797.8 511.1 L798.0 512.4 L798.1 513.6 L798.1 514.9 L798.0 516.2 L797.9 517.5 L797.7 518.8 L797.5 520.1 L797.2 521.4 L796.8 522.6 L796.3 523.9 L795.8 525.2 L795.2 526.4 L794.6 527.7 L793.8 528.9 L793.0 530.1 L792.1 531.3 L791.0 532.5 L789.9 533.7 L788.6 534.9 L787.2 536.0 L785.5 537.1 L783.7 538.1 L781.5 539.2 L778.8 540.1 L775.0 540.9 L769.2 541.4 L763.4 541.9 L757.9 542.3 L752.6 542.8 L747.5 543.2 L742.5 543.6 L737.8 544.0 L733.3 544.4 L728.9 544.7 L724.7 545.1 L720.6 545.4 L716.7 545.7 L712.9 546.0 L709.2 546.3 L705.6 546.6 L702.2 546.9 L698.9 547.2 L695.6 547.4 L692.5 547.7 L689.5 547.9 L686.5 548.2 L683.7 548.4 L680.9 548.6 L678.2 548.9 L675.6 549.1 L673.0 549.3 L670.5 549.5 L668.1 549.7 L665.8 549.9 L663.5 550.1 L665.0 551.2 L667.0 552.5 L669.0 553.8 L671.1 555.1 L673.2 556.5 L675.4 557.9 L677.7 559.4 L680.0 560.9 L682.4 562.4 L684.9 564.0 L687.5 565.6 L690.1 567.3 L692.8 569.1 L695.6 570.8 L698.5 572.7 L701.4 574.6 L704.5 576.6 L707.7 578.6 L711.0 580.8 L714.4 583.0 L718.0 585.2 L721.6 587.6 L725.5 590.0 L729.4 592.6 L733.5 595.2 L737.8 598.0 L742.3 600.8 L746.9 603.8 L751.8 606.9 L756.8 610.2 L762.1 613.6 L767.6 617.1 L773.4 620.9 L779.5 624.8 L785.8 628.8 L792.5 633.1 L799.6 637.7 L807.0 642.4 L814.8 647.5 L823.0 652.7 L827.4 656.4 L830.0 659.3 L831.7 661.8 L833.1 664.2 L834.1 666.5 L834.9 668.6 L835.5 670.7 L835.9 672.7 L836.2 674.6 L836.4 676.5 L836.4 678.4 L836.3 680.2 L836.2 681.9 L835.9 683.7 L835.6 685.3 L835.1 687.0 L834.6 688.6 L834.0 690.1 L833.3 691.6 L832.6 693.1 L831.7 694.5 L830.8 695.9 L829.8 697.2 L828.7 698.5 L827.6 699.7 L826.4 700.9 L825.0 702.0 L823.6 703.1 L822.2 704.1 L820.6 705.1 L818.9 705.9 L817.1 706.7 L815.1 707.4 L813.1 708.0 L810.8 708.5 L808.4 708.8 L805.6 708.9 L802.5 708.8 L798.8 708.1 L793.3 706.3 L784.5 702.2 L776.1 698.2 L768.1 694.4 L760.5 690.9 L753.3 687.5 L746.5 684.2 L740.0 681.2 L733.7 678.2 L727.8 675.4 L722.1 672.7 L716.7 670.2 L711.5 667.7 L706.5 665.4 L701.7 663.1 L697.1 660.9 L692.7 658.8 L688.4 656.8 L684.3 654.9 L680.4 653.0 L676.6 651.2 L672.9 649.5 L669.4 647.8 L665.9 646.2 L662.6 644.7 L659.4 643.1 L656.3 641.7 L653.3 640.3 L650.4 638.9 L647.6 637.6 L644.8 636.3 L642.2 635.0 L639.6 633.8 L637.1 632.6 L634.7 631.5 L632.3 630.3 L630.0 629.3 L627.8 628.2 L625.6 627.2 L623.5 626.2 L621.4 625.2 L619.4 624.2 L617.4 623.3 L616.5 623.4 L617.5 625.4 L618.5 627.4 L619.5 629.4 L620.5 631.5 L621.5 633.7 L622.6 635.9 L623.7 638.2 L624.8 640.5 L626.0 642.9 L627.2 645.4 L628.5 647.9 L629.7 650.5 L631.1 653.2 L632.4 656.0 L633.8 658.9 L635.2 661.8 L636.7 664.9 L638.3 668.1 L639.9 671.3 L641.5 674.7 L643.2 678.2 L645.0 681.8 L646.8 685.6 L648.7 689.5 L650.7 693.5 L652.7 697.7 L654.8 702.0 L657.0 706.6 L659.3 711.3 L661.7 716.2 L664.2 721.3 L666.8 726.6 L669.5 732.2 L672.4 738.1 L675.3 744.2 L678.1 750.1 L679.2 753.9 L679.7 756.8 L679.9 759.4 L679.9 761.6 L679.7 763.7 L679.4 765.6 L678.9 767.4 L678.4 769.0 L677.8 770.6 L677.2 772.1 L676.4 773.5 L675.6 774.8 L674.8 776.0 L673.9 777.2 L673.0 778.3 L672.0 779.4 L671.0 780.4 L669.9 781.3 L668.8 782.2 L667.7 783.0 L666.5 783.7 L665.3 784.4 L664.0 785.1 L662.7 785.6 L661.4 786.1 L660.1 786.6 L658.7 786.9 L657.3 787.2 L655.8 787.5 L654.3 787.6 L652.8 787.7 L651.2 787.7 L649.6 787.6 L647.9 787.4 L646.2 787.0 L644.4 786.6 L642.6 786.0 L640.7 785.2 L638.7 784.1 L636.5 782.8 L634.2 781.0 L631.4 778.2 L627.4 773.0 L623.4 767.5 L619.6 762.2 L615.9 757.2 L612.5 752.4 L609.1 747.8 L605.9 743.4 L602.8 739.1 L599.8 735.1 L597.0 731.1 L594.3 727.4 L591.6 723.8 L589.1 720.3 L586.6 716.9 L584.2 713.6 L582.0 710.5 L579.7 707.4 L577.6 704.5 L575.5 701.7 L573.5 698.9 L571.6 696.3 L569.7 693.7 L567.9 691.2 L566.1 688.7 L564.4 686.4 L562.8 684.1 L561.1 681.9 L559.6 679.7 L558.0 677.6 L556.6 675.6 L555.1 673.6 L553.7 671.6 L552.3 669.8 L551.0 667.9 L549.7 666.1 L548.4 664.4 L547.2 662.7 L546.0 661.0 L544.8 659.4 L543.6 657.8 L542.6 656.7 L542.5 658.6 L542.3 660.6 L542.1 662.6 L541.9 664.7 L541.8 666.8 L541.6 669.0 L541.4 671.2 L541.2 673.5 L541.0 675.8 L540.8 678.2 L540.6 680.7 L540.3 683.2 L540.1 685.8 L539.9 688.5 L539.6 691.3 L539.4 694.1 L539.1 697.0 L538.9 700.0 L538.6 703.2 L538.3 706.4 L538.0 709.7 L537.7 713.1 L537.4 716.6 L537.1 720.3 L536.8 724.0 L536.4 728.0 L536.1 732.0 L535.7 736.2 L535.3 740.5 L534.9 745.1 L534.5 749.8 L534.1 754.6 L533.7 759.7 L533.2 765.0 L532.7 770.5 L532.2 776.2 L531.7 782.2 L531.2 788.5 L530.6 795.0 L530.0 801.9 L529.4 809.1 L528.7 816.6 L528.0 824.5 L527.3 832.9 L526.5 841.7 L525.7 850.9 L524.7 857.9 L523.4 861.7 L522.0 864.5 L520.6 866.9 L519.1 868.9 L517.6 870.6 L516.1 872.1 L514.6 873.4 L513.0 874.6 L511.5 875.6 L509.9 876.5 L508.3 877.3 L506.7 878.0 L505.1 878.6 L503.5 879.0 L501.9 879.4 L500.3 879.7 L498.7 879.9 L497.0 880.0 L495.4 880.0 L493.8 879.9 L492.2 879.8 L490.6 879.5 L489.0 879.2 L487.4 878.7 L485.8 878.2 L484.2 877.6 L482.6 876.9 L481.1 876.0 L479.5 875.1 L478.0 874.0 L476.5 872.8 L475.0 871.4 L473.5 869.8 L472.1 868.1 L470.7 866.0 L469.4 863.6 L468.1 860.7 L466.9 856.9 L466.1 849.9 L465.7 840.6 L465.2 831.8 L464.8 823.4 L464.3 815.5 L464.0 807.9 L463.6 800.7 L463.2 793.8 L462.9 787.3 L462.6 781.0 L462.2 775.0 L461.9 769.2 L461.7 763.7 L461.4 758.4 L461.1 753.4 L460.9 748.5 L460.6 743.8 L460.4 739.2 L460.2 734.9 L459.9 730.7 L459.7 726.6 L459.5 722.7 L459.3 718.9 L459.1 715.3 L459.0 711.7 L458.8 708.3 L458.6 705.0 L458.4 701.8 L458.3 698.6 L458.1 695.6 L458.0 692.7 L457.8 689.8 L457.7 687.1 L457.5 684.4 L457.4 681.8 L457.3 679.2 L457.1 676.7 L457.0 674.3 L456.9 672.0 L456.8 669.7 L455.6 671.2 L454.3 673.1 L452.9 675.1 L451.5 677.1 L450.1 679.2 L448.6 681.4 L447.1 683.6 L445.5 685.9 L443.9 688.2 L442.3 690.6 L440.5 693.1 L438.8 695.6 L437.0 698.3 L435.1 701.0 L433.2 703.8 L431.2 706.7 L429.1 709.7 L427.0 712.8 L424.8 716.0 L422.5 719.4 L420.1 722.8 L417.6 726.4 L415.1 730.1 L412.4 733.9 L409.7 737.9 L406.8 742.1 L403.9 746.4 L400.7 751.0 L397.5 755.7 L394.1 760.6 L390.6 765.7 L387.3 770.1 L384.9 772.5 L382.8 774.1 L380.8 775.4 L379.0 776.4 L377.2 777.2 L375.5 777.8 L373.8 778.2 L372.2 778.6 L370.7 778.8 L369.1 779.0 L367.6 779.0 L366.2 779.0 L364.8 778.9 L363.4 778.7 L362.0 778.5 L360.7 778.2 L359.4 777.8 L358.1 777.3 L356.9 776.8 L355.7 776.3 L354.5 775.7 L353.3 775.0 L352.2 774.3 L351.2 773.5 L350.1 772.6 L349.1 771.7 L348.1 770.8 L347.2 769.8 L346.3 768.7 L345.5 767.5 L344.7 766.3 L343.9 765.0 L343.3 763.6 L342.6 762.2 L342.1 760.6 L341.6 759.0 L341.2 757.2 L340.9 755.3 L340.8 753.2 L340.8 750.9 L341.1 748.2 L341.8 744.8 L343.8 739.8 L346.3 734.1 L348.7 728.6 L350.9 723.3 L353.1 718.3 L355.2 713.5 L357.2 708.9 L359.2 704.4 L361.0 700.1 L362.8 696.0 L364.6 692.0 L366.2 688.2 L367.8 684.5 L369.4 680.9 L370.9 677.4 L372.3 674.1 L373.7 670.9 L375.1 667.7 L376.4 664.7 L377.7 661.8 L378.9 658.9 L380.1 656.2 L381.3 653.5 L382.4 650.9 L383.5 648.4 L384.6 645.9 L385.6 643.5 L386.6 641.2 L387.6 638.9 L388.6 636.7 L389.5 634.6 L390.4 632.5 L391.3 630.5 L392.2 628.5 L393.0 626.5 L393.8 624.6 L394.6 622.8 L393.5 623.0 L391.7 623.9 L389.8 624.8 L387.9 625.8 L385.9 626.8 L383.9 627.8 L381.8 628.8 L379.7 629.8 L377.5 630.9 L375.3 632.0 L373.0 633.2 L370.6 634.3 L368.2 635.5 L365.7 636.8 L363.1 638.1 L360.4 639.4 L357.7 640.7 L354.9 642.1 L352.0 643.6 L349.0 645.1 L345.9 646.6 L342.7 648.2 L339.3 649.8 L335.9 651.5 L332.3 653.3 L328.7 655.1 L324.8 657.0 L320.9 659.0 L316.8 661.0 L312.5 663.1 L308.1 665.3 L303.4 667.6 L298.6 670.0 L293.6 672.5 L288.4 675.1 L282.9 677.8 L277.2 680.6 L271.2 683.6 L265.0 686.7 L258.4 689.9 L251.5 693.3 L244.3 696.9 L236.7 700.7 L228.6 704.7 L220.1 708.9 L211.2 713.3 L203.7 716.7 L199.4 717.7 L196.0 718.1 L193.1 718.1 L190.5 717.8 L188.1 717.5 L185.9 716.9 L183.9 716.3 L182.0 715.5 L180.3 714.7 L178.6 713.8 L177.0 712.8 L175.6 711.7 L174.2 710.6 L172.9 709.4 L171.7 708.2 L170.6 706.9 L169.5 705.5 L168.6 704.1 L167.7 702.7 L166.9 701.2 L166.2 699.7 L165.5 698.1 L165.0 696.5 L164.5 694.9 L164.1 693.2 L163.9 691.4 L163.7 689.6 L163.6 687.8 L163.6 685.9 L163.8 683.9 L164.1 681.9 L164.5 679.8 L165.1 677.7 L166.0 675.4 L167.1 673.1 L168.6 670.5 L170.6 667.8 L173.6 664.6 L180.2 659.8 L188.6 654.2 L196.5 649.0 L203.9 644.0 L211.0 639.3 L217.7 634.8 L224.1 630.5 L230.2 626.5 L236.1 622.6 L241.6 618.9 L246.9 615.4 L252.0 612.0 L256.8 608.8 L261.5 605.7 L266.0 602.7 L270.3 599.8 L274.4 597.1 L278.4 594.5 L282.2 591.9 L285.9 589.5 L289.4 587.1 L292.8 584.8 L296.1 582.6 L299.3 580.5 L302.4 578.5 L305.4 576.5 L308.3 574.6 L311.1 572.7 L313.8 570.9 L316.4 569.2 L318.9 567.5 L321.4 565.8 L323.8 564.2 L326.1 562.7 L328.4 561.2 L330.6 559.7 L332.7 558.3 L334.8 556.9 L336.8 555.5 L338.8 554.2 L340.7 553.0 L342.3 551.8 L340.1 551.6 L337.7 551.5 L335.4 551.3 L332.9 551.1 L330.4 550.9 L327.9 550.7 L325.2 550.6 L322.5 550.4 L319.7 550.2 L316.8 550.0 L313.8 549.7 L310.8 549.5 L307.6 549.3 L304.4 549.1 L301.0 548.8 L297.5 548.6 L293.9 548.3 L290.2 548.0 L286.4 547.8 L282.4 547.5 L278.3 547.2 L274.0 546.9 L269.6 546.6 L265.0 546.2 L260.2 545.9 L255.2 545.5 L250.1 545.2 L244.7 544.8 L239.1 544.4 L233.2 544.0 L227.1 543.5 L220.7 543.1 L214.0 542.6 L208.3 541.9 L204.9 541.0 L202.3 539.9 L200.1 538.8 L198.3 537.7 L196.7 536.5 L195.2 535.3 L194.0 534.0 L192.8 532.7 L191.8 531.5 L190.9 530.2 L190.0 528.8 L189.3 527.5 L188.7 526.2 L188.1 524.8 L187.6 523.5 L187.2 522.1 L186.9 520.8 L186.6 519.4 L186.4 518.0 L186.3 516.7 L186.2 515.3 L186.2 513.9 L186.3 512.5 L186.5 511.1 L186.7 509.8 L187.0 508.4 L187.3 507.0 L187.8 505.7 L188.3 504.3 L188.9 502.9 L189.6 501.6 L190.3 500.3 L191.2 498.9 L192.2 497.6 L193.3 496.3 L194.5 495.0 L195.9 493.7 L197.5 492.5 L199.3 491.3 L201.4 490.1 L204.0 488.9 L207.4 487.9 L213.0 487.0 L219.7 486.3 L226.1 485.6 L232.2 485.0 L238.0 484.4 L243.6 483.8 L249.0 483.2 L254.1 482.6 L259.1 482.1 L263.9 481.6 L268.4 481.1 L272.9 480.6 L277.1 480.2 L281.2 479.7 L285.2 479.3 L289.0 478.9 L292.7 478.5 L296.3 478.1 L299.8 477.8 L303.1 477.4 L306.4 477.1 L309.5 476.7 L312.6 476.4 L315.5 476.1 L318.4 475.8 L321.2 475.5 L323.9 475.2 L326.5 474.9 L329.1 474.6 L331.6 474.4 L334.0 474.1 L336.4 473.8 L338.7 473.6 L340.9 473.4 L343.1 473.1 L345.3 472.9 L347.3 472.7 L349.4 472.5 L351.3 472.2 L353.3 472.0 L355.2 471.8 L353.7 470.7 L352.1 469.6 L350.4 468.5 L348.8 467.3 L347.1 466.1 L345.3 464.9 L343.5 463.6 L341.7 462.3 L339.8 461.0 L337.8 459.6 L335.8 458.2 L333.8 456.8 L331.7 455.3 L329.5 453.8 L327.3 452.2 L325.0 450.6 L322.6 448.9 L320.2 447.2 L317.7 445.4 L315.1 443.6 L312.4 441.7 L309.7 439.8 L306.8 437.8 L303.9 435.7 L300.8 433.6 L297.7 431.4 L294.4 429.1 L291.0 426.7 L287.5 424.3 L283.9 421.7 L280.1 419.1 L276.2 416.3 L272.2 413.4 L267.9 410.5 L263.5 407.4 L258.9 404.1 L254.1 400.8 L249.1 397.2 L243.9 393.5 L238.4 389.7 L232.6 385.6 L226.6 381.4 L220.3 377.0 L213.6 372.3 L206.6 367.4 L200.3 362.7 L197.2 359.5 L195.2 356.9 L193.8 354.5 L192.7 352.2 L191.9 350.1 L191.3 348.1 L190.8 346.1 L190.5 344.2 L190.3 342.4 L190.3 340.6 L190.3 338.8 L190.4 337.1 L190.7 335.5 L191.0 333.9 L191.4 332.3 L191.9 330.8 L192.4 329.3 L193.0 327.9 L193.7 326.4 L194.5 325.1 L195.4 323.8 L196.3 322.5 L197.2 321.3 L198.3 320.1 L199.4 318.9 L200.6 317.8 L201.9 316.8 L203.2 315.8 L204.7 314.9 L206.2 314.1 L207.8 313.3 L209.5 312.6 L211.3 311.9 L213.3 311.4 L215.4 311.0 L217.7 310.8 L220.1 310.7 L222.9 310.8 L226.2 311.3 L230.4 312.5 L237.5 315.9 L245.2 319.8 L252.4 323.5 L259.3 327.0 L265.9 330.3 L272.1 333.5 L278.1 336.5 L283.8 339.4 L289.3 342.2 L294.5 344.8 L299.6 347.4 L304.4 349.8 L309.0 352.2 L313.4 354.4 L317.7 356.6 L321.8 358.7 L325.8 360.7 L329.6 362.6 L333.3 364.5 L336.8 366.3 L340.2 368.0 L343.6 369.7 L346.8 371.3 L349.9 372.9 L352.9 374.4 L355.8 375.9 L358.6 377.3 L361.3 378.7 L364.0 380.1 L366.6 381.4 L369.1 382.6 L371.5 383.9 L373.9 385.1 L376.2 386.2 L378.4 387.4 L380.6 388.5 L382.7 389.5 L384.8 390.6 L385.7 390.6 L384.8 388.5 L383.7 386.4 L382.7 384.2 L381.6 381.9 L380.5 379.6 L379.4 377.3 L378.2 374.8 L377.0 372.3 L375.8 369.7 L374.5 367.1 L373.2 364.3 L371.8 361.5 L370.5 358.6 L369.0 355.6 L367.5 352.5 L366.0 349.3 L364.4 345.9 L362.8 342.5 L361.1 338.9 L359.3 335.3 L357.5 331.4 L355.6 327.5 L353.6 323.4 L351.6 319.1 L349.5 314.7 L347.2 310.1 L345.0 305.3 L342.6 300.2 L340.1 295.0 L337.5 289.6 L334.7 283.9 L332.1 278.3 L331.0 274.6 L330.5 271.8 L330.4 269.3 L330.4 267.1 L330.6 265.1 L330.9 263.3 L331.3 261.6 L331.8 260.0 L332.4 258.5 L333.0 257.1 L333.7 255.7 L334.5 254.4 L335.3 253.2 L336.1 252.1 L337.0 251.0 L338.0 250.0 L339.0 249.1 L340.0 248.2 L341.1 247.3 L342.2 246.6 L343.3 245.8 L344.5 245.2 L345.7 244.6 L346.9 244.0 L348.2 243.5 L349.5 243.1 L350.8 242.8 L352.2 242.5 L353.6 242.2 L355.0 242.1 L356.5 242.0 L358.0 242.0 L359.6 242.1 L361.2 242.4 L362.8 242.7 L364.5 243.1 L366.3 243.7 L368.2 244.5 L370.1 245.4 L372.2 246.7 L374.5 248.5 L377.2 251.2 L380.9 256.1 L384.7 261.2 L388.2 266.1 L391.7 270.7 L395.0 275.2 L398.1 279.5 L401.2 283.6 L404.1 287.6 L406.9 291.4 L409.6 295.0 L412.2 298.6 L414.7 302.0 L417.2 305.2 L419.5 308.4 L421.8 311.5 L423.9 314.4 L426.1 317.3 L428.1 320.1 L430.1 322.7 L432.0 325.3 L433.9 327.9 L435.7 330.3 L437.4 332.7 L439.1 335.0 L440.8 337.2 L442.4 339.4 L443.9 341.5 L445.5 343.6 L446.9 345.6 L448.4 347.5 L449.8 349.4 L451.1 351.3 L452.5 353.1 L453.8 354.8 L455.0 356.5 L456.3 358.2 L457.5 359.8 L457.9 359.0 L458.1 357.0 L458.2 354.9 L458.3 352.7 L458.5 350.5 L458.6 348.3 L458.8 346.0 L458.9 343.6 L459.1 341.2 L459.2 338.7 L459.4 336.1 L459.5 333.4 L459.7 330.7 L459.9 327.9 L460.1 325.0 L460.3 322.0 L460.5 319.0 L460.7 315.8 L460.9 312.6 L461.1 309.2 L461.3 305.7 L461.5 302.1 L461.8 298.4 L462.0 294.6 L462.2 290.6 L462.5 286.5 L462.8 282.2 L463.1 277.7 L463.3 273.1 L463.6 268.3 L464.0 263.4 L464.3 258.2 L464.6 252.8 L465.0 247.2 L465.3 241.3 L465.7 235.2 L466.1 228.8 L466.6 222.1 L467.0 215.1 L467.5 207.7 L468.0 200.0 L468.5 191.8 L469.0 183.3 L469.6 174.2 L470.2 164.7 L470.8 154.6 L471.6 145.3 L472.8 140.6 L474.2 137.3 L475.7 134.7 L477.2 132.5 L478.7 130.5 L480.3 128.9 L481.8 127.4 L483.5 126.1 L485.1 125.0 L486.7 124.0 L488.4 123.1 L490.0 122.4 L491.7 121.7 L493.4 121.2 L495.1 120.8 L496.8 120.4 L498.5 120.2 L500.2 120.0 L501.9 120.0 L503.6 120.0 L505.3 120.2 L507.0 120.4 L508.7 120.8 L510.4 121.2 L512.0 121.7 L513.7 122.4 L515.4 123.1 L517.0 124.0 L518.7 125.0 L520.3 126.1 L521.9 127.4 L523.5 128.9 L525.1 130.5 L526.6 132.5 L528.1 134.7 L529.6 137.3 L530.9 140.6 L532.2 145.3 L533.0 154.6 L533.6 164.7 L534.2 174.2 L534.8 183.3 L535.3 191.8 L535.8 200.0 L536.3 207.7 L536.8 215.1 L537.2 222.1 L537.6 228.8 L538.0 235.2 L538.4 241.3 L538.8 247.2 L539.1 252.8 L539.5 258.2 L539.8 263.4 L540.1 268.3 L540.4 273.1 L540.7 277.7 L541.0 282.2 L541.3 286.5 L541.5 290.6 L541.8 294.6 L542.0 298.4 L542.2 302.1 L542.5 305.7 L542.7 309.2 L542.9 312.6 L543.1 315.8 L543.3 319.0 L543.5 322.0 L543.7 325.0 L543.9 327.9 L544.0 330.7 L544.2 333.4 L544.4 336.1 L544.5 338.7 L544.7 341.2 L544.9 343.6 L545.0 346.0 L545.2 348.3 L545.3 350.5 L545.4 352.7 L545.6 354.9 L545.7 357.0 L545.8 359.0 L546.9 357.9 L548.1 356.2 L549.4 354.5 L550.6 352.7 L552.0 350.9 L553.3 349.1 L554.7 347.2 L556.1 345.2 L557.6 343.2 L559.1 341.1 L560.7 339.0 L562.3 336.8 L563.9 334.6 L565.6 332.3 L567.4 329.9 L569.2 327.4 L571.0 324.9 L572.9 322.3 L574.9 319.6 L576.9 316.8 L579.0 313.9 L581.2 310.9 L583.5 307.9 L585.8 304.7 L588.2 301.4 L590.7 298.0 L593.3 294.4 L596.0 290.7 L598.8 286.9 L601.7 282.9 L604.7 278.8 L607.9 274.5 L611.2 270.0 L614.6 265.3 L618.2 260.4 L621.9 255.3 L625.8 250.0 L628.9 246.3 L631.4 244.2 L633.6 242.7 L635.6 241.6 L637.5 240.7 L639.3 240.0 L641.1 239.5 L642.8 239.1 L644.5 238.8 L646.1 238.6 L647.6 238.5 L649.1 238.6 L650.6 238.6 L652.1 238.8 L653.5 239.0 L654.9 239.4 L656.2 239.7 L657.5 240.2 L658.8 240.7 L660.1 241.2 L661.3 241.8 L662.5 242.5 L663.6 243.2 L664.7 244.0 L665.8 244.9 L666.9 245.8 L667.9 246.7 L668.8 247.7 L669.7 248.8 L670.6 249.9 L671.4 251.1 L672.2 252.4 L672.9 253.8 L673.6 255.2 L674.2 256.7 L674.7 258.3 L675.2 260.0 L675.5 261.8 L675.8 263.7 L675.9 265.8 L675.8 268.1 L675.5 270.8 L674.8 273.9 L673.1 278.4 L670.2 284.3 L667.5 290.0 L664.8 295.5 L662.3 300.7 L659.9 305.7 L657.5 310.5 L655.3 315.1 L653.2 319.6 L651.1 323.8 L649.1 328.0 L647.2 331.9 L645.4 335.7 L643.6 339.4 L641.9 343.0 L640.2 346.4 L638.6 349.7 L637.0 352.9 L635.5 356.0 L634.1 359.0 L632.7 361.9 L631.3 364.8 L630.0 367.5 L628.7 370.2 L627.4 372.8 L626.2 375.3 L625.0 377.7 L623.9 380.1 L622.8 382.4 L621.7 384.6 L620.6 386.8 L619.6 388.9 L619.3 390.3 L621.4 389.2 L623.5 388.2 L625.7 387.0 L627.9 385.9 L630.2 384.7 L632.6 383.5 L635.1 382.3 L637.6 381.0 L640.2 379.7 L642.8 378.3 L645.6 376.9 L648.4 375.5 L651.4 374.0 L654.4 372.5 L657.5 370.9 L660.7 369.2 L664.1 367.5 L667.5 365.8 L671.1 364.0 L674.8 362.1 L678.6 360.1 L682.6 358.1 L686.8 356.0 L691.1 353.8 L695.5 351.6 L700.2 349.2 L705.0 346.7 L710.1 344.2 L715.4 341.5 L720.9 338.7 L726.6 335.8 L732.7 332.7 L739.0 329.5 L745.6 326.1 L752.6 322.6 L759.9 318.9 L767.6 314.9 L775.4 311.0 L780.1 309.5 L783.5 308.9 L786.5 308.7 L789.0 308.7 L791.4 309.0 L793.5 309.3 L795.5 309.9 L797.4 310.5 L799.1 311.2 L800.7 312.0 L802.3 312.8 L803.7 313.7 L805.1 314.7 L806.4 315.8 L807.6 316.9 L808.8 318.0 L809.8 319.2 L810.8 320.5 L811.7 321.7 L812.6 323.1 L813.4 324.5 L814.1 325.9 L814.7 327.3 L815.3 328.8 L815.7 330.4 L816.1 332.0 L816.5 333.6 L816.7 335.3 L816.8 337.0 L816.8 338.8 L816.8 340.6 L816.6 342.5 L816.2 344.4 L815.8 346.4 L815.1 348.5 L814.2 350.6 L813.1 352.9 L811.5 355.4 L809.3 358.2 L805.8 361.6 L798.7 366.6 L791.6 371.6 L784.9 376.3 L778.5 380.8 L772.4 385.1 L766.6 389.1 L761.0 393.0 L755.8 396.7 L750.7 400.3 L745.9 403.7 L741.2 406.9 L736.8 410.1 L732.5 413.1 L728.4 416.0 L724.4 418.7 L720.6 421.4 L717.0 424.0 L713.5 426.4 L710.1 428.8 L706.8 431.1 L703.6 433.3 L700.5 435.5 L697.6 437.6 L694.7 439.6 L691.9 441.5 L689.2 443.4 L686.6 445.3 L684.1 447.0 L681.7 448.7 L679.3 450.4 L677.0 452.0 L674.7 453.6 L672.6 455.1 L670.4 456.6 L668.4 458.1 L666.4 459.5 L664.4 460.9 L662.5 462.2 L660.6 463.5 L658.8 464.8 L657.1 466.0 L655.4 467.2 L653.7 468.4 L652.0 469.5 L650.4 470.7 L648.9 471.8 L647.4 472.8 L648.4 473.2 L650.3 473.5 L652.2 473.7 L654.2 473.9 L656.2 474.1 L658.3 474.4 L660.4 474.6 L662.6 474.9 L664.8 475.1 L667.1 475.4 L669.4 475.7 L671.8 476.0 L674.3 476.3 L676.8 476.6 L679.5 476.9 L682.1 477.2 L684.9 477.5 L687.8 477.8 L690.7 478.2 L693.7 478.5 L696.8 478.9 L700.0 479.3 L703.4 479.7 L706.8 480.1 L710.3 480.5 L714.0 480.9 L717.8 481.3 L721.7 481.8 L725.8 482.3 L730.0 482.8 L734.3 483.3 L738.9 483.8 L743.6 484.4 L748.5 484.9 L753.6 485.5 L758.9 486.2 L764.4 486.8 L770.2 487.5 L776.0 488.2 L779.7 489.1 L782.4 490.2 L784.5 491.2 L786.3 492.4 L787.9 493.5 L789.3 494.7 L790.5 495.9 L791.6 497.1 L792.6 498.3 L793.5 499.6 L794.3 500.8 L795.0 502.1 L795.6 503.4 L796.2 504.6 L796.7 505.9 L797.1 507.2 L797.4 508.5 Z"/></svg></span>
+    <span class="brand-text">YAN AGENCY</span>
+  </a>
+  <nav class="header-nav" aria-label="Chapitres">
+    <a href="#slide-1" class="nav-link is-active">Accueil</a>
+    <a href="#slide-2" class="nav-link">L'agence</a>
+    <a href="#slide-3" class="nav-link">Expertises</a>
+    <a href="#slide-4" class="nav-link">Résultats</a>
+    <a href="#realisations" class="nav-x">Réalisations</a>
+    <a href="#solutions" class="nav-x">Solutions</a>
+    <a href="#produits" class="nav-x">Logiciels</a>
+  </nav>
+  <div class="header-actions">
+    <span class="header-counter" aria-hidden="true"><span id="brand-chapter">01</span><span class="counter-sep"></span>05</span>
+    <a href="#contact" class="contact-btn">Contact <span class="btn-arrow">&#8599;</span></a>
+  </div>
+</div>
 
-<script>
-(function(){
-  var v = document.getElementById('presoVideo');
-  var btn = document.getElementById('videoMuteBtn');
-  if(!v || !btn) return;
-  function syncIcon(){
-    btn.innerHTML = v.muted
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
-    btn.setAttribute('aria-label', v.muted ? 'Activer le son' : 'Couper le son');
-  }
-  btn.addEventListener('click', function(){
-    v.muted = !v.muted;
-    syncIcon();
-  });
-  syncIcon();
-})();
-</script>
+<div class="slide" id="slide-1">
+  <h2 class="slide-title">Votre croissance, <br>en ligne.</h2>
+  <div class="desc-row">
+    <p class="slide-desc col-1">YAN AGENCY conçoit les sites, les logiciels et les automatisations IA qui font avancer les entreprises. Des outils pensés pour vendre plus, gérer mieux et gagner du temps, dès le premier jour.</p>
+  </div>
+</div>
 
-<script>
-(function(){
-  var card = document.querySelector('.about .hero-photo');
-  if(!card) return;
-  var card3d = card.querySelector('.card-3d');
-  var turns = 0;
-  function rotate(){
-    turns++;
-    card3d.style.transform = 'rotateY(' + (turns*180) + 'deg)';
-    card.classList.toggle('is-flipped', turns % 2 === 1);
-  }
-  card.addEventListener('click', rotate);
-  card.addEventListener('keydown', function(e){
-    if(e.key === 'Enter' || e.key === ' '){
-      e.preventDefault();
-      rotate();
-    }
-  });
+<div class="slide" id="slide-2">
+  <h2 class="slide-title">YAN AGENCY, <br>studio digital</h2>
+  <p class="slide-desc">YAN AGENCY accompagne hôtels, commerces et entrepreneurs, où qu'ils se trouvent. Nous réunissons design, développement et intelligence artificielle sous un même toit. Chaque projet est cadré dès le départ, livré dans les délais annoncés et suivi après sa mise en ligne. Vous avancez avec un interlocuteur unique, du premier échange au lancement, en français comme en anglais.</p>
+</div>
 
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduced){
-    setInterval(rotate, 2000);
-  }
-})();
-</script>
+<div class="slide" id="slide-3">
+  <h2 class="slide-title">Un partenaire, <br>tous vos outils</h2>
+  <ul class="benefits">
+    <li class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c1.9 2 2.8 4.3 2.8 7S11.9 15 10 17c-1.9-2-2.8-4.3-2.8-7S8.1 5 10 3z" opacity=".7"/></svg></span><p>Sites vitrines et e-commerce conçus pour transformer vos visiteurs en clients.</p></li>
+    <li class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h14"/><path d="M6 16V9m4 7V5m4 11v-5"/></svg></span><p>Logiciels de gestion : caisse, stock, facturation et réservations réunis.</p></li>
+    <li class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 3 17h14L10 3z"/><path d="M4.5 12.5h11" opacity=".55"/></svg></span><p>Automatisations IA qui prennent en charge vos tâches répétitives.</p></li>
+    <li class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6"/></svg></span><p>Livraison en deux semaines maximum, accompagnement inclus après le lancement.</p></li>
+  </ul>
+</div>
 
-<script>
-(function(){
-  var grid = document.querySelector('.process-grid');
-  if(!grid || !('IntersectionObserver' in window)) return;
-  var observer = new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting){
-        grid.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.2 });
-  observer.observe(grid);
-})();
-</script>
+<div class="slide" id="slide-4">
+  <h2 class="slide-title">Des résultats <br>déjà en ligne</h2>
+  <p class="slide-desc">Hôtellerie, tourisme, commerce : des entreprises nous confient déjà leur présence en ligne et leur gestion au quotidien.</p>
+  <dl class="figures">
+    <div class="figure"><dt><span class="figure-value" data-count="7" data-decimals="0">7</span></dt><dd>sites clients<br>en production</dd></div>
+    <div class="figure"><dt><span class="figure-value" data-count="4" data-decimals="0">4</span></dt><dd>logiciels conçus<br>par l'agence</dd></div>
+    <div class="figure"><dt><span class="figure-value" data-count="14" data-decimals="0">14</span> j</dt><dd>de délai maximum<br>de livraison</dd></div>
+  </dl>
+</div>
+</div>
 
-<script>
-(function(){
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var colors = ['122,255,196','185,90,247','23,211,242'];
-
-  function initParticleField(canvasId, count, phaseOffset){
-    var canvas = document.getElementById(canvasId);
-    if(!canvas) return;
-    var ctx = canvas.getContext('2d');
-    var w, h, dpr;
-
-    function resize(){
-      var rect = canvas.parentElement.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = rect.width; h = rect.height;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    var particles = [];
-    for(var i=0;i<count;i++){
-      particles.push({
-        xr: Math.random(), yr: (Math.random() + phaseOffset) % 1, r: 1 + Math.random()*2.1,
-        rise: 4 + Math.random()*9, wob: (Math.random()*2-1), phase: Math.random()*Math.PI*2,
-        color: colors[i % colors.length]
-      });
-    }
-
-    var t0 = performance.now();
-
-    function draw(t){
-      ctx.clearRect(0,0,w,h);
-      particles.forEach(function(pt){
-        if(!reduced){
-          pt.yr -= (pt.rise / h) * 0.9;
-          if(pt.yr < -0.03) pt.yr = 1.03;
-        }
-        var x = pt.xr*w + Math.sin(t*1.1 + pt.phase) * 12 * pt.wob;
-        var y = pt.yr*h;
-        var alpha = 0.35 + 0.35*Math.sin(t*2 + pt.phase);
-        ctx.beginPath();
-        ctx.arc(x, y, pt.r, 0, Math.PI*2);
-        ctx.fillStyle = 'rgba(' + pt.color + ',' + Math.max(0,alpha) + ')';
-        ctx.shadowColor = 'rgba(' + pt.color + ',.8)'; ctx.shadowBlur = 8;
-        ctx.fill();
-      });
-    }
-
-    function frame(now){
-      var t = (now - t0) / 1000;
-      draw(t);
-      if(!reduced) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-    if(reduced) draw(0.6);
-  }
-
-  initParticleField('heroCanvas', 26, 0);
-  initParticleField('aboutCanvas', 18, 0.5);
-})();
-</script>
-
-<script>
-(function(){
-  var canvas = document.getElementById('playSphereCanvas');
-  if(!canvas) return;
-  var ctx = canvas.getContext('2d');
-  var wrapEl = canvas.parentElement;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var W, H, dpr, cx, cy, baseR;
-  var nodes = [];
-  var edges = [];
-  var t = 0;
-  var rotY = 0, rotX = 0.4;
-  var IS_MOBILE = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
-  var NODE_COUNT = IS_MOBILE ? 1920 : 6000;
-  var NEIGHBORS = IS_MOBILE ? 4 : 5;
-  var HUE_BUCKETS = 20;
-  var DEPTH_TIERS = 4;
-  var DPR_CAP = IS_MOBILE ? 1.5 : 2;
-
-  var pointer = { active: false, x: 0, y: 0, startX: 0, startY: 0, strength: 0, target: 0 };
-  var bulges = [
-    { x: 0.6, y: 0.7, z: 0.2, freq: 3.2, speed: 0.55, amp: 0.10 },
-    { x: -0.4, y: 0.3, z: 0.85, freq: 2.4, speed: 0.4, amp: 0.09 },
-    { x: 0.1, y: -0.8, z: 0.5, freq: 4.1, speed: 0.7, amp: 0.07 },
-    { x: -0.7, y: -0.3, z: -0.6, freq: 2.8, speed: 0.5, amp: 0.08 }
-  ];
-  (function normalizeBulges(){
-    for(var i=0;i<bulges.length;i++){
-      var b = bulges[i];
-      var len = Math.sqrt(b.x*b.x + b.y*b.y + b.z*b.z);
-      b.x/=len; b.y/=len; b.z/=len;
-    }
-  })();
-
-  function resize(){
-    dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
-    W = wrapEl.clientWidth;
-    H = wrapEl.clientHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    cx = W / 2;
-    cy = H / 2;
-    baseR = Math.min(W, H) * 0.5;
-  }
-
-  function buildSphere(){
-    nodes = [];
-    var golden = Math.PI * (3 - Math.sqrt(5));
-    for(var i = 0; i < NODE_COUNT; i++){
-      var y = 1 - (i / (NODE_COUNT - 1)) * 2;
-      var radiusAtY = Math.sqrt(1 - y * y);
-      var theta = golden * i;
-      var x = Math.cos(theta) * radiusAtY;
-      var z = Math.sin(theta) * radiusAtY;
-      var hue = ((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * 360;
-      nodes.push({ ox: x, oy: y, oz: z, seed: Math.random() * 1000, hue: hue });
-    }
-
-    var gridDim = Math.max(4, Math.ceil(Math.cbrt(NODE_COUNT / 4)));
-    var cellOf = function(v){ return Math.min(gridDim - 1, Math.max(0, Math.floor((v + 1) / 2 * gridDim))); };
-    var grid = {};
-    for(var gi = 0; gi < nodes.length; gi++){
-      var n = nodes[gi];
-      var ix = cellOf(n.ox), iy = cellOf(n.oy), iz = cellOf(n.oz);
-      var key = ix + '_' + iy + '_' + iz;
-      if(!grid[key]) grid[key] = [];
-      grid[key].push(gi);
-    }
-
-    var edgeSet = {};
-    edges = [];
-    for(var a = 0; a < nodes.length; a++){
-      var na = nodes[a];
-      var ax = cellOf(na.ox), ay = cellOf(na.oy), az = cellOf(na.oz);
-      var candidates = [];
-      for(var dx = -1; dx <= 1; dx++){
-        for(var dy = -1; dy <= 1; dy++){
-          for(var dz = -1; dz <= 1; dz++){
-            var cx2 = ax + dx, cy2 = ay + dy, cz2 = az + dz;
-            if(cx2 < 0 || cy2 < 0 || cz2 < 0 || cx2 >= gridDim || cy2 >= gridDim || cz2 >= gridDim) continue;
-            var bucket = grid[cx2 + '_' + cy2 + '_' + cz2];
-            if(bucket) candidates = candidates.concat(bucket);
-          }
-        }
-      }
-      var dists = [];
-      for(var ci = 0; ci < candidates.length; ci++){
-        var b = candidates[ci];
-        if(b === a) continue;
-        var nb = nodes[b];
-        var ddx = na.ox - nb.ox, ddy = na.oy - nb.oy, ddz = na.oz - nb.oz;
-        dists.push({ i: b, d: ddx*ddx + ddy*ddy + ddz*ddz });
-      }
-      dists.sort(function(p, q){ return p.d - q.d; });
-      for(var k = 0; k < NEIGHBORS && k < dists.length; k++){
-        var i1 = a, i2 = dists[k].i;
-        var key2 = i1 < i2 ? i1 + '_' + i2 : i2 + '_' + i1;
-        if(!edgeSet[key2]){
-          edgeSet[key2] = true;
-          edges.push([i1, i2]);
-        }
-      }
-    }
-  }
-
-  function bulgeDisplace(ox, oy, oz){
-    var d = 0;
-    for(var i = 0; i < bulges.length; i++){
-      var b = bulges[i];
-      var dot = ox * b.x + oy * b.y + oz * b.z;
-      d += b.amp * Math.sin(b.freq * dot + t * b.speed);
-    }
-    return d;
-  }
-
-  function project(p){
-    var wobble = 1 + bulgeDisplace(p.ox, p.oy, p.oz);
-    var r = baseR * wobble;
-
-    var x = p.ox, y = p.oy, z = p.oz;
-
-    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-    var x1 = x * cosY - z * sinY;
-    var z1 = x * sinY + z * cosY;
-
-    var tiltX = rotX + Math.sin(t * 0.15) * 0.08;
-    var cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
-    var y2 = y * cosX - z1 * sinX;
-    var z2 = y * sinX + z1 * cosX;
-
-    var scale = 1 / (1.9 - z2 * 0.55);
-    return {
-      sx: cx + x1 * r * scale,
-      sy: cy + y2 * r * scale,
-      z: z2,
-      scale: scale
-    };
-  }
-
-  function step(){
-    t += 0.012;
-    rotY += 0.0032;
-    var hueShift = (t * 12) % 360;
-
-    pointer.strength += (pointer.target - pointer.strength) * 0.12;
-
-    ctx.clearRect(0, 0, W, H);
-
-    var proj = nodes.map(project);
-
-    if(pointer.strength > 0.001){
-      var dragDX = (pointer.x - pointer.startX) * pointer.strength;
-      var dragDY = (pointer.y - pointer.startY) * pointer.strength;
-      var falloffR = Math.min(W, H) * 0.5;
-      for(var pi = 0; pi < proj.length; pi++){
-        var pp = proj[pi];
-        var ddx = pp.sx - pointer.x, ddy = pp.sy - pointer.y;
-        var dist = Math.sqrt(ddx*ddx + ddy*ddy);
-        var w = Math.exp(-(dist*dist) / (2 * falloffR * falloffR));
-        pp.sx += dragDX * w;
-        pp.sy += dragDY * w;
-      }
-    }
-
-    var bucketPaths = new Array(HUE_BUCKETS);
-    for(var i = 0; i < edges.length; i++){
-      var ia = edges[i][0], ib = edges[i][1];
-      var a = proj[ia], b = proj[ib];
-      var avgHue = (nodes[ia].hue + nodes[ib].hue) / 2;
-      var bucket = Math.floor((((avgHue + hueShift) % 360) / 360) * HUE_BUCKETS) % HUE_BUCKETS;
-      if(!bucketPaths[bucket]) bucketPaths[bucket] = new Path2D();
-      bucketPaths[bucket].moveTo(a.sx, a.sy);
-      bucketPaths[bucket].lineTo(b.sx, b.sy);
-    }
-    ctx.lineWidth = 1;
-    for(var hb = 0; hb < HUE_BUCKETS; hb++){
-      if(!bucketPaths[hb]) continue;
-      var hue = (hb / HUE_BUCKETS) * 360;
-      ctx.strokeStyle = 'hsla(' + hue + ',95%,62%,0.16)';
-      ctx.stroke(bucketPaths[hb]);
-    }
-
-    var pointBuckets = new Array(HUE_BUCKETS * DEPTH_TIERS);
-    for(var j = 0; j < proj.length; j++){
-      var p2 = proj[j];
-      var m = (p2.z + 1) / 2;
-      var rad = 1.0 + m * 2.1;
-      var hueN = (nodes[j].hue + hueShift) % 360;
-      var hbk = Math.floor((hueN / 360) * HUE_BUCKETS) % HUE_BUCKETS;
-      var dtk = Math.min(DEPTH_TIERS - 1, Math.floor(m * DEPTH_TIERS));
-      var pk = hbk * DEPTH_TIERS + dtk;
-      if(!pointBuckets[pk]) pointBuckets[pk] = new Path2D();
-      pointBuckets[pk].moveTo(p2.sx + rad, p2.sy);
-      pointBuckets[pk].arc(p2.sx, p2.sy, rad, 0, Math.PI * 2);
-    }
-    for(var hbk2 = 0; hbk2 < HUE_BUCKETS; hbk2++){
-      for(var dtk2 = 0; dtk2 < DEPTH_TIERS; dtk2++){
-        var pk2 = hbk2 * DEPTH_TIERS + dtk2;
-        if(!pointBuckets[pk2]) continue;
-        var hue2 = (hbk2 / HUE_BUCKETS) * 360;
-        var mTier = (dtk2 + 0.5) / DEPTH_TIERS;
-        ctx.fillStyle = 'hsla(' + hue2 + ',95%,' + (55 + mTier * 15) + '%,' + (0.3 + mTier * 0.6) + ')';
-        ctx.fill(pointBuckets[pk2]);
-      }
-    }
-
-    if(!reduceMotion) requestAnimationFrame(step);
-  }
-
-  function init(){
-    resize();
-    buildSphere();
-  }
-
-  function pointerPos(e){
-    var rect = canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }
-
-  var playCue = document.getElementById('playCue');
-  canvas.addEventListener('pointerdown', function(e){
-    var pos = pointerPos(e);
-    pointer.active = true;
-    pointer.target = 1;
-    pointer.x = pos.x; pointer.y = pos.y;
-    pointer.startX = pos.x; pointer.startY = pos.y;
-    canvas.style.cursor = 'grabbing';
-    canvas.setPointerCapture(e.pointerId);
-    if(playCue && !playCue.classList.contains('is-hidden')){
-      playCue.classList.add('is-hidden');
-      setTimeout(function(){ playCue.style.display = 'none'; }, 500);
-    }
-  });
-  canvas.addEventListener('pointermove', function(e){
-    if(!pointer.active) return;
-    var pos = pointerPos(e);
-    pointer.x = pos.x; pointer.y = pos.y;
-  });
-  function releasePointer(){
-    if(!pointer.active) return;
-    pointer.active = false;
-    pointer.target = 0;
-    canvas.style.cursor = 'grab';
-  }
-  canvas.addEventListener('pointerup', releasePointer);
-  canvas.addEventListener('pointercancel', releasePointer);
-  canvas.addEventListener('pointerleave', function(e){
-    if(pointer.active && e.pointerType === 'mouse') releasePointer();
-  });
-
-  init();
-  step();
-  if(reduceMotion){
-    for(var i = 0; i < 4; i++) step();
-  }
-  window.addEventListener('resize', function(){
-    resize();
-  });
-})();
-</script>
-
-<script>
-  (function(){
-    var navToggle = document.getElementById('nav-toggle');
-    if(!navToggle) return;
-    document.querySelectorAll('nav ul a').forEach(function(link){
-      link.addEventListener('click', function(){ navToggle.checked = false; });
-    });
-  })();
-</script>
-
-
+<div class="scroll-stage" aria-hidden="true"></div>
+<div class="yx" id="yx">
+<section class="yx-band" aria-label="Secteurs accompagnés"><p class="yx-band-label">Secteurs accompagnés</p><div class="mq"><div class="mq-track" style="--mq-dur:42s"><div class="mq-set"><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 12h20M6 12V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M2 20v-4h20v4"/></svg>Hôtellerie</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h1v11M6 2v6M10 2v6M14 2c0 3-2 4-2 7s2 4 2 4v9"/></svg>Restauration</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Artisans</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>E-commerce</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Professions libérales</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>Coachs &amp; formateurs</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>Immobilier</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 2.5 5 6 5c2 0 3.5 1 4.5 2.5C11.5 6 13 5 15 5c3.5 0 5.5 3.5 3.5 7.5C16 16.65 12 21 12 21Z"/></svg>Bien-être &amp; beauté</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"/></svg>Tourisme</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>Auto-entrepreneurs</span></div></div></div></section>
+<section class="yx-sec" id="expertises"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Expertises</p><h2 class="yx-title">Tout ce dont votre activité<br>a besoin pour grandir.</h2><p class="yx-lead">Du site vitrine au logiciel sur mesure, chaque solution répond à un enjeu concret : vendre, organiser, gagner du temps.</p></div><div class="svc-grid"><article class="svc"><div class="svc-thumb"><img src="./assets/services/sites-professionnels.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Sites vitrines</h3><p>Un design sur mesure, rapide sur mobile, construit pour transformer chaque visite en prise de contact.</p><div class="svc-tags"><span>Design personnalisé</span><span>Mobile-first</span><span>SEO inclus</span></div><button type="button" class="yx-link" data-sol="site-web-madagascar">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/services/ecommerce-reservation.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>E-commerce & réservation</h3><p>Catalogue, panier, commande WhatsApp ou paiement en ligne : vos clients achètent sans friction.</p><div class="svc-tags"><span>Catalogue</span><span>Commande WhatsApp</span><span>Suivi des commandes</span></div><button type="button" class="yx-link" data-sol="boutique-en-ligne">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/services/gestion-stocks.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Gestion des stocks</h3><p>Seuils d'alerte et prévisions par IA : vous anticipez les ruptures au lieu de les subir.</p><div class="svc-tags"><span>Seuils d'alerte</span><span>Alerte IA</span><span>Multi-produits</span></div><button type="button" class="yx-link" data-sol="orbit">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/services/devis-facturation.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Devis & facturation</h3><p>Factures numérotées automatiquement, reçus scannés par IA, trésorerie suivie en temps réel.</p><div class="svc-tags"><span>Scan IA</span><span>Numérotation auto</span><span>Trésorerie</span></div><button type="button" class="yx-link" data-sol="orbit">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/services/gestion-entreprise.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Gestion d'entreprise</h3><p>Clients, fournisseurs et rapports réunis dans un tableau de bord unique et lisible.</p><div class="svc-tags"><span>Clients & fournisseurs</span><span>Rapports</span></div><button type="button" class="yx-link" data-sol="orbit">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/services/ia-automatisation.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Automatisation & IA</h3><p>Des automatisations concrètes qui libèrent vos équipes des tâches à faible valeur.</p><div class="svc-tags"><span>Assistant IA</span><span>Workflows</span><span>Gain de temps</span></div><button type="button" class="yx-link" data-sol="automatisation">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article></div></section>
+<section class="yx-video" aria-label="Présentation vidéo"><video id="yxVideo" src="./assets/presentation.mp4" autoplay muted loop playsinline preload="metadata"></video><button type="button" class="yx-mute" id="yxMute" aria-label="Activer le son">Son <span>off</span></button></section>
+<section class="yx-sec yx-full" id="realisations"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Réalisations</p><h2 class="yx-title">Ils nous confient<br>leur présence en ligne.</h2><p class="yx-lead">Hôtellerie, tourisme, e-commerce : chaque projet est mené de bout en bout, du cahier des charges à la mise en ligne.</p></div><div class="mq mq-cards"><div class="mq-track" style="--mq-dur:48s"><div class="mq-set"><article class="proj" style="background-image:url('./assets/shots/maxi-market.jpg')"><div class="proj-logo"><img class="" src="./assets/maxi-market.png" alt="Maxi Market" loading="lazy"></div><span class="chip">E-commerce</span><h3>Maxi Market</h3><p>Courses en ligne : commande sur le site ou par WhatsApp, livraison en moins de 3 h.</p><a class="yx-link" href="https://maximarket.mg/fr" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/shots/fleur-dylang.jpg')"><div class="proj-logo"><img class="" src="./assets/fleur-dylang.png" alt="Hôtel Fleur d'Ylang" loading="lazy"></div><span class="chip">Hôtellerie</span><h3>Hôtel Fleur d'Ylang</h3><p>Site vitrine d'un boutique-hôtel, au service d'une expérience de charme.</p><a class="yx-link" href="https://www.hotelfleurdylang-nosybe.com/home" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/shots/vaovao-hotel.jpg')"><div class="proj-logo"><img class="" src="./assets/vaovao-hotel.png" alt="VaoVao Hotel" loading="lazy"></div><span class="chip">Hôtellerie</span><h3>VaoVao Hotel</h3><p>Hébergement familial en bord de mer : chambres et appartements présentés pour déclencher la réservation.</p><a class="yx-link" href="https://www.vaovaohotel.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/shots/immersion-evasion.jpg')"><div class="proj-logo"><img class="invert" src="./assets/immersion-evasion.png" alt="Immersion Evasion" loading="lazy"></div><span class="chip">Agence de voyage</span><h3>Immersion Evasion</h3><p>Retraites immersives bien-être et culture, racontées avec soin.</p><a class="yx-link" href="https://www.immersion-evasion.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/shots/nosy-mitsio.jpg')"><div class="proj-logo"><img class="" src="./assets/nosy-mitsio.png" alt="Nosy Mitsio" loading="lazy"></div><span class="chip">Tourisme</span><h3>Nosy Mitsio</h3><p>Excursions et séjours premium dans un archipel préservé, réservables en quelques clics.</p><a class="yx-link" href="https://www.nosymitsio.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/shots/akonba-kite.jpg')"><div class="proj-logo"><img class="" src="./assets/akonba-kite.png" alt="Akomba Kite" loading="lazy"></div><span class="chip">Tourisme & sport</span><h3>Akomba Kite</h3><p>École de kitesurf certifiée IKO : cours, location et réservation en ligne.</p><a class="yx-link" href="https://www.kitesurfnosybe.com/fr" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/shots/bat-store.jpg')"><div class="proj-logo"><img class="" src="./assets/bat-store.png" alt="Bat'Store" loading="lazy"></div><span class="chip">Quincaillerie</span><h3>Bat'Store</h3><p>Quincaillerie en ligne : outillage, plomberie et électricité livrés rapidement.</p><a class="yx-link" href="https://bat-store.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article></div></div></div></section>
+<section class="yx-sec" id="solutions"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Solutions</p><h2 class="yx-title">Une solution adaptée<br>à chaque activité.</h2><p class="yx-lead">Sites, logiciels, formation, automatisation : des réponses éprouvées aux enjeux concrets de chaque secteur.</p></div><div class="sol-grid" id="solGrid"></div></section>
+<section class="yx-sec yx-full" id="produits"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Nos logiciels</p><h2 class="yx-title">Des produits maison,<br>éprouvés sur le terrain.</h2><p class="yx-lead">Conçus et maintenus par YAN AGENCY, utilisés chaque jour par de vraies entreprises.</p></div><div class="mq mq-cards mq-reverse"><div class="mq-track" style="--mq-dur:40s"><div class="mq-set"><article class="prod"><div class="prod-logo"><img src="./assets/lemon.png" alt="Lemon" loading="lazy"></div><p class="prod-kicker">Logiciel hôtelier PMS & POS</p><p>Réservations, chambres, restaurant et facturation réunis dans une seule application, pour petits comme grands hôtels.</p><button type="button" class="yx-link" data-sol="lemon">Découvrir Lemon <span aria-hidden="true">&#8599;</span></button></article><article class="prod"><div class="prod-logo"><img src="./assets/orbit.png" alt="Orbit" loading="lazy"></div><p class="prod-kicker">Caisse intelligente</p><p>Caisse, stock, comptabilité, RH et CRM pilotés par l'IA, pensés pour les commerces et les PME.</p><button type="button" class="yx-link" data-sol="orbit">Découvrir Orbit <span aria-hidden="true">&#8599;</span></button></article><article class="prod"><div class="prod-logo"><img src="./assets/mahay-ia.png" alt="Mahay IA" loading="lazy"></div><p class="prod-kicker">Formation à l'IA</p><p>123 leçons en français, sans jargon, pour maîtriser l'intelligence artificielle au quotidien.</p><button type="button" class="yx-link" data-sol="mahay-ia">Découvrir Mahay IA <span aria-hidden="true">&#8599;</span></button></article><article class="prod"><div class="prod-logo"><img src="./assets/jarvis.png" alt="Jarvis" loading="lazy"></div><p class="prod-kicker">Employé IA</p><p>Traite vos e-mails, relance vos clients et gère l'administratif 24 h/24, connecté à vos outils.</p><button type="button" class="yx-link" data-sol="jarvis">Découvrir Jarvis <span aria-hidden="true">&#8599;</span></button></article></div></div></div></section>
+<section class="yx-sec" id="engagements"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Engagements</p><h2 class="yx-title">Une technologie soignée,<br>simple à utiliser.</h2></div><ul class="eng"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Design réellement sur mesure</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sites rapides sur mobile</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Livraison en 2 semaines maximum</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Accompagnement après le lancement</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Communication claire, sans jargon</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Solutions évolutives dans le temps</li></ul></section>
+<section class="yx-sec" id="methode"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Méthode</p><h2 class="yx-title">Une méthode claire,<br>sans mauvaise surprise.</h2></div><ol class="steps"><li class="step"><span class="step-num">01</span><h3>Nous écoutons votre projet</h3><p>Un premier échange pour comprendre votre activité, vos objectifs et votre budget. Vous repartez avec une vision claire.</p></li><li class="step"><span class="step-num">02</span><h3>Nous cadrons la solution</h3><p>Structure, design et fonctionnalités sont définis et validés avec vous avant la moindre ligne de code.</p></li><li class="step"><span class="step-num">03</span><h3>Nous livrons en 2 semaines</h3><p>Développement, tests et mise en ligne dans le délai annoncé, puis un accompagnement pour bien démarrer.</p></li></ol></section>
+<section class="yx-cta"><div class="yx-cta-inner"><h2>Votre projet mérite<br>un partenaire fiable.</h2><div class="yx-cta-actions"><a class="yx-btn yx-btn-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Écrire sur WhatsApp</a><a class="yx-btn yx-btn-ghost" href="#contact" data-go="contact">Envoyer une demande</a></div></div></section>
+</div>
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="contact-inner">
+    <div class="contact-intro">
+      <p class="contact-eyebrow"><span class="eyebrow-dot"></span>Contact / 05</p>
+      <h2 class="contact-title" id="contact-title"><span class="line"><span class="line-inner">Parlons de</span></span><span class="line muted"><span class="line-inner">votre projet.</span></span></h2>
+      <p class="contact-lead">Un site, un logiciel ou une automatisation ?<br>Décrivez votre besoin : réponse sous 2 h en semaine, sans engagement.</p>
+      <a class="contact-mail" href="mailto:ia.management.clover@gmail.com">ia.management.clover@gmail.com <span class="arrow">&#8599;</span></a>
+      <a class="yx-btn yx-btn-wa contact-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Écrire sur WhatsApp</a>
+      <dl class="contact-facts"><div><dt>Intervention</dt><dd>International, à distance</dd></div><div><dt>Réponse</dt><dd>Sous 2 h en semaine</dd></div><div><dt>Langues</dt><dd>Français · English</dd></div></dl>
+    </div>
+    <form class="contact-card" id="contact-form" data-email="ia.management.clover@gmail.com">
+      <div class="card-head"><span>Votre demande</span><span class="arrow">&#8599;</span></div>
+      <div class="field-grid">
+        <label class="field"><span class="field-label">Votre nom <em>*</em></span><input type="text" name="name" placeholder="Nom et prénom" autocomplete="name" required></label>
+        <label class="field"><span class="field-label">Votre e-mail <em>*</em></span><input type="email" name="email" placeholder="vous@entreprise.com" autocomplete="email" required></label>
+        <label class="field field-wide"><span class="field-label">Entreprise <small>optionnel</small></span><input type="text" name="company" placeholder="Nom de l'entreprise" autocomplete="organization"></label>
+        <label class="field field-wide"><span class="field-label">Votre projet <em>*</em></span><textarea name="project" rows="4" placeholder="Votre activité, votre besoin, vos délais…" required></textarea></label>
+      </div>
+      <div class="card-foot">
+        <p class="card-note">Votre messagerie s'ouvrira<br>avec le message prêt à envoyer.</p>
+        <button type="submit" class="pill-btn"><span class="btn-label">Envoyer ma demande</span> <span class="arrow">&#8599;</span></button>
+      </div>
+    </form>
+  </div>
+  <footer class="contact-footer">
+    <span>&copy; 2026 &mdash; YAN AGENCY</span>
+    <span class="footer-spec">Clients à l'international · Français · English</span>
+    <a href="#slide-1" class="footer-top">Haut de page <span aria-hidden="true">&uarr;</span></a>
+  </footer>
+</section>
+<div class="grid-horizontal-line"></div>
+<div class="header-progress" aria-hidden="true"><span id="header-progress-fill"></span></div>
+<div class="story-progress" aria-hidden="true">
+  <div class="story-dashes">
+    <div class="story-dash"><div class="story-dash-fill" id="dash-fill-1"></div></div>
+    <div class="story-dash"><div class="story-dash-fill" id="dash-fill-2"></div></div>
+    <div class="story-dash"><div class="story-dash-fill" id="dash-fill-3"></div></div>
+    <div class="story-dash"><div class="story-dash-fill" id="dash-fill-4"></div></div>
+  </div>
+</div>
+<canvas id="webgl"></canvas>
+<a class="wa-float" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener" aria-label="Contacter YAN AGENCY sur WhatsApp"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg></a>
+<div class="sol-modal" id="solModal" hidden><div class="sol-modal-backdrop" data-close></div><div class="sol-modal-card" role="dialog" aria-modal="true" aria-labelledby="smTitle"><button type="button" class="sol-modal-close" data-close aria-label="Fermer">&times;</button><p class="yx-eyebrow"><span class="eyebrow-dot"></span><span id="smCat"></span></p><h3 id="smTitle"></h3><p class="sm-lead" id="smLead"></p><div class="sm-feats" id="smFeats"></div><div class="sm-cases" id="smCases"></div><div class="sm-cta" id="smCta"></div></div></div>
+<script src="./js/yan.js?v=20261016" defer></script>
+<script type="module" src="./js/app.js?v=20261016"></script>
 </body>
 </html>

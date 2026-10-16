@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>YAN AGENCY — Développeur web & produits digitaux</title>
+<meta name="description" content="Portfolio de YAN AGENCY — développeur web à Nosy Be, sites vitrines, e-commerce et produits digitaux sur-mesure, PMS Lemon, formation IA Mahay IA.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yan-ym.web.app">
+<meta property="og:site_name" content="YAN AGENCY">
+<meta property="og:title" content="YAN AGENCY — Des sites web qui donnent vie à vos projets.">
+<meta property="og:description" content="Sites vitrines, e-commerce, produits digitaux et automatisations IA sur-mesure. Développeur web basé à Nosy Be, actif à yan-ym.web.app">
+<meta property="og:image" content="https://yan-ym.web.app/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="YAN AGENCY — Des sites web qui donnent vie à vos projets.">
+<meta name="twitter:description" content="Sites vitrines, e-commerce, produits digitaux et automatisations IA sur-mesure. Développeur web basé à Nosy Be, actif à yan-ym.web.app">
+<meta name="twitter:image" content="https://yan-ym.web.app/assets/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "YAN AGENCY",
+  "url": "https://yan-ym.web.app",
+  "description": "Développeur web à Nosy Be — sites vitrines, e-commerce, produits digitaux et automatisations IA pour tout type de projet.",
+  "areaServed": "Nosy Be, Madagascar",
+  "address": { "@type": "PostalAddress", "addressLocality": "Nosy Be", "addressCountry": "MG" }
+}
+</script>
+<style>
+  :root{
+    --bg:#050b16;
+    --bg-alt:#0a1626;
+    --glass:rgba(255,255,255,.045);
+    --glass-hover:rgba(255,255,255,.075);
+    --border:rgba(255,255,255,.09);
+    --border-strong:rgba(255,255,255,.16);
+    --text:#f3f5f8;
+    --muted:#93a0b3;
+    --muted-dim:#5f6c80;
+    --pink:#17d3f2;
+    --orange:#b95af7;
+    --blue:#3b6bfd;
+    --lime:#caff33;
+    --grad: linear-gradient(90deg,var(--pink),var(--blue) 55%,var(--orange));
+    --glow: 0 0 0 1px rgba(185,90,247,.25), 0 8px 30px -6px rgba(23,211,242,.45);
+    --radius-lg:24px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --maxw:1180px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(900px 500px at 15% -8%, rgba(23,211,242,.14), transparent 60%),
+      radial-gradient(800px 480px at 100% 10%, rgba(185,90,247,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+  h1,h2,h3{font-family:'Manrope',sans-serif;text-wrap:balance;}
+  ::selection{background:var(--pink);color:#05060a;}
+
+  /* eyebrow badge */
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:8px 16px 8px 12px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--border);
+    font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px 2px rgba(202,255,51,.6);flex-shrink:0;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:15px 28px;border-radius:999px;
+    font-weight:700;font-size:15px;white-space:nowrap;
+    transition:filter .2s, transform .2s;
+    border:none;cursor:pointer;font-family:inherit;
+  }
+  .btn-primary{background:var(--grad);color:#0b0508;box-shadow:var(--glow);}
+  .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  .btn-ghost{background:var(--glass);border:1px solid var(--border-strong);color:var(--text);}
+  .btn-ghost:hover{background:var(--glass-hover);}
+
+  /* header */
+  header{position:sticky;top:0;z-index:100;background:rgba(5,11,22,.7);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid var(--border);}
+  nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;max-width:var(--maxw);margin:0 auto;}
+  .logo-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:20px;letter-spacing:.01em;display:flex;align-items:center;gap:7px;flex-shrink:0;}
+  .logo-name .logo-yan{height:clamp(30px,6vw,44px);width:auto;}
+  nav ul{list-style:none;display:flex;align-items:center;gap:26px;flex-wrap:wrap;}
+  nav a{color:var(--muted);font-size:14px;font-weight:600;transition:color .2s;}
+  nav a:hover{color:var(--text);}
+  nav .btn-primary{padding:11px 22px;font-size:14px;}
+
+  .nav-toggle-input{position:absolute;opacity:0;pointer-events:none;}
+  .nav-toggle-btn{display:none;flex-direction:column;justify-content:center;gap:5px;width:38px;height:38px;border-radius:10px;background:var(--glass);border:1px solid var(--border-strong);cursor:pointer;flex-shrink:0;}
+  .nav-toggle-btn span{display:block;width:18px;height:2px;margin:0 auto;background:var(--text);border-radius:2px;transition:transform .25s,opacity .25s;}
+  .nav-toggle-input:checked ~ .nav-toggle-btn span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .nav-toggle-input:checked ~ .nav-toggle-btn span:nth-child(2){opacity:0;}
+  .nav-toggle-input:checked ~ .nav-toggle-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+  section{padding:112px 0;}
+  .section-head{max-width:640px;margin-bottom:52px;}
+  .section-head h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;margin:16px 0 12px;line-height:1.12;}
+  .section-head p{color:var(--muted);font-size:16.5px;}
+  .eyebrow-row{margin-bottom:16px;}
+
+  /* HERO + ABOUT share one continuous background video */
+  .media-band{position:relative;overflow:hidden;}
+  .shared-bg-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;}
+
+  .hero{padding-top:88px;padding-bottom:80px;position:relative;}
+  .hero-bg-overlay{position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(5,11,22,.5) 0%, rgba(5,11,22,.68) 55%, rgba(5,11,22,.85) 100%),
+      radial-gradient(900px 500px at 15% -8%, rgba(23,211,242,.16), transparent 60%);}
+  #heroCanvas{position:absolute;inset:0;z-index:0;pointer-events:none;}
+
+  .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:56px;align-items:center;}
+  .hero h1{font-size:clamp(38px,5.2vw,58px);font-weight:800;line-height:1.06;margin:22px 0 20px;letter-spacing:-.01em;}
+  .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero p.lead{font-size:18px;color:var(--muted);max-width:460px;margin-bottom:34px;}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;}
+
+  /* ABOUT (3D flip business card) */
+  .about{position:relative;}
+  .about-bg-overlay{position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(5,11,22,.85) 0%, rgba(5,11,22,.78) 20%, rgba(5,11,22,.85) 60%, rgba(5,11,22,.94) 100%),
+      radial-gradient(900px 500px at 85% 10%, rgba(185,90,247,.14), transparent 60%);}
+  #aboutCanvas{position:absolute;inset:0;z-index:0;pointer-events:none;}
+  .about .wrap{position:relative;z-index:1;display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:center;}
+  .hero-photo{
+    width:100%;max-width:420px;aspect-ratio:1/1;
+    perspective:1400px;cursor:pointer;
+    border-radius:var(--radius-lg);overflow:hidden;
+    background:var(--grad);
+    padding:10px;
+    box-shadow:0 30px 70px -24px rgba(0,0,0,.6);
+  }
+  .card-3d{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .9s cubic-bezier(.65,0,.35,1);}
+  .card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--radius-lg) - 10px);overflow:hidden;}
+  .card-face img, .card-face video{width:100%;height:100%;object-fit:cover;display:block;}
+  .card-front{transform:translateZ(30px);}
+  .card-back{transform:rotateY(180deg) translateZ(30px);background:var(--grad);display:flex;align-items:center;justify-content:center;}
+  .card-edge{position:absolute;transform-origin:0 0;}
+  .card-edge-l, .card-edge-r{width:30px;top:0;height:100%;background:var(--grad);}
+  .card-edge-l{left:0;transform-origin:left center;transform:rotateY(90deg);}
+  .card-edge-r{left:100%;transform-origin:left center;transform:rotateY(90deg);}
+  .card-edge-t, .card-edge-b{height:30px;left:0;width:100%;background:var(--grad);}
+  .card-edge-t{top:0;transform-origin:center top;transform:rotateX(-90deg);}
+  .card-edge-b{top:100%;transform-origin:center top;transform:rotateX(-90deg);}
+  .hero-photo:focus-visible{outline:2px solid var(--orange);outline-offset:6px;}
+  @media (prefers-reduced-motion:reduce){.card-3d{transition:none;}}
+  .about h3{font-size:clamp(24px,3vw,32px);font-weight:800;margin:14px 0 14px;}
+  .about p{color:var(--muted);font-size:16.5px;max-width:480px;}
+
+  /* SECTEURS BAND — bandeau défilant gradient + drag-to-scroll */
+  .metiers{padding:64px 0;}
+  .metiers .wrap{margin-bottom:26px;}
+  .marquee{overflow:hidden;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);}
+  .marquee.dragging{cursor:grabbing;}
+  .marquee-track{display:flex;width:max-content;animation:marquee-scroll linear infinite;touch-action:pan-y;}
+  .marquee-set{display:contents;user-select:none;}
+  .marquee.dragging .marquee-set{user-select:none;}
+  @keyframes marquee-scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @media (prefers-reduced-motion:reduce){.marquee-track{animation:none;}.marquee{overflow-x:auto;}}
+  .metiers-band{background:linear-gradient(90deg,var(--pink),var(--orange),var(--lime),var(--orange),var(--pink));background-size:200% auto;padding:22px 0;border-top:1px solid rgba(0,0,0,.15);border-bottom:1px solid rgba(0,0,0,.15);}
+  .metiers-band .marquee-track{animation-duration:32s;animation-direction:reverse;gap:0;}
+  .metier-item{display:flex;align-items:center;gap:12px;padding:0 28px;color:#0b0d10;font-weight:800;text-transform:uppercase;letter-spacing:.5px;font-size:clamp(16px,2vw,22px);white-space:nowrap;border-right:2px solid rgba(11,13,16,.25);}
+  .metier-item svg{width:22px;height:22px;flex:none;stroke:#0b0d10;}
+
+  /* VIDEO PRESENTATION */
+  .video-section{padding:0;line-height:0;background:#000;position:relative;}
+  .video-section video{width:100%;display:block;height:auto;}
+  .video-mute{position:absolute;bottom:20px;right:20px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;}
+  .video-mute svg{width:18px;height:18px;}
+
+  /* PLAY SPHERE — mini-jeu interactif */
+  .play-section{position:relative;height:600px;background:var(--bg);overflow:hidden;border-bottom:1px solid var(--border);}
+  .play-section canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;}
+  .play-cue{position:absolute;top:9%;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none;transition:opacity .5s ease, transform .5s ease;}
+  .play-cue.is-hidden{opacity:0;transform:translateX(-50%) translateY(-10px);}
+  .play-cue-icon{width:32px;height:32px;animation:playCuePulse 1.8s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(255,255,255,.3));}
+  .play-cue-title{font-size:16px;font-weight:800;color:var(--text);font-family:'Manrope',sans-serif;}
+  .play-cue-hint{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.02em;}
+  @keyframes playCuePulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(.84);opacity:.6;}}
+  @media (max-width:900px){.play-section{height:360px;}}
+  @media (prefers-reduced-motion:reduce){.play-cue-icon{animation:none;}}
+
+  /* SERVICES */
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .svc-card{position:relative;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;transition:border-color .2s, transform .2s, background .2s;}
+  .svc-card:hover{border-color:var(--border-strong);background:var(--glass-hover);transform:translateY(-3px);}
+  .svc-thumb{height:168px;background:var(--bg-alt);}
+  .svc-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .svc-icon{position:absolute;top:145px;left:20px;width:46px;height:46px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -6px rgba(0,0,0,.6), 0 0 0 4px var(--bg);}
+  .svc-icon svg{width:22px;height:22px;color:#0b0508;}
+  .svc-body{padding:36px 24px 24px;}
+  .svc-card h3{font-size:18px;font-weight:800;margin-bottom:9px;}
+  .svc-card p{color:var(--muted);font-size:14.5px;margin-bottom:16px;}
+  .svc-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
+  .svc-tags span{font-size:11.5px;font-weight:600;color:var(--muted-dim);padding:4px 10px;border:1px solid var(--border);border-radius:999px;}
+  .svc-card .link{font-size:13px;font-weight:700;color:var(--orange);}
+
+  /* REALISATIONS — bandeau défilant */
+  .marquee-projects{padding:6px 0;}
+  .marquee-projects .marquee-track{gap:20px;animation-duration:38s;}
+  .proj-card{flex:0 0 340px;position:relative;z-index:0;background-color:var(--bg-alt);background-size:cover;background-position:center;border-radius:var(--radius-md);padding:22px;transition:transform .2s;}
+  .proj-card::after{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:calc(var(--radius-md) + 3px);background:var(--grad);}
+  .proj-card::before{content:"";position:absolute;inset:0;z-index:0;border-radius:var(--radius-md);background:linear-gradient(180deg, rgba(5,11,22,.08) 0%, rgba(5,11,22,.4) 40%, rgba(5,11,22,.88) 64%, rgba(5,11,22,.96) 100%);}
+  .proj-card:hover{transform:translateY(-3px);}
+  .proj-card>*{position:relative;z-index:1;}
+  .proj-logo{width:100%;height:120px;border-radius:12px;background:rgba(10,22,38,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:18px;overflow:hidden;}
+  .proj-logo img{max-width:66%;max-height:60%;object-fit:contain;}
+  .invert-logo{filter:brightness(0) invert(1);}
+  .tag-chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lime);background:rgba(202,255,51,.08);border:1px solid rgba(202,255,51,.25);padding:5px 11px;border-radius:999px;margin-bottom:12px;}
+  .proj-card h3{font-size:16.5px;font-weight:800;margin-bottom:7px;}
+  .proj-card p{font-size:13.5px;color:var(--muted);margin-bottom:14px;}
+  .proj-card .link{font-size:13px;font-weight:700;color:var(--orange);}
+
+  /* SOLUTIONS TEASER */
+  .solutions-teaser{padding:64px 0;}
+  .solutions-cta-panel{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(23,211,242,.14),rgba(185,90,247,.06) 55%,var(--glass));border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:64px 56px;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;}
+  .solutions-cta-panel::before{content:"";position:absolute;top:-40%;right:-10%;width:420px;height:420px;background:radial-gradient(circle, rgba(202,255,51,.16), transparent 70%);pointer-events:none;}
+  .solutions-cta-panel > div{position:relative;max-width:560px;}
+  .solutions-cta-panel h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin:16px 0 12px;line-height:1.15;}
+  .solutions-cta-panel p{color:var(--muted);font-size:16px;}
+  .btn-lg{position:relative;padding:21px 42px;font-size:16.5px;flex-shrink:0;}
+
+  /* PRODUITS */
+  .marquee-produits{padding:6px 0;}
+  .marquee-produits .marquee-track{gap:20px;animation-duration:34s;animation-direction:reverse;}
+  .prod-card{flex:0 0 320px;position:relative;z-index:0;background:var(--glass);border-radius:var(--radius-md);padding:26px;display:flex;flex-direction:column;gap:16px;transition:transform .2s;}
+  .prod-card::after{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:calc(var(--radius-md) + 3px);background:var(--grad);}
+  .prod-card::before{content:"";position:absolute;inset:0;z-index:0;border-radius:var(--radius-md);background:rgba(5,11,22,.88);}
+  .prod-card>*{position:relative;z-index:1;}
+  .prod-card:hover{transform:translateY(-3px);}
+  .prod-logo{width:100%;height:120px;border-radius:12px;background:rgba(10,22,38,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .prod-logo img{max-width:66%;max-height:60%;object-fit:contain;}
+  .prod-card p{color:var(--muted);font-size:14px;flex:1;}
+  .prod-card .link{font-size:13px;font-weight:700;color:var(--orange);}
+
+  /* SOLUTIONS (grid + pages détail) */
+  .solutions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .sol-card{display:flex;flex-direction:column;gap:12px;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-md);padding:26px;cursor:pointer;transition:border-color .2s, transform .2s, background .2s;}
+  .sol-card:hover{border-color:var(--border-strong);background:var(--glass-hover);transform:translateY(-3px);}
+  .sol-card h3{font-size:16.5px;font-weight:800;}
+  .sol-card p{font-size:13.5px;color:var(--muted);flex:1;}
+  .sol-card .go{font-size:12.5px;font-weight:700;color:var(--orange);}
+
+  .page-solutions{padding:64px 0 110px;min-height:55vh;}
+  .back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:30px;}
+  .back-link:hover{color:var(--text);}
+  #sdTitle{font-size:clamp(28px,3.6vw,42px);font-weight:800;margin-bottom:16px;line-height:1.12;}
+  .sd-lead{font-size:17px;color:var(--muted);max-width:660px;margin-bottom:44px;}
+  .sd-features{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 40px;margin-bottom:44px;}
+  .sd-feat h4{font-size:15.5px;font-weight:800;margin-bottom:7px;}
+  .sd-feat p{font-size:14px;color:var(--muted);}
+  .sd-cases{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px;}
+  .sd-case{display:flex;align-items:center;gap:10px;padding:11px 16px;border:1px solid var(--border);border-radius:999px;background:var(--glass);font-size:13px;font-weight:700;transition:border-color .2s;}
+  .sd-case:hover{border-color:var(--border-strong);}
+  .sd-case img{width:22px;height:22px;object-fit:contain;border-radius:5px;}
+  .sd-case.cross{color:var(--orange);border-color:rgba(185,90,247,.3);background:rgba(185,90,247,.06);}
+
+  /* ENGAGEMENTS */
+  .engage-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .engage-item{display:flex;align-items:center;gap:12px;padding:16px 18px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--glass);font-size:14px;font-weight:600;color:var(--text);}
+  .engage-item svg{width:18px;height:18px;color:var(--lime);flex-shrink:0;}
+
+  /* PROCESS / MÉTHODE */
+  .process-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;}
+  .process-grid::before{content:"";position:absolute;top:26px;left:8%;right:8%;height:1px;background:var(--border);z-index:0;}
+  .step{position:relative;z-index:1;padding-right:24px;opacity:0;transform:translateY(28px);transition:opacity .6s cubic-bezier(.2,.7,.3,1), transform .6s cubic-bezier(.2,.7,.3,1);}
+  .process-grid.is-visible .step{opacity:1;transform:translateY(0);}
+  .process-grid.is-visible .step:nth-child(1){transition-delay:0s;}
+  .process-grid.is-visible .step:nth-child(2){transition-delay:.15s;}
+  .process-grid.is-visible .step:nth-child(3){transition-delay:.3s;}
+  .step-num{font-family:'Manrope';font-weight:800;font-size:14px;color:var(--bg);background:var(--grad);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:22px;box-shadow:var(--glow);}
+  .step h3{font-size:17px;font-weight:800;margin-bottom:8px;}
+  .step p{font-size:14px;color:var(--muted);}
+  @media (prefers-reduced-motion:reduce){.step{opacity:1;transform:none;transition:none;}}
+
+  /* CONTACT */
+  .contact-panel{background:linear-gradient(155deg,rgba(23,211,242,.12),rgba(185,90,247,.05) 60%,var(--glass));border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:56px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;}
+  .contact-panel h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:14px;}
+  .contact-panel > div:first-child p{color:var(--muted);font-size:16px;max-width:420px;}
+  .contact-side{border-left:1px solid var(--border);padding-left:40px;display:flex;flex-direction:column;gap:16px;}
+  .contact-side .label{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dim);}
+  .contact-side span{font-size:15px;font-weight:700;}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--border);}
+  .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding:64px 0 40px;}
+  .footer-brand .logo-name{margin-bottom:0;}
+  .footer-brand p{color:var(--muted-dim);font-size:13.5px;margin-top:14px;max-width:260px;}
+  footer h4{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-dim);margin-bottom:16px;}
+  footer .footer-grid > div > a{display:block;font-size:13.5px;color:var(--muted);font-weight:500;margin-bottom:11px;}
+  footer .footer-grid > div > a:hover{color:var(--text);}
+  .footer-bottom{border-top:1px solid var(--border);padding:22px 0;font-size:13px;color:var(--muted-dim);}
+
+  .whatsapp-btn{
+    position:fixed;bottom:max(24px, env(safe-area-inset-bottom));right:max(24px, env(safe-area-inset-right));z-index:60;
+    width:58px;height:58px;border-radius:50%;background:#25D366;border:1px solid rgba(255,255,255,.25);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 1px 0 rgba(255,255,255,.3) inset, 0 6px 20px rgba(0,0,0,.4);transition:transform .2s;
+  }
+  .whatsapp-btn:hover{transform:scale(1.08);}
+  .whatsapp-btn svg{width:30px;height:30px;}
+
+  [hidden]{display:none!important;}
+
+  @media (max-width:900px){
+    .hero-inner, .about .wrap{grid-template-columns:1fr;}
+    .hero-photo{margin:0 auto;}
+    .services-grid, .engage-strip, .process-grid, .solutions-grid{grid-template-columns:1fr;}
+    .sd-features{grid-template-columns:1fr;}
+    .process-grid::before{display:none;}
+    .contact-panel{grid-template-columns:1fr;padding:34px;}
+    .contact-side{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:28px;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+    .solutions-cta-panel{padding:40px 28px;flex-direction:column;align-items:flex-start;}
+    .btn-lg{width:100%;justify-content:center;}
+    section{padding:72px 0;}
+
+    nav{position:relative;flex-wrap:nowrap;}
+    .nav-toggle-btn{display:flex;order:3;}
+    nav ul{
+      position:absolute;top:calc(100% + 1px);left:0;right:0;
+      flex-direction:column;align-items:stretch;flex-wrap:nowrap;
+      gap:0;padding:10px 28px 18px;
+      background:var(--grad);
+      border-bottom:1px solid var(--border);
+      box-shadow:0 20px 40px -12px rgba(0,0,0,.5);
+      max-height:0;opacity:0;overflow:hidden;pointer-events:none;
+      transition:max-height .35s ease, opacity .25s ease;
+    }
+    .nav-toggle-input:checked ~ ul{max-height:520px;opacity:1;pointer-events:auto;}
+    nav ul li{width:100%;}
+    nav ul a{display:block;color:#1a0a06;padding:13px 2px;font-size:15px;border-bottom:1px solid rgba(11,5,8,.14);}
+    nav ul li:last-child a{border-bottom:none;}
+    nav ul a:hover{color:#000;}
+    nav .btn-primary{background:#0b0508;color:#fff;box-shadow:none;margin-top:10px;justify-content:center;width:100%;padding:13px 22px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .btn:hover,.whatsapp-btn:hover{transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="#/" class="logo-name"><img class="logo-yan" src="assets/yan-agency-logo.png" alt="Yan Agency"></a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle-input">
+    <label for="nav-toggle" class="nav-toggle-btn" aria-label="Ouvrir le menu"><span></span><span></span><span></span></label>
+    <ul>
+      <li><a href="#/">Accueil</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#projets">Réalisations</a></li>
+      <li><a href="#/solutions">Solutions</a></li>
+      <li><a href="#process">Méthode</a></li>
+      <li><a href="#about">À propos</a></li>
+      <li><a href="#contact" class="btn btn-primary">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div id="pageHome">
+
+<div class="media-band">
+<video class="shared-bg-video" autoplay muted loop playsinline preload="auto" src="assets/hero-showcase.mp4"></video>
+<section class="hero">
+  <div class="hero-bg-overlay" aria-hidden="true"></div>
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <div>
+      <div class="eyebrow"><span class="dot"></span>DÉVELOPPEUR WEB · NOSY BE, MADAGASCAR & L'INTERNATIONAL</div>
+      <h1>Des sites web qui donnent <em>vie</em> à vos projets</h1>
+      <p class="lead">Sites web qui donnent envie d'acheter, systèmes de gestion qui évitent les erreurs et automatisations qui font gagner du temps. YAN AGENCY construit les outils nécessaires à la croissance de votre entreprise.</p>
+      <div class="cta-row">
+        <a href="#projets" class="btn btn-primary">Voir mes projets</a>
+        <a href="#contact" class="btn btn-ghost">Me contacter</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-bg-overlay" aria-hidden="true"></div>
+  <canvas id="aboutCanvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-photo" tabindex="0" role="button" aria-label="Retourner la carte de visite de Yan">
+      <div class="card-3d">
+        <div class="card-face card-front"><img src="assets/yan-portrait.png" alt="Yan"></div>
+        <div class="card-face card-back"><img src="assets/card-back-photo.jpg" alt="Yan Agency"></div>
+        <div class="card-edge card-edge-l"></div>
+        <div class="card-edge card-edge-r"></div>
+        <div class="card-edge card-edge-t"></div>
+        <div class="card-edge card-edge-b"></div>
+      </div>
+    </div>
+    <div>
+      <div class="eyebrow"><span class="dot"></span>À PROPOS</div>
+      <h3>Yan, développeur &amp; créateur de marques</h3>
+      <p>Conception de sites, produits digitaux, identités visuelles et automatisations IA qui simplifient le quotidien des indépendants et entreprises, tous secteurs confondus.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<section class="metiers">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>SECTEURS ACCOMPAGNÉS</div>
+  </div>
+  <div class="metiers-band">
+    <div class="marquee marquee-metiers">
+      <div class="marquee-track">
+        <div class="marquee-set">
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 12h20M6 12V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M2 20v-4h20v4"/></svg>Hôtellerie</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h1v11M6 2v6M10 2v6M14 2c0 3-2 4-2 7s2 4 2 4v9"/></svg>Restauration</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Artisans</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>E-commerce</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Professions libérales</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>Coachs &amp; formateurs</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>Immobilier</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 2.5 5 6 5c2 0 3.5 1 4.5 2.5C11.5 6 13 5 15 5c3.5 0 5.5 3.5 3.5 7.5C16 16.65 12 21 12 21Z"/></svg>Bien-être &amp; beauté</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"/></svg>Tourisme</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>Auto-entrepreneurs</span>
+        </div>
+        <div class="marquee-set" aria-hidden="true">
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 12h20M6 12V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M2 20v-4h20v4"/></svg>Hôtellerie</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h1v11M6 2v6M10 2v6M14 2c0 3-2 4-2 7s2 4 2 4v9"/></svg>Restauration</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Artisans</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>E-commerce</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Professions libérales</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>Coachs &amp; formateurs</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>Immobilier</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 2.5 5 6 5c2 0 3.5 1 4.5 2.5C11.5 6 13 5 15 5c3.5 0 5.5 3.5 3.5 7.5C16 16.65 12 21 12 21Z"/></svg>Bien-être &amp; beauté</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"/></svg>Tourisme</span>
+          <span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>Auto-entrepreneurs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="video-section">
+  <video id="presoVideo" src="assets/presentation.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <button type="button" class="video-mute" id="videoMuteBtn" aria-label="Activer le son">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+  </button>
+</section>
+
+<section class="play-section" id="playSection">
+  <canvas id="playSphereCanvas"></canvas>
+  <div class="play-cue" id="playCue">
+    <img class="play-cue-icon" src="assets/LOGO (3).png" alt="">
+    <span class="play-cue-title">Amusez-vous…</span>
+    <span class="play-cue-hint">Cliquez et étirez la sphère</span>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>SERVICES</div></div>
+      <h2>Un seul interlocuteur, tous les outils dont votre activité a besoin.</h2>
+      <p>Du site vitrine au produit digital sur-mesure, chaque projet est pensé pour résoudre un vrai problème métier.</p>
+    </div>
+    <div class="services-grid">
+      <div class="svc-card">
+        <div class="svc-thumb"><img src="assets/services/sites-professionnels.jpg" alt="" loading="lazy"></div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M2 8h20"/></svg></div>
+        <div class="svc-body">
+          <h3>Sites vitrines</h3>
+          <p>Design sur-mesure, mobile-first, pensé pour convertir un visiteur en client.</p>
+          <div class="svc-tags"><span>Design personnalisé</span><span>Mobile-first</span><span>SEO de base</span></div>
+          <a class="link" href="#/solutions/site-web-madagascar">En savoir plus →</a>
+        </div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-thumb"><img src="assets/services/ecommerce-reservation.jpg" alt="" loading="lazy"></div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+        <div class="svc-body">
+          <h3>E-commerce &amp; réservation</h3>
+          <p>Catalogue, panier, commande WhatsApp ou paiement en ligne — vendez sans friction.</p>
+          <div class="svc-tags"><span>Catalogue</span><span>Commande WhatsApp</span><span>Gestion commandes</span></div>
+          <a class="link" href="#/solutions/boutique-en-ligne">En savoir plus →</a>
+        </div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-thumb"><img src="assets/services/gestion-stocks.jpg" alt="" loading="lazy"></div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 6v12a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 18v-2"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg></div>
+        <div class="svc-body">
+          <h3>Gestion des stocks</h3>
+          <p>Seuils d'alerte, catalogue produits et alertes de rupture pilotées par IA.</p>
+          <div class="svc-tags"><span>Seuils d'alerte</span><span>Alerte IA</span><span>Multi-produits</span></div>
+          <a class="link" href="#/solutions/orbit">En savoir plus →</a>
+        </div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-thumb"><img src="assets/services/devis-facturation.jpg" alt="" loading="lazy"></div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h6"/></svg></div>
+        <div class="svc-body">
+          <h3>Devis &amp; facturation</h3>
+          <p>Factures numérotées automatiquement, scan de reçus par IA, suivi de trésorerie.</p>
+          <div class="svc-tags"><span>Scan facture IA</span><span>Numérotation auto</span><span>Trésorerie</span></div>
+          <a class="link" href="#/solutions/orbit">En savoir plus →</a>
+        </div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-thumb"><img src="assets/services/gestion-entreprise.jpg" alt="" loading="lazy"></div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg></div>
+        <div class="svc-body">
+          <h3>Gestion d'entreprise</h3>
+          <p>Clients, fournisseurs et rapports réunis dans un seul tableau de bord.</p>
+          <div class="svc-tags"><span>Clients &amp; fournisseurs</span><span>Rapports</span></div>
+          <a class="link" href="#/solutions/orbit">En savoir plus →</a>
+        </div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-thumb"><img src="assets/services/ia-automatisation.jpg" alt="" loading="lazy"></div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg></div>
+        <div class="svc-body">
+          <h3>Automatisation &amp; IA</h3>
+          <p>Faites gagner du temps à votre activité avec des automatisations concrètes.</p>
+          <div class="svc-tags"><span>Assistant IA</span><span>Workflows</span><span>Gain de temps</span></div>
+          <a class="link" href="#/solutions/automatisation">En savoir plus →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projets">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:36px;">
+      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>RÉALISATIONS</div></div>
+      <h2>Sites livrés pour l'hôtellerie, le tourisme &amp; l'e-commerce</h2>
+      <p>Chaque projet : cahier des charges, design, développement, mise en ligne.</p>
+    </div>
+  </div>
+  <div class="marquee marquee-projects">
+    <div class="marquee-track">
+      <div class="marquee-set">
+        <div class="proj-card" style="background-image:url('assets/shots/maxi-market.jpg')">
+          <div class="proj-logo"><img src="assets/maxi-market.png" alt="Maxi Market"></div>
+          <span class="tag-chip">E-commerce</span>
+          <h3>Maxi Market</h3>
+          <p>Livraison de courses en ligne à Nosy Be, commande via site ou WhatsApp, livraison en moins de 3h.</p>
+          <a class="link" href="https://maximarket.mg/fr" target="_blank" rel="noopener">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/fleur-dylang.jpg')">
+          <div class="proj-logo"><img src="assets/fleur-dylang.png" alt="Hôtel Fleur d'Ylang"></div>
+          <span class="tag-chip">Hôtellerie</span>
+          <h3>Hôtel Fleur d'Ylang</h3>
+          <p>Site vitrine boutique hôtel à Nosy Be — charme authentique, confort &amp; calme.</p>
+          <a class="link" href="https://www.hotelfleurdylang-nosybe.com/home" target="_blank" rel="noopener">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/vaovao-hotel.jpg')">
+          <div class="proj-logo"><img src="assets/vaovao-hotel.png" alt="VaoVao Hotel"></div>
+          <span class="tag-chip">Hôtellerie</span>
+          <h3>VaoVao Hotel</h3>
+          <p>Hébergement familial en bord de mer, chambres &amp; appartements T2.</p>
+          <a class="link" href="https://www.vaovaohotel.com" target="_blank" rel="noopener">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/immersion-evasion.jpg')">
+          <div class="proj-logo"><img class="invert-logo" src="assets/immersion-evasion.png" alt="Immersion Evasion"></div>
+          <span class="tag-chip">Agence de voyage</span>
+          <h3>Immersion Evasion</h3>
+          <p>Agence de voyage spécialisée dans les retraites immersives bien-être &amp; culture à Nosy Be.</p>
+          <a class="link" href="https://www.immersion-evasion.com" target="_blank" rel="noopener">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/nosy-mitsio.jpg')">
+          <div class="proj-logo"><img src="assets/nosy-mitsio.png" alt="Nosy Mitsio"></div>
+          <span class="tag-chip">Tourisme</span>
+          <h3>Nosy Mitsio</h3>
+          <p>Excursions &amp; séjours premium à Nosy Mitsio au départ de Nosy Be.</p>
+          <a class="link" href="https://www.nosymitsio.com" target="_blank" rel="noopener">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/akonba-kite.jpg')">
+          <div class="proj-logo"><img src="assets/akonba-kite.png" alt="Akomba Kite"></div>
+          <span class="tag-chip">Tourisme &amp; sport</span>
+          <h3>Akomba Kite</h3>
+          <p>École de kitesurf &amp; sports nautiques à Nosy Be — cours, location, moniteurs certifiés IKO.</p>
+          <a class="link" href="https://www.kitesurfnosybe.com/fr" target="_blank" rel="noopener">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/bat-store.jpg')">
+          <div class="proj-logo"><img src="assets/bat-store.png" alt="Bat'Store"></div>
+          <span class="tag-chip">Quincaillerie</span>
+          <h3>Bat'Store</h3>
+          <p>Quincaillerie en ligne — outillage, plomberie, électricité, livraison rapide.</p>
+          <a class="link" href="https://bat-store.com" target="_blank" rel="noopener">Voir le site →</a>
+        </div>
+      </div>
+      <div class="marquee-set" aria-hidden="true">
+        <div class="proj-card" style="background-image:url('assets/shots/maxi-market.jpg')">
+          <div class="proj-logo"><img src="assets/maxi-market.png" alt="" aria-hidden="true"></div>
+          <span class="tag-chip">E-commerce</span>
+          <h3>Maxi Market</h3>
+          <p>Livraison de courses en ligne à Nosy Be, commande via site ou WhatsApp, livraison en moins de 3h.</p>
+          <a class="link" href="https://maximarket.mg/fr" tabindex="-1">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/fleur-dylang.jpg')">
+          <div class="proj-logo"><img src="assets/fleur-dylang.png" alt="" aria-hidden="true"></div>
+          <span class="tag-chip">Hôtellerie</span>
+          <h3>Hôtel Fleur d'Ylang</h3>
+          <p>Site vitrine boutique hôtel à Nosy Be — charme authentique, confort &amp; calme.</p>
+          <a class="link" href="https://www.hotelfleurdylang-nosybe.com/home" tabindex="-1">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/vaovao-hotel.jpg')">
+          <div class="proj-logo"><img src="assets/vaovao-hotel.png" alt="" aria-hidden="true"></div>
+          <span class="tag-chip">Hôtellerie</span>
+          <h3>VaoVao Hotel</h3>
+          <p>Hébergement familial en bord de mer, chambres &amp; appartements T2.</p>
+          <a class="link" href="https://www.vaovaohotel.com" tabindex="-1">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/immersion-evasion.jpg')">
+          <div class="proj-logo"><img class="invert-logo" src="assets/immersion-evasion.png" alt="" aria-hidden="true"></div>
+          <span class="tag-chip">Agence de voyage</span>
+          <h3>Immersion Evasion</h3>
+          <p>Agence de voyage spécialisée dans les retraites immersives bien-être &amp; culture à Nosy Be.</p>
+          <a class="link" href="https://www.immersion-evasion.com" tabindex="-1">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/nosy-mitsio.jpg')">
+          <div class="proj-logo"><img src="assets/nosy-mitsio.png" alt="" aria-hidden="true"></div>
+          <span class="tag-chip">Tourisme</span>
+          <h3>Nosy Mitsio</h3>
+          <p>Excursions &amp; séjours premium à Nosy Mitsio au départ de Nosy Be.</p>
+          <a class="link" href="https://www.nosymitsio.com" tabindex="-1">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/akonba-kite.jpg')">
+          <div class="proj-logo"><img src="assets/akonba-kite.png" alt="" aria-hidden="true"></div>
+          <span class="tag-chip">Tourisme &amp; sport</span>
+          <h3>Akomba Kite</h3>
+          <p>École de kitesurf &amp; sports nautiques à Nosy Be — cours, location, moniteurs certifiés IKO.</p>
+          <a class="link" href="https://www.kitesurfnosybe.com/fr" tabindex="-1">Voir le site →</a>
+        </div>
+        <div class="proj-card" style="background-image:url('assets/shots/bat-store.jpg')">
+          <div class="proj-logo"><img src="assets/bat-store.png" alt="" aria-hidden="true"></div>
+          <span class="tag-chip">Quincaillerie</span>
+          <h3>Bat'Store</h3>
+          <p>Quincaillerie en ligne — outillage, plomberie, électricité, livraison rapide.</p>
+          <a class="link" href="https://bat-store.com" tabindex="-1">Voir le site →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="solutions-teaser">
+  <div class="wrap">
+    <div class="solutions-cta-panel">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>NOS SOLUTIONS</div>
+        <h2>Une solution pensée pour votre type de projet</h2>
+        <p>Hôtel, boutique en ligne, tourisme, gestion d'entreprise ou formation IA — chaque activité a ses propres besoins. Découvrez l'approche et les outils adaptés à la vôtre.</p>
+      </div>
+      <a href="#/solutions" class="btn btn-primary btn-lg">Voir nos solutions →</a>
+    </div>
+  </div>
+</section>
+
+<section id="produits">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:36px;">
+      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>PRODUITS</div></div>
+      <h2>Au-delà des sites vitrines</h2>
+      <p>Nos solutions d'entreprises.</p>
+    </div>
+  </div>
+  <div class="marquee marquee-produits">
+    <div class="marquee-track">
+      <div class="marquee-set">
+        <div class="prod-card">
+          <div class="prod-logo"><img src="assets/lemon.png" alt="Lemon PMS"></div>
+          <p>Lemon — logiciel de gestion hôtelière (PMS & POS) : réservations, chambres, facturation, pour petits comme grands hôtels.</p>
+          <a class="link" href="#/solutions/lemon">En savoir plus →</a>
+        </div>
+        <div class="prod-card">
+          <div class="prod-logo"><img src="assets/mahay-ia.png" alt="Mahay IA"></div>
+          <p>Mahay IA — formation pour apprendre à utiliser l'intelligence artificielle au quotidien, en langue accessible.</p>
+          <a class="link" href="#/solutions/mahay-ia">En savoir plus →</a>
+        </div>
+        <div class="prod-card">
+          <div class="prod-logo"><img src="assets/orbit.png" alt="Orbit"></div>
+          <p>Orbit — logiciel de caisse intelligente : caisse, stock, comptabilité, RH et CRM pilotés par IA, en Ariary.</p>
+          <a class="link" href="#/solutions/orbit">En savoir plus →</a>
+        </div>
+        <div class="prod-card">
+          <div class="prod-logo"><img src="assets/jarvis.png" alt="Jarvis"></div>
+          <p>Jarvis — l'employé IA développé par YAN AGENCY : traite vos emails, relance vos clients et gère l'administratif 24h/24, branché sur vos outils.</p>
+          <a class="link" href="#/solutions/jarvis">En savoir plus →</a>
+        </div>
+      </div>
+      <div class="marquee-set" aria-hidden="true">
+        <div class="prod-card">
+          <div class="prod-logo"><img src="assets/lemon.png" alt="" aria-hidden="true"></div>
+          <p>Lemon — logiciel de gestion hôtelière (PMS & POS) : réservations, chambres, facturation, pour petits comme grands hôtels.</p>
+          <a class="link" href="#/solutions/lemon" tabindex="-1">En savoir plus →</a>
+        </div>
+        <div class="prod-card">
+          <div class="prod-logo"><img src="assets/mahay-ia.png" alt="" aria-hidden="true"></div>
+          <p>Mahay IA — formation pour apprendre à utiliser l'intelligence artificielle au quotidien, en langue accessible.</p>
+          <a class="link" href="#/solutions/mahay-ia" tabindex="-1">En savoir plus →</a>
+        </div>
+        <div class="prod-card">
+          <div class="prod-logo"><img src="assets/orbit.png" alt="" aria-hidden="true"></div>
+          <p>Orbit — logiciel de caisse intelligente : caisse, stock, comptabilité, RH et CRM pilotés par IA, en Ariary.</p>
+          <a class="link" href="#/solutions/orbit" tabindex="-1">En savoir plus →</a>
+        </div>
+        <div class="prod-card">
+          <div class="prod-logo"><img src="assets/jarvis.png" alt="" aria-hidden="true"></div>
+          <p>Jarvis — l'employé IA développé par YAN AGENCY : traite vos emails, relance vos clients et gère l'administratif 24h/24, branché sur vos outils.</p>
+          <a class="link" href="#/solutions/jarvis" tabindex="-1">En savoir plus →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="engagements">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:32px;">
+      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>ENGAGEMENTS</div></div>
+      <h2>Une technologie soignée qui reste simple à utiliser.</h2>
+    </div>
+    <div class="engage-strip">
+      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Design réellement personnalisé</div>
+      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Site rapide sur mobile</div>
+      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Livraison en 2 semaines max</div>
+      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Accompagnement après lancement</div>
+      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Communication claire, sans jargon</div>
+      <div class="engage-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Évolutif dans le temps</div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>MÉTHODE</div></div>
+      <h2>Comment on travaille ensemble</h2>
+      <p>Simple, cadré, sans mauvaise surprise.</p>
+    </div>
+    <div class="process-grid">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>On discute de votre projet</h3>
+        <p>Un échange pour comprendre votre besoin, vos objectifs et votre budget.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>On élabore le plan et la structure</h3>
+        <p>Structure du site, design et fonctionnalités — validés ensemble avant de commencer.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Projet livré en maximum 2 semaines</h3>
+        <p>Développement, tests et mise en ligne.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-panel">
+      <div>
+        <h2>Parlons de votre projet.</h2>
+        <p>Site vitrine, e-commerce, ou produit sur-mesure. Décrivez votre besoin en quelques lignes, sans engagement.</p>
+        <div class="cta-row" style="margin-top:26px;">
+          <a href="https://wa.me/261321926659?text=Bonjour%20Yan%2C%20je%20souhaite%20un%20site%20pour..." class="btn btn-primary" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+        </div>
+      </div>
+      <div class="contact-side">
+        <div><div class="label">Basé à</div><span>Nosy Be, Madagascar</span></div>
+        <div><div class="label">Réponse</div><span>Sous 2h en semaine</span></div>
+        <div><div class="label">Langues</div><span>Français · English</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /pageHome -->
+
+<div id="pageSolutions" class="page-solutions" hidden>
+  <div class="wrap">
+    <a href="#/" class="back-link">← Accueil</a>
+    <div class="section-head" style="margin-bottom:52px;">
+      <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span>SOLUTIONS</div></div>
+      <h2>Une solution pour chaque type de projet</h2>
+      <p>Sites vitrines, boutiques en ligne et logiciels de gestion — développés et utilisés en conditions réelles, pas des maquettes.</p>
+    </div>
+    <div class="solutions-grid" id="solutionsCards"></div>
+  </div>
+</div>
+
+<div id="pageSolutionDetail" class="page-solutions" hidden>
+  <div class="wrap">
+    <a href="#/solutions" class="back-link">← Solutions</a>
+    <div class="eyebrow-row"><div class="eyebrow"><span class="dot"></span><span id="sdCat">SOLUTIONS</span></div></div>
+    <h2 id="sdTitle"></h2>
+    <p class="sd-lead" id="sdLead"></p>
+    <div class="sd-features" id="sdFeatures"></div>
+    <div class="sd-cases" id="sdCases"></div>
+    <div class="cta-row" id="sdCta"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <div class="logo-name"><img class="logo-yan" src="assets/yan-agency-logo.png" alt="Yan Agency"></div>
+      <p>Développeur web à Nosy Be — sites vitrines, e-commerce, produits digitaux et automatisations IA.</p>
+    </div>
+    <div>
+      <h4>Navigation</h4>
+      <a href="#services">Services</a>
+      <a href="#projets">Réalisations</a>
+      <a href="#process">Méthode</a>
+      <a href="#about">À propos</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div>
+      <h4>Solutions</h4>
+      <a href="#/solutions/site-web-madagascar">Site web à Madagascar</a>
+      <a href="#/solutions/site-hotel">Site pour hôtel</a>
+      <a href="#/solutions/boutique-en-ligne">Boutique en ligne</a>
+      <a href="#/solutions/lemon">Lemon — PMS &amp; POS hôtelier</a>
+      <a href="#/solutions/orbit">Orbit — caisse &amp; gestion</a>
+      <a href="#/solutions/mahay-ia">Mahay IA — formation</a>
+      <a href="#/solutions/jarvis">Jarvis — assistant IA</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <a href="https://wa.me/261321926659?text=Bonjour%20Yan%2C%20je%20souhaite%20un%20site%20pour..." target="_blank" rel="noopener">WhatsApp</a>
+      <span style="display:block;color:var(--muted-dim);font-size:13.5px;margin-top:2px;">Nosy Be, Madagascar</span>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">© 2026 YAN AGENCY. Tous droits réservés.</div>
+</footer>
+
+<a class="whatsapp-btn" href="https://wa.me/261321926659?text=Bonjour%20Yan%2C%20je%20souhaite%20un%20site%20pour..." target="_blank" rel="noopener" aria-label="Contacter sur WhatsApp">
+  <svg viewBox="0 0 32 32" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.83-.55-5.41-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.27-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/>
+  </svg>
+</a>
+
+<script>
+const SOLUTIONS = [
+  {
+    slug:'site-web-madagascar', cat:'Sites vitrines',
+    title:'Site web à Nosy Be & Madagascar',
+    summary:"Une entreprise malgache mérite un site à la hauteur de son marché : rapide, clair sur mobile, et pensé pour convertir — pas un modèle générique déjà vu ailleurs.",
+    lead:"Que vous soyez artisan, commerce ou indépendant, votre site est souvent le premier contact avec vos clients. Il doit charger vite avec une connexion mobile moyenne, se lire clairement sur un petit écran, et donner une seule action claire à faire : appeler, écrire sur WhatsApp, ou commander.",
+    features:[
+      {h:'Design réellement sur-mesure', p:"Pas de thème générique : l'identité, les couleurs et la structure sont construites pour votre activité."},
+      {h:"Pensé mobile d'abord", p:"La majorité de vos visiteurs arrivent depuis leur téléphone — chaque page est conçue et testée sur mobile en premier."},
+      {h:'Livré en 2 semaines maximum', p:'Du cahier des charges à la mise en ligne, sans traîner ni mauvaise surprise.'},
+      {h:'Référencement de base inclus', p:"Structure propre, titres et descriptions optimisés pour être trouvé sur Google dès le lancement."}
+    ],
+    cases:[{name:'Akomba Kite', img:'assets/akonba-kite.png', href:'https://www.kitesurfnosybe.com/fr'}],
+    ctaLabel:'Parler de mon projet'
+  },
+  {
+    slug:'site-hotel', cat:'Hôtellerie',
+    title:'Site pour hôtel',
+    summary:"Un site d'hôtel doit donner envie de réserver en quelques secondes : belles chambres mises en valeur, disponibilités claires, et un chemin de réservation sans friction.",
+    lead:"Vos clients décident souvent en comparant plusieurs hôtels en quelques minutes. Les photos, la clarté de l'offre et la simplicité pour vous contacter font la différence entre une réservation et un onglet fermé.",
+    features:[
+      {h:'Chambres mises en valeur', p:'Galeries et descriptions pensées pour donner envie de réserver, pas juste montrer.'},
+      {h:'Chemin de réservation sans friction', p:'Contact direct par WhatsApp ou formulaire — évolutif vers un moteur de réservation complet avec Lemon.'},
+      {h:'Bilingue par défaut', p:'Clientèle locale et internationale : le site existe en français et en anglais dès le lancement.'}
+    ],
+    cases:[
+      {name:"Hôtel Fleur d'Ylang", img:'assets/fleur-dylang.png', href:'https://www.hotelfleurdylang-nosybe.com/home'},
+      {name:'VaoVao Hotel', img:'assets/vaovao-hotel.png', href:'https://www.vaovaohotel.com'}
+    ],
+    crossSell:{text:'Besoin aussi de gérer réservations, chambres et facturation au quotidien ?', linkText:'Découvrir Lemon →', slug:'lemon'},
+    ctaLabel:'Parler de mon projet'
+  },
+  {
+    slug:'boutique-en-ligne', cat:'E-commerce',
+    title:'Boutique en ligne',
+    summary:"Une boutique qui vend vraiment : catalogue clair, commande simple, et une gestion qui ne vous fait pas perdre de temps.",
+    lead:"Vendre en ligne à Madagascar veut souvent dire composer avec WhatsApp, la livraison locale et un catalogue qui change vite. La boutique s'adapte à ces contraintes plutôt que d'imposer un modèle standard.",
+    features:[
+      {h:'Commande en ligne ou WhatsApp', p:'Le client choisit son canal préféré — le suivi de commande reste centralisé.'},
+      {h:'Catalogue large et structuré', p:'Des centaines de références classées par catégorie, faciles à mettre à jour.'},
+      {h:'Délais de livraison affichés clairement', p:"La confiance se joue avant l'achat : le client sait à quoi s'attendre."}
+    ],
+    cases:[
+      {name:'Maxi Market', img:'assets/maxi-market.png', href:'https://maximarket.mg/fr'},
+      {name:"Bat'Store", img:'assets/bat-store.png', href:'https://bat-store.com'}
+    ],
+    crossSell:{text:'Besoin aussi de gérer stock, caisse et comptabilité au quotidien ?', linkText:'Découvrir Orbit →', slug:'orbit'},
+    ctaLabel:'Parler de mon projet'
+  },
+  {
+    slug:'lemon', cat:'Produit · PMS hôtelier',
+    title:'Gestion hôtelière avec Lemon',
+    summary:"Lemon est le logiciel de gestion hôtelière (PMS & POS) développé par YAN AGENCY : réservations, chambres, facturation et IA, pour petits comme grands hôtels.",
+    lead:"Plutôt que d'empiler un tableur pour les réservations, un carnet pour le ménage et une appli pour la caisse du restaurant, Lemon centralise l'hôtel dans une seule application — disponible sur iOS, Android, Web et Windows.",
+    features:[
+      {h:'Réservations & disponibilités', p:'Calendrier en temps réel, devis multi-chambres exportables en PDF, réservations de groupe.'},
+      {h:'Synchronisation Booking.com & Expedia', p:'Créations, modifications et annulations synchronisées automatiquement toutes les 10 minutes via Channex.'},
+      {h:'Facturation & comptabilité intégrées', p:'Numérotation automatique des factures, rapports journaliers, mensuels et annuels, suivi de trésorerie.'},
+      {h:'Messagerie unifiée', p:'WhatsApp, Gmail, Booking, Airbnb et TripAdvisor regroupés dans une seule boîte, liée à la réservation du client.'},
+      {h:'Assistante IA « Yara »', p:'Répond aux questions sur les chambres, ajoute des charges, gère les check-in / check-out en langage naturel.'},
+      {h:'Module restaurant intégré', p:'Caisse, plan de salle, paiements multiples et rapports du jour, connectés à la même comptabilité.'}
+    ],
+    cases:[],
+    ctaLabel:'Voir le site Lemon',
+    ctaHref:'https://lemon-hotel-site.web.app'
+  },
+  {
+    slug:'orbit', cat:'Produit · Caisse & gestion',
+    title:'Caisse & gestion d’entreprise avec Orbit',
+    summary:"Orbit est le logiciel de caisse intelligente développé par YAN AGENCY : caisse, stock, comptabilité, RH et CRM pilotés par IA, en Ariary.",
+    lead:"Pensé pour un commerce ou une petite entreprise malgache : une caisse rapide au comptoir, une vue claire sur le stock et la trésorerie, et une IA qui répond aux questions plutôt que d'obliger à fouiller des rapports.",
+    features:[
+      {h:'Caisse pensée pour aller vite', p:'Vente, produits favoris, sélection client, stock décrémenté automatiquement, ticket numéroté sans doublon.'},
+      {h:'Stock & alertes intelligentes', p:'Seuils minimum par produit et alerte IA quotidienne avant la rupture.'},
+      {h:'Comptabilité & trésorerie', p:'Entrées/sorties, rapprochement bancaire, prévisionnel de trésorerie, échéances fournisseurs avec relances automatiques.'},
+      {h:'Scan de facture par IA', p:'Une photo de facture devient une écriture comptable, automatiquement rapprochée du catalogue produit.'},
+      {h:'Assistant IA vocal', p:"Interroge le chiffre d'affaires, les dépenses ou le stock à la voix ou à l'écrit, en ariary."},
+      {h:'Clients & fournisseurs', p:'Historique complet et segmentation automatique — VIP, fidèle, nouveau, inactif.'}
+    ],
+    cases:[],
+    ctaLabel:'Voir le site Orbit',
+    ctaHref:'https://orbit-ia-site.web.app'
+  },
+  {
+    slug:'mahay-ia', cat:'Produit · Formation',
+    title:'Formation IA avec Mahay IA',
+    summary:"Mahay IA est la formation développée par YAN AGENCY pour apprendre à utiliser l'intelligence artificielle au quotidien, en langue accessible.",
+    lead:"123 leçons réparties en 15 modules, en français, sans jargon technique — pour des indépendants, coachs ou salariés qui veulent des outils concrets plutôt qu'un cours théorique.",
+    features:[
+      {h:'123 leçons, 15 modules', p:'ChatGPT et prompt engineering, Leonardo AI, ElevenLabs, Suno, n8n, Vibe Coding, et un module complet sur Claude Code.'},
+      {h:'Accessible aux débutants', p:"Un langage clair, pensé pour quelqu'un qui découvre l'IA — pas pour des développeurs."},
+      {h:'Accès à vie', p:'150 000 Ar en paiement unique, sans abonnement.'},
+      {h:'Plateforme dédiée', p:'Espace membre avec navigation par module et suivi de la progression.'}
+    ],
+    cases:[],
+    ctaLabel:'Voir Mahay IA',
+    ctaHref:'https://mahay-ia--mahay-ia.us-central1.hosted.app'
+  },
+  {
+    slug:'jarvis', cat:'Produit · Assistant IA',
+    title:'Assistant IA avec Jarvis',
+    summary:"Jarvis est l'employé IA développé par YAN AGENCY : traite vos emails, relance vos clients, fait la veille et gère l'administratif 24h/24, branché sur vos outils.",
+    lead:"Plutôt qu'un chatbot qui attend qu'on lui parle, Jarvis agit en autonomie sur les tâches répétitives et chronophages — pendant que vous vous concentrez sur votre métier. Connecté aux outils déjà utilisés au quotidien, avec la mémoire complète de votre activité, propulsé par Claude (Anthropic).",
+    features:[
+      {h:'Traitement des emails', p:'Tri, réponses automatisées et gestion des leads directement dans votre boîte de réception.'},
+      {h:'Relances automatiques', p:"Devis, factures, clients à recontacter — Jarvis relance sans attendre qu'on le lui demande."},
+      {h:'Branché sur vos outils', p:'Gmail, Drive, CRM, WhatsApp et autres outils du quotidien connectés pour agir directement, pas seulement répondre.'},
+      {h:'Mémoire persistante', p:"Contrairement à un chatbot générique qui repart de zéro, Jarvis garde le contexte complet de votre activité d'une conversation à l'autre."},
+      {h:'Validation avant envoi', p:"Toute action visible de l'extérieur (email, message) passe par une confirmation — vous gardez le contrôle."},
+      {h:'Instance dédiée par client', p:'Chaque déploiement a sa propre configuration et ses propres données, jamais partagées ni mutualisées.'}
+    ],
+    cases:[],
+    ctaLabel:'Voir le site Jarvis',
+    ctaHref:'https://jarvis-ios.web.app'
+  },
+  {
+    slug:'automatisation', cat:'Automatisation',
+    title:'Automatisation & IA sur-mesure',
+    summary:"Chaque heure passée sur une tâche répétitive est une heure en moins pour développer votre activité. On automatise ce qui peut l'être.",
+    lead:"Relances clients, scan de factures, réponses automatiques, synchronisation entre outils : les mêmes briques qui font tourner Lemon et Orbit peuvent être adaptées à votre propre flux de travail, même sans logiciel complet.",
+    features:[
+      {h:'Assistants IA sur mesure', p:'Un assistant qui répond en langage naturel sur vos propres données — factures, stock, réservations.'},
+      {h:'Connexion entre vos outils', p:'WhatsApp, Gmail, tableurs, plateformes de réservation — reliés pour éviter la ressaisie.'},
+      {h:'Automatisations concrètes', p:'Relances de paiement, alertes de stock, génération de documents — pas des promesses abstraites.'}
+    ],
+    cases:[],
+    ctaLabel:'Parler de mon projet'
+  }
+];
+
+function renderGrid(){
+  const el = document.getElementById('solutionsCards');
+  if(!el) return;
+  el.innerHTML = SOLUTIONS.map(s => `
+    <a class="sol-card" href="#/solutions/${s.slug}">
+      <h3>${s.title}</h3>
+      <p>${s.summary}</p>
+      <span class="go">Voir le projet ↗</span>
+    </a>`).join('');
+}
+
+function renderDetail(slug){
+  const s = SOLUTIONS.find(x => x.slug === slug);
+  if(!s){ location.hash = '#/solutions'; return; }
+  document.getElementById('sdCat').textContent = 'SOLUTIONS · ' + s.cat.toUpperCase();
+  document.getElementById('sdTitle').textContent = s.title;
+  document.getElementById('sdLead').textContent = s.lead;
+  document.getElementById('sdFeatures').innerHTML = s.features.map(f => `<div class="sd-feat"><h4>${f.h}</h4><p>${f.p}</p></div>`).join('');
+  let casesHtml = (s.cases||[]).map(c => `<a class="sd-case" href="${c.href}" target="_blank" rel="noopener"><img src="${c.img}" alt="">${c.name} ↗</a>`).join('');
+  if(s.crossSell){ casesHtml += `<a class="sd-case cross" href="#/solutions/${s.crossSell.slug}">${s.crossSell.linkText}</a>`; }
+  document.getElementById('sdCases').innerHTML = casesHtml;
+  const ctaHref = s.ctaHref || ('https://wa.me/261321926659?text=' + encodeURIComponent('Bonjour Yan, je souhaite un site pour...'));
+  document.getElementById('sdCta').innerHTML = `<a href="${ctaHref}" class="btn btn-primary" target="_blank" rel="noopener">${s.ctaLabel}</a><a href="#projets" class="btn btn-ghost">Voir mes réalisations</a>`;
+}
+
+function showPage(name){
+  document.getElementById('pageHome').hidden = name !== 'home';
+  document.getElementById('pageSolutions').hidden = name !== 'solutions';
+  document.getElementById('pageSolutionDetail').hidden = name !== 'detail';
+  window.scrollTo(0,0);
+}
+
+function route(){
+  const h = location.hash;
+  if(h === '#/solutions'){ renderGrid(); showPage('solutions'); }
+  else if(h.startsWith('#/solutions/')){ renderDetail(h.replace('#/solutions/','')); showPage('detail'); }
+  else if(h && h.startsWith('#') && h !== '#/'){
+    showPage('home');
+    requestAnimationFrame(() => { const el = document.querySelector(h); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
+  } else {
+    showPage('home');
+  }
+}
+renderGrid();
+window.addEventListener('hashchange', route);
+route();
+</script>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.marquee-track').forEach(function(track){
+    var wrapEl = track.closest('.marquee');
+    if(!wrapEl) return;
+    var cs = getComputedStyle(track);
+    var duration = parseFloat(cs.animationDuration) || 30;
+    var isReverse = cs.animationDirection === 'reverse';
+    track.style.animation = 'none';
+    var halfWidth = track.scrollWidth / 2;
+    var speed = reduced ? 0 : halfWidth / duration;
+    var dir = isReverse ? 1 : -1;
+    var offset = isReverse ? -halfWidth : 0;
+    var dragging = false, dragStartX = 0, dragStartOffset = 0, hovered = false, last = null;
+
+    function wrap(v){
+      if(halfWidth <= 0) return 0;
+      v = v % halfWidth;
+      if(v > 0) v -= halfWidth;
+      return v;
+    }
+    function tick(ts){
+      if(last == null) last = ts;
+      var dt = (ts - last) / 1000;
+      last = ts;
+      if(!dragging && !hovered){
+        offset = wrap(offset + dir * speed * dt);
+      }
+      track.style.transform = 'translateX(' + offset.toFixed(2) + 'px)';
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    function pointerX(e){ return e.touches ? e.touches[0].clientX : e.clientX; }
+    function onDown(e){
+      dragging = true;
+      dragStartX = pointerX(e);
+      dragStartOffset = offset;
+      wrapEl.classList.add('dragging');
+    }
+    function onMove(e){
+      if(!dragging) return;
+      offset = wrap(dragStartOffset + (pointerX(e) - dragStartX));
+    }
+    function onUp(){
+      if(!dragging) return;
+      dragging = false;
+      wrapEl.classList.remove('dragging');
+    }
+    wrapEl.addEventListener('mousedown', onDown);
+    wrapEl.addEventListener('touchstart', onDown, { passive: true });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+    wrapEl.addEventListener('mouseenter', function(){ hovered = true; });
+    wrapEl.addEventListener('mouseleave', function(){ hovered = false; });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var v = document.getElementById('presoVideo');
+  var btn = document.getElementById('videoMuteBtn');
+  if(!v || !btn) return;
+  function syncIcon(){
+    btn.innerHTML = v.muted
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+    btn.setAttribute('aria-label', v.muted ? 'Activer le son' : 'Couper le son');
+  }
+  btn.addEventListener('click', function(){
+    v.muted = !v.muted;
+    syncIcon();
+  });
+  syncIcon();
+})();
+</script>
+
+<script>
+(function(){
+  var card = document.querySelector('.about .hero-photo');
+  if(!card) return;
+  var card3d = card.querySelector('.card-3d');
+  var turns = 0;
+  function rotate(){
+    turns++;
+    card3d.style.transform = 'rotateY(' + (turns*180) + 'deg)';
+    card.classList.toggle('is-flipped', turns % 2 === 1);
+  }
+  card.addEventListener('click', rotate);
+  card.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      rotate();
+    }
+  });
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced){
+    setInterval(rotate, 2000);
+  }
+})();
+</script>
+
+<script>
+(function(){
+  var grid = document.querySelector('.process-grid');
+  if(!grid || !('IntersectionObserver' in window)) return;
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        grid.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  observer.observe(grid);
+})();
+</script>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var colors = ['122,255,196','185,90,247','23,211,242'];
+
+  function initParticleField(canvasId, count, phaseOffset){
+    var canvas = document.getElementById(canvasId);
+    if(!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var w, h, dpr;
+
+    function resize(){
+      var rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width; h = rect.height;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var particles = [];
+    for(var i=0;i<count;i++){
+      particles.push({
+        xr: Math.random(), yr: (Math.random() + phaseOffset) % 1, r: 1 + Math.random()*2.1,
+        rise: 4 + Math.random()*9, wob: (Math.random()*2-1), phase: Math.random()*Math.PI*2,
+        color: colors[i % colors.length]
+      });
+    }
+
+    var t0 = performance.now();
+
+    function draw(t){
+      ctx.clearRect(0,0,w,h);
+      particles.forEach(function(pt){
+        if(!reduced){
+          pt.yr -= (pt.rise / h) * 0.9;
+          if(pt.yr < -0.03) pt.yr = 1.03;
+        }
+        var x = pt.xr*w + Math.sin(t*1.1 + pt.phase) * 12 * pt.wob;
+        var y = pt.yr*h;
+        var alpha = 0.35 + 0.35*Math.sin(t*2 + pt.phase);
+        ctx.beginPath();
+        ctx.arc(x, y, pt.r, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(' + pt.color + ',' + Math.max(0,alpha) + ')';
+        ctx.shadowColor = 'rgba(' + pt.color + ',.8)'; ctx.shadowBlur = 8;
+        ctx.fill();
+      });
+    }
+
+    function frame(now){
+      var t = (now - t0) / 1000;
+      draw(t);
+      if(!reduced) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    if(reduced) draw(0.6);
+  }
+
+  initParticleField('heroCanvas', 26, 0);
+  initParticleField('aboutCanvas', 18, 0.5);
+})();
+</script>
+
+<script>
+(function(){
+  var canvas = document.getElementById('playSphereCanvas');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var wrapEl = canvas.parentElement;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W, H, dpr, cx, cy, baseR;
+  var nodes = [];
+  var edges = [];
+  var t = 0;
+  var rotY = 0, rotX = 0.4;
+  var IS_MOBILE = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+  var NODE_COUNT = IS_MOBILE ? 1920 : 6000;
+  var NEIGHBORS = IS_MOBILE ? 4 : 5;
+  var HUE_BUCKETS = 20;
+  var DEPTH_TIERS = 4;
+  var DPR_CAP = IS_MOBILE ? 1.5 : 2;
+
+  var pointer = { active: false, x: 0, y: 0, startX: 0, startY: 0, strength: 0, target: 0 };
+  var bulges = [
+    { x: 0.6, y: 0.7, z: 0.2, freq: 3.2, speed: 0.55, amp: 0.10 },
+    { x: -0.4, y: 0.3, z: 0.85, freq: 2.4, speed: 0.4, amp: 0.09 },
+    { x: 0.1, y: -0.8, z: 0.5, freq: 4.1, speed: 0.7, amp: 0.07 },
+    { x: -0.7, y: -0.3, z: -0.6, freq: 2.8, speed: 0.5, amp: 0.08 }
+  ];
+  (function normalizeBulges(){
+    for(var i=0;i<bulges.length;i++){
+      var b = bulges[i];
+      var len = Math.sqrt(b.x*b.x + b.y*b.y + b.z*b.z);
+      b.x/=len; b.y/=len; b.z/=len;
+    }
+  })();
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+    W = wrapEl.clientWidth;
+    H = wrapEl.clientHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    cx = W / 2;
+    cy = H / 2;
+    baseR = Math.min(W, H) * 0.5;
+  }
+
+  function buildSphere(){
+    nodes = [];
+    var golden = Math.PI * (3 - Math.sqrt(5));
+    for(var i = 0; i < NODE_COUNT; i++){
+      var y = 1 - (i / (NODE_COUNT - 1)) * 2;
+      var radiusAtY = Math.sqrt(1 - y * y);
+      var theta = golden * i;
+      var x = Math.cos(theta) * radiusAtY;
+      var z = Math.sin(theta) * radiusAtY;
+      var hue = ((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * 360;
+      nodes.push({ ox: x, oy: y, oz: z, seed: Math.random() * 1000, hue: hue });
+    }
+
+    var gridDim = Math.max(4, Math.ceil(Math.cbrt(NODE_COUNT / 4)));
+    var cellOf = function(v){ return Math.min(gridDim - 1, Math.max(0, Math.floor((v + 1) / 2 * gridDim))); };
+    var grid = {};
+    for(var gi = 0; gi < nodes.length; gi++){
+      var n = nodes[gi];
+      var ix = cellOf(n.ox), iy = cellOf(n.oy), iz = cellOf(n.oz);
+      var key = ix + '_' + iy + '_' + iz;
+      if(!grid[key]) grid[key] = [];
+      grid[key].push(gi);
+    }
+
+    var edgeSet = {};
+    edges = [];
+    for(var a = 0; a < nodes.length; a++){
+      var na = nodes[a];
+      var ax = cellOf(na.ox), ay = cellOf(na.oy), az = cellOf(na.oz);
+      var candidates = [];
+      for(var dx = -1; dx <= 1; dx++){
+        for(var dy = -1; dy <= 1; dy++){
+          for(var dz = -1; dz <= 1; dz++){
+            var cx2 = ax + dx, cy2 = ay + dy, cz2 = az + dz;
+            if(cx2 < 0 || cy2 < 0 || cz2 < 0 || cx2 >= gridDim || cy2 >= gridDim || cz2 >= gridDim) continue;
+            var bucket = grid[cx2 + '_' + cy2 + '_' + cz2];
+            if(bucket) candidates = candidates.concat(bucket);
+          }
+        }
+      }
+      var dists = [];
+      for(var ci = 0; ci < candidates.length; ci++){
+        var b = candidates[ci];
+        if(b === a) continue;
+        var nb = nodes[b];
+        var ddx = na.ox - nb.ox, ddy = na.oy - nb.oy, ddz = na.oz - nb.oz;
+        dists.push({ i: b, d: ddx*ddx + ddy*ddy + ddz*ddz });
+      }
+      dists.sort(function(p, q){ return p.d - q.d; });
+      for(var k = 0; k < NEIGHBORS && k < dists.length; k++){
+        var i1 = a, i2 = dists[k].i;
+        var key2 = i1 < i2 ? i1 + '_' + i2 : i2 + '_' + i1;
+        if(!edgeSet[key2]){
+          edgeSet[key2] = true;
+          edges.push([i1, i2]);
+        }
+      }
+    }
+  }
+
+  function bulgeDisplace(ox, oy, oz){
+    var d = 0;
+    for(var i = 0; i < bulges.length; i++){
+      var b = bulges[i];
+      var dot = ox * b.x + oy * b.y + oz * b.z;
+      d += b.amp * Math.sin(b.freq * dot + t * b.speed);
+    }
+    return d;
+  }
+
+  function project(p){
+    var wobble = 1 + bulgeDisplace(p.ox, p.oy, p.oz);
+    var r = baseR * wobble;
+
+    var x = p.ox, y = p.oy, z = p.oz;
+
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    var x1 = x * cosY - z * sinY;
+    var z1 = x * sinY + z * cosY;
+
+    var tiltX = rotX + Math.sin(t * 0.15) * 0.08;
+    var cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
+    var y2 = y * cosX - z1 * sinX;
+    var z2 = y * sinX + z1 * cosX;
+
+    var scale = 1 / (1.9 - z2 * 0.55);
+    return {
+      sx: cx + x1 * r * scale,
+      sy: cy + y2 * r * scale,
+      z: z2,
+      scale: scale
+    };
+  }
+
+  function step(){
+    t += 0.012;
+    rotY += 0.0032;
+    var hueShift = (t * 12) % 360;
+
+    pointer.strength += (pointer.target - pointer.strength) * 0.12;
+
+    ctx.clearRect(0, 0, W, H);
+
+    var proj = nodes.map(project);
+
+    if(pointer.strength > 0.001){
+      var dragDX = (pointer.x - pointer.startX) * pointer.strength;
+      var dragDY = (pointer.y - pointer.startY) * pointer.strength;
+      var falloffR = Math.min(W, H) * 0.5;
+      for(var pi = 0; pi < proj.length; pi++){
+        var pp = proj[pi];
+        var ddx = pp.sx - pointer.x, ddy = pp.sy - pointer.y;
+        var dist = Math.sqrt(ddx*ddx + ddy*ddy);
+        var w = Math.exp(-(dist*dist) / (2 * falloffR * falloffR));
+        pp.sx += dragDX * w;
+        pp.sy += dragDY * w;
+      }
+    }
+
+    var bucketPaths = new Array(HUE_BUCKETS);
+    for(var i = 0; i < edges.length; i++){
+      var ia = edges[i][0], ib = edges[i][1];
+      var a = proj[ia], b = proj[ib];
+      var avgHue = (nodes[ia].hue + nodes[ib].hue) / 2;
+      var bucket = Math.floor((((avgHue + hueShift) % 360) / 360) * HUE_BUCKETS) % HUE_BUCKETS;
+      if(!bucketPaths[bucket]) bucketPaths[bucket] = new Path2D();
+      bucketPaths[bucket].moveTo(a.sx, a.sy);
+      bucketPaths[bucket].lineTo(b.sx, b.sy);
+    }
+    ctx.lineWidth = 1;
+    for(var hb = 0; hb < HUE_BUCKETS; hb++){
+      if(!bucketPaths[hb]) continue;
+      var hue = (hb / HUE_BUCKETS) * 360;
+      ctx.strokeStyle = 'hsla(' + hue + ',95%,62%,0.16)';
+      ctx.stroke(bucketPaths[hb]);
+    }
+
+    var pointBuckets = new Array(HUE_BUCKETS * DEPTH_TIERS);
+    for(var j = 0; j < proj.length; j++){
+      var p2 = proj[j];
+      var m = (p2.z + 1) / 2;
+      var rad = 1.0 + m * 2.1;
+      var hueN = (nodes[j].hue + hueShift) % 360;
+      var hbk = Math.floor((hueN / 360) * HUE_BUCKETS) % HUE_BUCKETS;
+      var dtk = Math.min(DEPTH_TIERS - 1, Math.floor(m * DEPTH_TIERS));
+      var pk = hbk * DEPTH_TIERS + dtk;
+      if(!pointBuckets[pk]) pointBuckets[pk] = new Path2D();
+      pointBuckets[pk].moveTo(p2.sx + rad, p2.sy);
+      pointBuckets[pk].arc(p2.sx, p2.sy, rad, 0, Math.PI * 2);
+    }
+    for(var hbk2 = 0; hbk2 < HUE_BUCKETS; hbk2++){
+      for(var dtk2 = 0; dtk2 < DEPTH_TIERS; dtk2++){
+        var pk2 = hbk2 * DEPTH_TIERS + dtk2;
+        if(!pointBuckets[pk2]) continue;
+        var hue2 = (hbk2 / HUE_BUCKETS) * 360;
+        var mTier = (dtk2 + 0.5) / DEPTH_TIERS;
+        ctx.fillStyle = 'hsla(' + hue2 + ',95%,' + (55 + mTier * 15) + '%,' + (0.3 + mTier * 0.6) + ')';
+        ctx.fill(pointBuckets[pk2]);
+      }
+    }
+
+    if(!reduceMotion) requestAnimationFrame(step);
+  }
+
+  function init(){
+    resize();
+    buildSphere();
+  }
+
+  function pointerPos(e){
+    var rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  var playCue = document.getElementById('playCue');
+  canvas.addEventListener('pointerdown', function(e){
+    var pos = pointerPos(e);
+    pointer.active = true;
+    pointer.target = 1;
+    pointer.x = pos.x; pointer.y = pos.y;
+    pointer.startX = pos.x; pointer.startY = pos.y;
+    canvas.style.cursor = 'grabbing';
+    canvas.setPointerCapture(e.pointerId);
+    if(playCue && !playCue.classList.contains('is-hidden')){
+      playCue.classList.add('is-hidden');
+      setTimeout(function(){ playCue.style.display = 'none'; }, 500);
+    }
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if(!pointer.active) return;
+    var pos = pointerPos(e);
+    pointer.x = pos.x; pointer.y = pos.y;
+  });
+  function releasePointer(){
+    if(!pointer.active) return;
+    pointer.active = false;
+    pointer.target = 0;
+    canvas.style.cursor = 'grab';
+  }
+  canvas.addEventListener('pointerup', releasePointer);
+  canvas.addEventListener('pointercancel', releasePointer);
+  canvas.addEventListener('pointerleave', function(e){
+    if(pointer.active && e.pointerType === 'mouse') releasePointer();
+  });
+
+  init();
+  step();
+  if(reduceMotion){
+    for(var i = 0; i < 4; i++) step();
+  }
+  window.addEventListener('resize', function(){
+    resize();
+  });
+})();
+</script>
+
+<script>
+  (function(){
+    var navToggle = document.getElementById('nav-toggle');
+    if(!navToggle) return;
+    document.querySelectorAll('nav ul a').forEach(function(link){
+      link.addEventListener('click', function(){ navToggle.checked = false; });
+    });
+  })();
+</script>
+
+
+</body>
+</html>

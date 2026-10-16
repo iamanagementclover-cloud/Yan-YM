@@ -1,0 +1,5 @@
+# Build généré par template/tools/build_site.py
+site/
+
+# Copies des assets du site, recréées par patch_template.py
+template/assets/yan/
