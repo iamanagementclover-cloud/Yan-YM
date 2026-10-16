@@ -25,6 +25,7 @@ for rel in ['css', 'js', 'vendor', 'licenses', 'assets/fonts', 'assets/brand', '
     shutil.copytree(BUILD / rel, target, ignore=shutil.ignore_patterns('*.orig'))
 
 PATHS = [
+    ('./assets/yan/logo-neon-header.png', './assets/yan-agency-logo-neon-header.png'),
     ('./assets/yan/logos/', './assets/'),
     ('./assets/yan/shots/', './assets/shots/'),
     ('./assets/yan/services/', './assets/services/'),

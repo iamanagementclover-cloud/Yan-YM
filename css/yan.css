@@ -251,3 +251,7 @@ body.contact-open .slide { opacity: 0 !important; visibility: hidden; transition
     .contact-mail { gap: 14px; font-size: 16px; overflow-wrap: anywhere; }
     .contact-lead br { display: none; }
 }
+
+/* Logo néon dans le header, à la place de la marque texte */
+.brand-logo { display: block; height: 48px; width: auto; filter: drop-shadow(0 0 14px rgba(59, 107, 253, 0.35)); }
+@media (max-width: 640px) { .brand-logo { height: 38px; } }
