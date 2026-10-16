@@ -255,3 +255,16 @@ body.contact-open .slide { opacity: 0 !important; visibility: hidden; transition
 /* Logo néon dans le header, à la place de la marque texte */
 .brand-logo { display: block; height: 48px; width: auto; filter: drop-shadow(0 0 14px rgba(59, 107, 253, 0.35)); }
 @media (max-width: 640px) { .brand-logo { height: 38px; } }
+
+/* Barre de progression sur tout le site : un tiret par chapitre 3D puis par section */
+.story-progress { display: none; }
+.yx-progress {
+    position: fixed; top: 50%; right: 40px; transform: translateY(-50%); z-index: 25;
+    display: flex; flex-direction: column; gap: 10px; pointer-events: none; transition: opacity 0.6s;
+    --dash: min(34px, calc((62vh - 90px) / 10));
+}
+.yx-progress span { position: relative; display: block; width: 2px; height: var(--dash); border-radius: 2px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.yx-progress i { position: absolute; inset: 0 0 auto; height: 100%; transform-origin: top; transform: scaleY(0); background: #fff; border-radius: 2px; }
+.yx-progress span.is-current i { background: linear-gradient(180deg, var(--yx-cyan), var(--yx-violet)); }
+body.is-loading .yx-progress { opacity: 0; }
+@media (max-width: 900px), (max-aspect-ratio: 4/5) { .yx-progress { right: 10px; --dash: min(26px, calc((50vh - 90px) / 10)); } }

@@ -183,6 +183,47 @@
         });
     });
 
+    // Barre de progression : 4 tirets pour la scène 3D, puis un par section, jusqu'au contact.
+    var stage = document.querySelector('.scroll-stage');
+    var STAGE_CUTS = [0, 0.2, 0.5, 0.78, 1];                      // calés sur les fenêtres des 4 chapitres
+    var SECTIONS = ['#expertises', '#realisations', '#solutions', '#produits', '#engagements', '#contact'];
+    var bar = document.createElement('div');
+    bar.className = 'yx-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    var count = STAGE_CUTS.length - 1 + SECTIONS.length;
+    for (var k = 0; k < count; k++) bar.appendChild(document.createElement('span')).appendChild(document.createElement('i'));
+    document.body.appendChild(bar);
+    var dashes = bar.querySelectorAll('span');
+
+    function ranges() {
+        var vh = window.innerHeight, out = [];
+        var stageMax = Math.max(1, (stage ? stage.offsetHeight : vh) - vh);
+        for (var s = 0; s < STAGE_CUTS.length - 1; s++) out.push([STAGE_CUTS[s] * stageMax, STAGE_CUTS[s + 1] * stageMax]);
+        var maxScroll = document.documentElement.scrollHeight - vh;
+        var starts = SECTIONS.map(function (sel) {
+            var el = document.querySelector(sel);
+            return el ? Math.min(maxScroll, el.getBoundingClientRect().top + window.scrollY - vh * 0.5) : maxScroll;
+        });
+        starts[0] = stageMax;                                     // la première section prend le relais de la scène
+        starts.forEach(function (start, i) { out.push([start, i + 1 < starts.length ? starts[i + 1] : maxScroll]); });
+        return out;
+    }
+    var spans = ranges(), ticking = false;
+    function paint() {
+        ticking = false;
+        var y = window.scrollY, current = -1;
+        spans.forEach(function (r, i) {
+            var f = r[1] > r[0] ? Math.min(1, Math.max(0, (y - r[0]) / (r[1] - r[0]))) : (y >= r[1] ? 1 : 0);
+            dashes[i].firstChild.style.transform = 'scaleY(' + f.toFixed(3) + ')';
+            if (f > 0 && f < 1) current = i;
+        });
+        dashes.forEach(function (d, i) { d.classList.toggle('is-current', i === current); });
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true });
+    window.addEventListener('resize', function () { spans = ranges(); paint(); });
+    window.addEventListener('load', function () { spans = ranges(); paint(); });
+    paint();
+
     // Vidéo : son à la demande, lecture seulement quand elle est visible.
     var video = document.getElementById('yxVideo'), mute = document.getElementById('yxMute');
     if (video && mute) {
