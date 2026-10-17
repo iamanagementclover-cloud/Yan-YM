@@ -124,7 +124,7 @@ def patch_html():
                         '<link rel="stylesheet" href="./css/yan.css?v={{VERSION}}">\n'
                         '<link rel="icon" href="./assets/brand/mark.svg">')
     html = html.replace('<span class="brand-mark" aria-hidden="true">{{BRAND_MARK}}</span>\n    <span class="brand-text">{{BRAND}}</span>',
-                        '<img class="brand-logo" src="./assets/yan/logo-neon-header.png" alt="{{BRAND}}" width="357" height="120">')
+                        '<img class="brand-logo" src="./assets/yan/logo-neon-header.png" alt="{{BRAND}}" width="371" height="120">')
     html = html.replace('<a href="#slide-4" class="nav-link">{{NAV_4}}</a>',
                         '<a href="#slide-4" class="nav-link">{{NAV_4}}</a>\n'
                         '    <a href="#realisations" class="nav-x">Réalisations</a>\n'
@@ -164,6 +164,13 @@ def patch_app():
         ("const body = [`Name: ${name}`, `E-mail: ${email}`, company ? `Company: ${company}` : null, '', project]",
          "const body = [`Nom : ${name}`, `E-mail : ${email}`, company ? `Entreprise : ${company}` : null, '', project]"),
         ("form.dataset.email || 'juliendumas33500@gmail.com'", "form.dataset.email"),
+        # la forme garde le même nom de fichier : revalider, sinon l'ancienne reste en cache
+        ("await fetch(new URL(path, document.baseURI));",
+         "await fetch(new URL(path, document.baseURI), { cache: 'no-cache' });"),
+        # forme < Y > plus large que haute : en portrait la caméra recule pour ne pas la couper
+        ("const portraitRadius = 8.9 -", "const portraitRadius = 11.6 -"),
+        # cinq fragments : le Y se fend en trois, plus les deux chevrons
+        ("    fragments: 4\n", "    fragments: 5\n"),
     ]
     for old, new in reps:
         if old not in app:
@@ -181,7 +188,7 @@ def sync_assets():
     for slug in [p[0] for p in PROJECTS] + [p[0] for p in PRODUCTS]:
         shutil.copyfile(src / f'{slug}.png', dst / 'logos' / f'{slug}.png')
     shutil.copyfile(src / 'presentation.mp4', dst / 'presentation.mp4')
-    shutil.copyfile(src / 'yan-agency-logo-neon-header.png', dst / 'logo-neon-header.png')
+    shutil.copyfile(src / 'yan-agency-logo-verre-neon-header.png', dst / 'logo-neon-header.png')
 
 
 if __name__ == '__main__':

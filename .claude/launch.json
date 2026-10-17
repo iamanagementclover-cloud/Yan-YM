@@ -7,6 +7,12 @@
       "runtimeArgs": ["-y", "serve", "."],
       "port": 5173,
       "autoPort": true
+    },
+    {
+      "name": "shape-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5181", "--bind", "127.0.0.1"],
+      "port": 5181
     }
   ]
 }

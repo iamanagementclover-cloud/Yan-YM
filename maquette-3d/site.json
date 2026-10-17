@@ -4,9 +4,9 @@
   "meta_description": "YAN AGENCY conçoit des sites web, des logiciels de gestion et des automatisations IA pour les hôtels, commerces et entreprises, partout dans le monde. Livraison en 2 semaines maximum.",
   "email": "ia.management.clover@gmail.com",
   "lang": "fr",
-  "shape": "C:/Users/USER/Desktop/Projet/Yan YM/maquette-3d/shapes/claude-spark.svg",
+  "shape": "C:/Users/USER/Desktop/Projet/Yan YM/maquette-3d/shapes/y-code.svg",
   "mark": "C:/Users/USER/Desktop/Projet/Yan YM/maquette-3d/shapes/mark.svg",
-  "palette": ["#17d3f2", "#2f9cf8", "#3b6bfd", "#7a5cf9", "#b95af7"],
+  "palette": ["#4d8cff", "#8f52f5", "#fa579e", "#ff9438", "#99123a"],
   "nav": ["Accueil", "L'agence", "Expertises", "Résultats", "Contact"],
   "hero": {
     "title": ["Votre croissance,", "en ligne."],

@@ -12,13 +12,13 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 const SITE = {
     shapes: ['./assets/shapes/shape.svg'],
     palette: ['#4d8cff', '#8f52f5', '#fa579e', '#ff9438', '#99123a'],
-    fragments: 4
+    fragments: 5
 };
 
 const SINGLE_SHAPE = SITE.shapes.length === 1;
 
 const shapeSources = await Promise.all(SITE.shapes.map(async (path) => {
-    const response = await fetch(new URL(path, document.baseURI));
+    const response = await fetch(new URL(path, document.baseURI), { cache: 'no-cache' });
     if (!response.ok) throw new Error(`Unable to load ${path}`);
     return response.text();
 }));
@@ -684,7 +684,7 @@ function cameraFrame(scroll) {
     const separation = getLogoSeparation(scroll);
     const morph = smoothScrollRange(scroll, 0.40, 0.54);
     const landscapeRadius = 4.7 - Math.sin(scroll * Math.PI) * 0.6 + separation * 2.6 + morph * 0.9;
-    const portraitRadius = 8.9 - Math.sin(scroll * Math.PI) * 0.4 + separation * 2.0 + morph * 0.4;
+    const portraitRadius = 11.6 - Math.sin(scroll * Math.PI) * 0.4 + separation * 2.0 + morph * 0.4;
     const radius = lerp(landscapeRadius, portraitRadius, portrait);
     // Landscape: shift the object sideways so it never sits under a text block.
     // One weight per chapter, negative pushes the object right (text on the left).
