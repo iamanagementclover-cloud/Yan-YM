@@ -1,11 +1,56 @@
 {
-  "hosting": {
-    "site": "yan-ym",
-    "public": "public",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ]
-  }
+  "hosting": [
+    {
+      "site": "yanagency",
+      "public": "public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "headers": [
+        {
+          "source": "/assets/shapes/**",
+          "headers": [
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "site": "yan-ym",
+      "public": "maquette-3d/redirect",
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "https://yanagency.web.app/",
+          "type": 301
+        },
+        {
+          "source": "/:path*",
+          "destination": "https://yanagency.web.app/:path",
+          "type": 301
+        }
+      ]
+    },
+    {
+      "site": "yan-agency",
+      "public": "maquette-3d/redirect",
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "https://yanagency.web.app/",
+          "type": 301
+        },
+        {
+          "source": "/:path*",
+          "destination": "https://yanagency.web.app/:path",
+          "type": 301
+        }
+      ]
+    }
+  ]
 }
