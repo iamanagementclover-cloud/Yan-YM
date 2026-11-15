@@ -40,6 +40,7 @@ PROJECTS = [
     ('nosy-mitsio', 'Nosy Mitsio', 'Tourisme', "Excursions et séjours premium dans un archipel préservé, réservables en quelques clics.", 'https://www.nosymitsio.com', ''),
     ('akonba-kite', 'Akomba Kite', 'Tourisme & sport', "École de kitesurf certifiée IKO : cours, location et réservation en ligne.", 'https://www.kitesurfnosybe.com/fr', ''),
     ('bat-store', "Bat'Store", 'Quincaillerie', "Quincaillerie en ligne : outillage, plomberie et électricité livrés rapidement.", 'https://bat-store.com', ''),
+    ('tany3d', 'Tany 3D', 'Architecture 3D', "Studio de visualisation architecturale : vos plans 2D deviennent des visites 3D immersives en 48 h.", 'https://tany3d.web.app', ''),
 ]
 
 PRODUCTS = [

@@ -56,6 +56,11 @@ body.contact-open .main-header::before { opacity: 1; }
 .mq-track { display: flex; width: max-content; animation: yx-marquee var(--mq-dur, 40s) linear infinite; }
 .mq-reverse .mq-track { animation-direction: reverse; }
 .mq:hover .mq-track { animation-play-state: paused; }
+.mq-cards { overflow-x: auto; scrollbar-width: none; cursor: grab; overscroll-behavior-x: contain; }
+.mq-cards::-webkit-scrollbar { display: none; }
+.mq-cards .mq-track { animation: none; }
+.mq-cards.is-dragging { cursor: grabbing; user-select: none; }
+.mq-cards.is-dragging .proj, .mq-cards.is-dragging .prod { pointer-events: none; }
 .mq-set { display: flex; gap: 20px; padding-right: 20px; flex-shrink: 0; }
 @keyframes yx-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .mq-track { animation: none; } .mq { overflow-x: auto; } }

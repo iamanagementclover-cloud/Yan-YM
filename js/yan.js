@@ -15,7 +15,10 @@
                 { h: 'Livré en 2 semaines maximum', p: "Du cahier des charges à la mise en ligne, dans un calendrier tenu et sans mauvaise surprise." },
                 { h: 'Référencement inclus', p: "Structure propre, titres et descriptions optimisés pour être trouvé sur Google dès le lancement." }
             ],
-            cases: [{ name: 'Akomba Kite', img: L + 'akonba-kite.png', href: 'https://www.kitesurfnosybe.com/fr' }]
+            cases: [
+                { name: 'Akomba Kite', img: L + 'akonba-kite.png', href: 'https://www.kitesurfnosybe.com/fr' },
+                { name: 'Tany 3D', img: L + 'tany3d.png', href: 'https://tany3d.web.app' }
+            ]
         },
         {
             slug: 'site-hotel', cat: 'Site web', title: 'Site hôtelier',
@@ -123,6 +126,80 @@
         copy.setAttribute('aria-hidden', 'true');
         copy.querySelectorAll('a, button').forEach(function (el) { el.setAttribute('tabindex', '-1'); });
         track.appendChild(copy);
+    });
+
+    // Bandeaux de cartes : défilement automatique en JS, et défilables à la main
+    // (glisser à la souris, swipe au doigt, molette horizontale / trackpad).
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.mq-cards').forEach(function (mq) {
+        var track = mq.querySelector('.mq-track');
+        var set = track && track.querySelector('.mq-set');
+        if (!set) return;
+        var dur = parseFloat(track.style.getPropertyValue('--mq-dur')) || 40;
+        var dir = mq.classList.contains('mq-reverse') ? -1 : 1;
+        var pos = 0, hover = false, drag = null, moved = false, holdUntil = 0, last = 0;
+
+        function width() { return set.offsetWidth; }
+        function wrap() {
+            var w = width();
+            if (!w) return;
+            if (pos >= w) pos -= w;
+            if (pos <= 0) pos += w;
+        }
+        function apply() { mq.scrollLeft = pos; }
+
+        // Reprise synchronisée quand l'utilisateur fait défiler lui-même (swipe, trackpad).
+        mq.addEventListener('scroll', function () {
+            if (Math.abs(mq.scrollLeft - pos) > 1.5) {
+                pos = mq.scrollLeft;
+                holdUntil = performance.now() + 2500;
+                var before = pos;
+                wrap();
+                if (pos !== before) apply();
+            }
+        }, { passive: true });
+
+        mq.addEventListener('mouseenter', function () { hover = true; });
+        mq.addEventListener('mouseleave', function () { hover = false; });
+
+        // Glisser à la souris (le tactile utilise le défilement natif).
+        mq.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            drag = { x: e.clientX, start: pos };
+            moved = false;
+        });
+        window.addEventListener('pointermove', function (e) {
+            if (!drag) return;
+            var dx = e.clientX - drag.x;
+            if (!moved && Math.abs(dx) > 4) { moved = true; mq.classList.add('is-dragging'); }
+            if (moved) { pos = drag.start - dx; wrap(); if (pos < drag.start - width() / 2) drag.start -= width(); else if (pos > drag.start + width() / 2) drag.start += width(); apply(); }
+        });
+        window.addEventListener('pointerup', function () {
+            if (!drag) return;
+            drag = null;
+            mq.classList.remove('is-dragging');
+            holdUntil = performance.now() + 1500;
+        });
+        // Un glisser ne doit pas ouvrir le lien de la carte.
+        mq.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+        mq.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        mq.addEventListener('touchstart', function () { holdUntil = performance.now() + 2500; }, { passive: true });
+
+        // Assez de copies pour boucler même sur grand écran (bandeau court).
+        var copy0 = track.querySelectorAll('.mq-set')[1];
+        for (var i = 0; copy0 && i < 4 && track.scrollWidth < width() * 2 + mq.clientWidth; i++) track.appendChild(copy0.cloneNode(true));
+        pos = width(); apply();
+        function tick(now) {
+            var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+            last = now;
+            if (!reduceMotion && !hover && !drag && now > holdUntil && width()) {
+                pos += dir * width() / dur * dt;
+                wrap();
+                apply();
+            }
+            requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
     });
 
     // Grille des solutions
