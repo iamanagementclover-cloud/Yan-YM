@@ -31,7 +31,7 @@
   },
   "figures": [
     {"value": 8, "suffix": "", "label": "sites clients<br>en production"},
-    {"value": 4, "suffix": "", "label": "logiciels conçus<br>par l'agence"},
+    {"value": 5, "suffix": "", "label": "logiciels conçus<br>par l'agence"},
     {"value": 14, "suffix": " j", "label": "de délai maximum<br>de livraison"}
   ],
   "contact": {

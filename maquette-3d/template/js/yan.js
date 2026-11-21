@@ -31,7 +31,8 @@
             ],
             cases: [
                 { name: "Hôtel Fleur d'Ylang", img: L + 'fleur-dylang.png', href: 'https://www.hotelfleurdylang-nosybe.com/home' },
-                { name: 'VaoVao Hotel', img: L + 'vaovao-hotel.png', href: 'https://www.vaovaohotel.com' }
+                { name: 'VaoVao Hotel', img: L + 'vaovao-hotel.png', href: 'https://www.vaovaohotel.com' },
+                { name: 'Villa Telococo', img: L + 'villa-telococo.png', href: 'https://villatelococo.com' }
             ],
             crossSell: { text: 'Découvrir Lemon', slug: 'lemon' }
         },
@@ -315,5 +316,44 @@
                 entries.forEach(function (en) { if (en.isIntersecting) video.play().catch(function () {}); else video.pause(); });
             }, { threshold: 0.25 }).observe(video);
         }
+    }
+    // Sélecteur de thème : clair par défaut, choix mémorisé, le moteur 3D suit via l'événement yan:theme.
+    // Logos blancs illisibles sur fond clair : variante foncée en thème clair.
+    var LIGHT_LOGOS = { 'fleur-dylang.png': L + 'fleur-dylang-bleu.png' };
+    var swapLogos = function () {
+        var light = document.documentElement.getAttribute('data-theme') !== 'dark';
+        document.querySelectorAll('img').forEach(function (img) {
+            var base = img.getAttribute('data-dark-src') || img.getAttribute('src') || '';
+            var alt = LIGHT_LOGOS[base.split('/').pop()];
+            if (!alt) return;
+            img.setAttribute('data-dark-src', base);
+            var want = light ? alt : base;
+            if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+        });
+    };
+    swapLogos();
+    window.addEventListener('yan:theme', swapLogos);
+    var smCases = document.getElementById('smCases');
+    if (smCases && 'MutationObserver' in window) new MutationObserver(swapLogos).observe(smCases, { childList: true });
+    var themeBtn = document.getElementById('themeToggle');
+    if (themeBtn) {
+        var root = document.documentElement, animTimer;
+        var syncThemeBtn = function () {
+            var light = root.getAttribute('data-theme') !== 'dark';
+            themeBtn.setAttribute('aria-pressed', light ? 'false' : 'true');
+            themeBtn.setAttribute('aria-label', light ? 'Passer au thème sombre' : 'Passer au thème clair');
+            themeBtn.title = light ? 'Thème sombre' : 'Thème clair';
+        };
+        syncThemeBtn();
+        themeBtn.addEventListener('click', function () {
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.classList.add('theme-anim');
+            clearTimeout(animTimer);
+            animTimer = setTimeout(function () { root.classList.remove('theme-anim'); }, 600);
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('yan-theme', next); } catch (e) {}
+            syncThemeBtn();
+            window.dispatchEvent(new CustomEvent('yan:theme', { detail: next }));
+        });
     }
 })();

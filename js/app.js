@@ -76,8 +76,14 @@ const shaderUniforms = {
     uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
     uMouse: { value: new THREE.Vector2(0, 0) },
     uScroll: { value: 0 },
-    uVelocity: { value: 0 }
+    uVelocity: { value: 0 },
+    uLight: { value: 0 }   // 1 = light page background (set per pass, see createBackgroundShader)
 };
+// Theme: 1 = light, 0 = dark. Only the page background follows it: the glass object keeps
+// its original look because its refraction pass always sees the dark stage.
+let themeLight = document.documentElement.getAttribute('data-theme') === 'dark' ? 0 : 1;
+let lightTarget = themeLight;
+window.addEventListener('yan:theme', (event) => { lightTarget = event.detail === 'dark' ? 0 : 1; });
 
 let sparkParticles;
 const sparkCount = 450;
@@ -647,7 +653,7 @@ function createGlassCard() {
 // Pin the slab to the live DOM rectangle of the card (rebuilt only when its size changes).
 function updateGlassCard() {
     if (!glassCard || !contactCardElement) return;
-    glassCard.visible = targetContact > 0.001;
+    glassCard.visible = targetContact > 0.001 && themeLight < 0.5;   // light theme: CSS card
     if (!glassCard.visible) return;
     const rect = contactCardElement.getBoundingClientRect();
     const upp = cardUnitsPerPixel();
@@ -790,6 +796,7 @@ function createBackgroundShader() {
         uniform vec2 uMouse;
         uniform float uScroll;
         uniform float uVelocity;
+        uniform float uLight;
 
         mat2 rotate2d(float a) { return mat2(cos(a), -sin(a), sin(a), cos(a)); }
         float fineLine(float d, float width) {
@@ -817,6 +824,10 @@ function createBackgroundShader() {
             vec2 lowerUv = (uv + vec2(0.40, 0.30)) * vec2(1.6, 2.6);
             color += primary * halo * 0.13;
             color += secondary * exp(-dot(lowerUv, lowerUv) * 2.0) * 0.04;
+            // Light theme: the same composition, inked onto a pale paper.
+            vec3 paper = vec3(0.953, 0.961, 0.980);
+            vec3 lc = mix(paper, mix(paper, primary, 0.55), halo * 0.30);
+            lc = mix(lc, mix(paper, secondary, 0.5), exp(-dot(lowerUv, lowerUv) * 2.0) * 0.22);
 
             vec2 p = rotate2d(-0.24 + s * 0.65) * (uv - vec2(0.06, -0.08));
             p += uMouse * 0.018;
@@ -840,6 +851,8 @@ function createBackgroundShader() {
                 color += tint * (body * 0.10 + shoulder * 0.025) * arc;
                 color += mix(tint, vec3(0.72, 0.82, 0.94), 0.20)
                     * fineLine(d, 0.0008) * arc * (0.16 + uVelocity * 0.06);
+                lc = mix(lc, mix(paper, tint, 0.75), (body * 0.30 + shoulder * 0.08) * arc);
+                lc = mix(lc, tint * 0.8, fineLine(d, 0.0008) * arc * (0.30 + uVelocity * 0.10));
             }
 
             // A barely visible peripheral lattice: no scanning beam or dotted overlay.
@@ -848,12 +861,15 @@ function createBackgroundShader() {
             float grid = max(fineLine((0.5 - cell.x) / 10.0, 0.0002), fineLine((0.5 - cell.y) / 10.0, 0.0002));
             float periphery = smoothstep(0.28, 0.80, length(uv));
             color += primary * grid * periphery * 0.025;
+            lc = mix(lc, primary, grid * periphery * 0.03);
 
             float vignette = 1.0 - smoothstep(0.36, 1.20, length(uv * vec2(0.8, 1.0)));
             color *= mix(0.25, 1.0, vignette);
             float textShade = (1.0 - smoothstep(-0.5, 0.1, uv.y)) * (1.0 - smoothstep(-0.25, 0.3, uv.x));
             color *= 1.0 - textShade * 0.38;
-            gl_FragColor = vec4(color, 1.0);
+            lc *= mix(0.93, 1.0, vignette);
+            lc = mix(lc, paper, textShade * 0.55);
+            gl_FragColor = vec4(mix(color, lc, uLight), 1.0);
         }
     `;
 
@@ -869,6 +885,12 @@ function createBackgroundShader() {
     bgMesh = new THREE.Mesh(bgGeometry, bgMaterial);
     bgMesh.position.set(0.0, 0.0, -8.0);   // local camera space, far behind
     bgMesh.renderOrder = -10;
+    // The glass refracts an offscreen copy of the scene (transmission pass): that copy keeps
+    // the dark stage, so the object looks the same in both themes; only the screen goes light.
+    bgMesh.onBeforeRender = (activeRenderer) => {
+        shaderUniforms.uLight.value = activeRenderer.getRenderTarget() === null ? themeLight : 0;
+        bgMaterial.uniformsNeedUpdate = true;
+    };
     camera.add(bgMesh);                    // attach to camera so it always fills view
 }
 
@@ -1048,6 +1070,8 @@ function animate(now = performance.now()) {
     if (shaderUniforms) {
         shaderUniforms.uTime.value = clock.getElapsedTime();
         shaderUniforms.uMouse.value.set(mouseX, -mouseY);
+        themeLight += (lightTarget - themeLight) * damping(0.08);
+        applySceneTheme(themeLight);
         shaderUniforms.uScroll.value = currentScroll + currentContact * 0.22;   // past 1: crimson
         shaderUniforms.uVelocity.value += (Math.min(1, Math.abs(targetScroll - currentScroll) * 14) - shaderUniforms.uVelocity.value) * damping(0.06);
     }
@@ -1057,6 +1081,22 @@ function animate(now = performance.now()) {
     updateHeader(currentScroll);
     updateContact();
     renderer.render(scene, camera);
+}
+
+// Theme: sparks turn to ink on a pale stage (additive white would vanish); the smoked
+// glass contact card gives way to its CSS version, which reads better on light.
+let appliedLight = -1;
+function applySceneTheme(light) {
+    if (Math.abs(light - appliedLight) < 0.002) return;
+    appliedLight = light;
+    if (glassCard) document.body.classList.toggle('has-glass-card', light < 0.5);
+    if (sparkParticles) {
+        const material = sparkParticles.material;
+        const blending = light > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;
+        if (material.blending !== blending) { material.blending = blending; material.needsUpdate = true; }
+        material.color.setRGB(1, 1, 1).lerp(new THREE.Color(0.18, 0.24, 0.42), light);
+        material.opacity = 0.40 + light * 0.15;
+    }
 }
 
 // Header: active chapter link, chapter counter, progress hairline.

@@ -16,6 +16,9 @@ WA = 'https://wa.me/261321926659?text=' + 'Bonjour%20YAN%20AGENCY%2C%20je%20souh
 WA_ICON = ('<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>')
 CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
 
+THEME_BOOT = "<script>(function(){var t='light';try{t=localStorage.getItem('yan-theme')||'light';}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>\n"
+THEME_BUTTON = '<button type="button" class="theme-toggle" id="themeToggle" aria-label="Passer au thème sombre" aria-pressed="false"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>\n    '
+
 
 def metier_items():
     html = SOURCE.read_text(encoding='utf-8')
@@ -40,7 +43,7 @@ PROJECTS = [
     ('nosy-mitsio', 'Nosy Mitsio', 'Tourisme', "Excursions et séjours premium dans un archipel préservé, réservables en quelques clics.", 'https://www.nosymitsio.com', ''),
     ('akonba-kite', 'Akomba Kite', 'Tourisme & sport', "École de kitesurf certifiée IKO : cours, location et réservation en ligne.", 'https://www.kitesurfnosybe.com/fr', ''),
     ('bat-store', "Bat'Store", 'Quincaillerie', "Quincaillerie en ligne : outillage, plomberie et électricité livrés rapidement.", 'https://bat-store.com', ''),
-    ('tany3d', 'Tany 3D', 'Architecture 3D', "Studio de visualisation architecturale : vos plans 2D deviennent des visites 3D immersives en 48 h.", 'https://tany3d.web.app', ''),
+    ('villa-telococo', 'Villa Telococo', 'Hôtellerie', "Villa, appartement et bungalow autour d'une grande piscine et d'un jardin tropical, à Nosy Be.", 'https://villatelococo.com', ''),
 ]
 
 PRODUCTS = [
@@ -48,6 +51,7 @@ PRODUCTS = [
     ('orbit', 'Orbit', 'Caisse intelligente', "Caisse, stock, comptabilité, RH et CRM pilotés par l'IA, pensés pour les commerces et les PME."),
     ('mahay-ia', 'Mahay IA', "Formation à l'IA", "123 leçons en français, sans jargon, pour maîtriser l'intelligence artificielle au quotidien."),
     ('jarvis', 'Jarvis', 'Employé IA', "Traite vos e-mails, relance vos clients et gère l'administratif 24 h/24, connecté à vos outils."),
+    ('tany3d', 'Tany 3D', 'Visualisation 3D', "Visualisation architecturale : vos plans 2D deviennent des visites 3D immersives en 48 h.", 'https://tany3d.web.app'),   # lien direct, pas de fiche
 ]
 
 ENGAGEMENTS = ['Design réellement sur mesure', 'Sites rapides sur mobile', 'Livraison en 2 semaines maximum',
@@ -97,8 +101,9 @@ def extras():
     prods = ''.join(
         f'<article class="prod"><div class="prod-logo"><img src="./assets/yan/logos/{slug}.png" alt="{name}" loading="lazy"></div>'
         f'<p class="prod-kicker">{kick}</p><p>{desc}</p>'
-        f'<button type="button" class="yx-link" data-sol="{slug}">Découvrir {name} <span aria-hidden="true">&#8599;</span></button></article>'
-        for slug, name, kick, desc in PRODUCTS)
+        + (f'<a class="yx-link" href="{url[0]}" target="_blank" rel="noopener">Découvrir {name} <span aria-hidden="true">&#8599;</span></a></article>' if url else
+           f'<button type="button" class="yx-link" data-sol="{slug}">Découvrir {name} <span aria-hidden="true">&#8599;</span></button></article>')
+        for slug, name, kick, desc, *url in PRODUCTS)
     out.append(f'<section class="yx-sec yx-full" id="produits">{head("Nos logiciels", "Des produits maison,<br>éprouvés sur le terrain.", "Conçus et maintenus par YAN AGENCY, utilisés chaque jour par de vraies entreprises.")}'
                f'<div class="mq mq-cards mq-reverse"><div class="mq-track" style="--mq-dur:40s"><div class="mq-set">{prods}</div></div></div></section>')
     # engagements
@@ -121,6 +126,7 @@ def patch_html():
         shutil.copyfile(TPL / 'index.html', orig)
     html = orig.read_text(encoding='utf-8')
     html = html.replace('<link rel="stylesheet" href="./css/styles.css?v={{VERSION}}">',
+                        THEME_BOOT +
                         '<link rel="stylesheet" href="./css/styles.css?v={{VERSION}}">\n'
                         '<link rel="stylesheet" href="./css/yan.css?v={{VERSION}}">\n'
                         '<link rel="icon" href="./assets/brand/mark.svg">')
@@ -133,6 +139,9 @@ def patch_html():
                         '    <a href="#produits" class="nav-x">Logiciels</a>')
     html = html.replace('<div class="scroll-stage" aria-hidden="true"></div>',
                         '<div class="scroll-stage" aria-hidden="true"></div>\n' + extras())
+    # sélecteur de thème (clair par défaut) avant le bouton Contact
+    html = html.replace('<html lang="{{LANG}}">', '<html lang="{{LANG}}" data-theme="light">')
+    html = html.replace('<a href="#contact" class="contact-btn">', THEME_BUTTON + '<a href="#contact" class="contact-btn">')
     # contact : WhatsApp + infos pratiques sous l'e-mail
     html = html.replace('<a class="contact-mail" href="mailto:{{EMAIL}}">{{EMAIL}} <span class="arrow">&#8599;</span></a>',
                         '<a class="contact-mail" href="mailto:{{EMAIL}}">{{EMAIL}} <span class="arrow">&#8599;</span></a>\n'
@@ -149,6 +158,9 @@ def patch_html():
                         '<div class="sm-cases" id="smCases"></div><div class="sm-cta" id="smCta"></div></div></div>\n'
                         '<script src="./js/yan.js?v={{VERSION}}" defer></script>')
     (TPL / 'index.html').write_text(html, encoding='utf-8')
+
+
+THEME_APP_REPS = [('    uScroll: { value: 0 },\n    uVelocity: { value: 0 }\n};', "    uScroll: { value: 0 },\n    uVelocity: { value: 0 },\n    uLight: { value: 0 }   // 1 = light page background (set per pass, see createBackgroundShader)\n};\n// Theme: 1 = light, 0 = dark. Only the page background follows it: the glass object keeps\n// its original look because its refraction pass always sees the dark stage.\nlet themeLight = document.documentElement.getAttribute('data-theme') === 'dark' ? 0 : 1;\nlet lightTarget = themeLight;\nwindow.addEventListener('yan:theme', (event) => { lightTarget = event.detail === 'dark' ? 0 : 1; });"), ('        uniform float uVelocity;\n\n        mat2 rotate2d', '        uniform float uVelocity;\n        uniform float uLight;\n\n        mat2 rotate2d'), ('            color += secondary * exp(-dot(lowerUv, lowerUv) * 2.0) * 0.04;\n', '            color += secondary * exp(-dot(lowerUv, lowerUv) * 2.0) * 0.04;\n            // Light theme: the same composition, inked onto a pale paper.\n            vec3 paper = vec3(0.953, 0.961, 0.980);\n            vec3 lc = mix(paper, mix(paper, primary, 0.55), halo * 0.30);\n            lc = mix(lc, mix(paper, secondary, 0.5), exp(-dot(lowerUv, lowerUv) * 2.0) * 0.22);\n'), ('                color += mix(tint, vec3(0.72, 0.82, 0.94), 0.20)\n                    * fineLine(d, 0.0008) * arc * (0.16 + uVelocity * 0.06);\n', '                color += mix(tint, vec3(0.72, 0.82, 0.94), 0.20)\n                    * fineLine(d, 0.0008) * arc * (0.16 + uVelocity * 0.06);\n                lc = mix(lc, mix(paper, tint, 0.75), (body * 0.30 + shoulder * 0.08) * arc);\n                lc = mix(lc, tint * 0.8, fineLine(d, 0.0008) * arc * (0.30 + uVelocity * 0.10));\n'), ('            color += primary * grid * periphery * 0.025;\n', '            color += primary * grid * periphery * 0.025;\n            lc = mix(lc, primary, grid * periphery * 0.03);\n'), ('            color *= 1.0 - textShade * 0.38;\n            gl_FragColor = vec4(color, 1.0);', '            color *= 1.0 - textShade * 0.38;\n            lc *= mix(0.93, 1.0, vignette);\n            lc = mix(lc, paper, textShade * 0.55);\n            gl_FragColor = vec4(mix(color, lc, uLight), 1.0);'), ('    bgMesh.renderOrder = -10;\n', '    bgMesh.renderOrder = -10;\n    // The glass refracts an offscreen copy of the scene (transmission pass): that copy keeps\n    // the dark stage, so the object looks the same in both themes; only the screen goes light.\n    bgMesh.onBeforeRender = (activeRenderer) => {\n        shaderUniforms.uLight.value = activeRenderer.getRenderTarget() === null ? themeLight : 0;\n        bgMaterial.uniformsNeedUpdate = true;\n    };\n'), ('        shaderUniforms.uScroll.value = currentScroll + currentContact * 0.22;', '        themeLight += (lightTarget - themeLight) * damping(0.08);\n        applySceneTheme(themeLight);\n        shaderUniforms.uScroll.value = currentScroll + currentContact * 0.22;'), ('    glassCard.visible = targetContact > 0.001;\n', '    glassCard.visible = targetContact > 0.001 && themeLight < 0.5;   // light theme: CSS card\n'), ('// Header: active chapter link, chapter counter, progress hairline.', "// Theme: sparks turn to ink on a pale stage (additive white would vanish); the smoked\n// glass contact card gives way to its CSS version, which reads better on light.\nlet appliedLight = -1;\nfunction applySceneTheme(light) {\n    if (Math.abs(light - appliedLight) < 0.002) return;\n    appliedLight = light;\n    if (glassCard) document.body.classList.toggle('has-glass-card', light < 0.5);\n    if (sparkParticles) {\n        const material = sparkParticles.material;\n        const blending = light > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;\n        if (material.blending !== blending) { material.blending = blending; material.needsUpdate = true; }\n        material.color.setRGB(1, 1, 1).lerp(new THREE.Color(0.18, 0.24, 0.42), light);\n        material.opacity = 0.40 + light * 0.15;\n    }\n}\n\n// Header: active chapter link, chapter counter, progress hairline.")]
 
 
 def patch_app():
@@ -173,6 +185,7 @@ def patch_app():
         # cinq fragments : le Y se fend en trois, plus les deux chevrons
         ("    fragments: 4\n", "    fragments: 5\n"),
     ]
+    reps += THEME_APP_REPS
     for old, new in reps:
         if old not in app:
             raise SystemExit(f'motif introuvable dans app.js : {old[:60]}')
@@ -188,6 +201,7 @@ def sync_assets():
     (dst / 'logos').mkdir(parents=True, exist_ok=True)
     for slug in [p[0] for p in PROJECTS] + [p[0] for p in PRODUCTS]:
         shutil.copyfile(src / f'{slug}.png', dst / 'logos' / f'{slug}.png')
+    shutil.copyfile(src / 'fleur-dylang-bleu.png', dst / 'logos' / 'fleur-dylang-bleu.png')   # variante thème clair
     shutil.copyfile(src / 'presentation.mp4', dst / 'presentation.mp4')
     shutil.copyfile(src / 'yan-agency-logo-verre-neon-header.png', dst / 'logo-neon-header.png')
 
