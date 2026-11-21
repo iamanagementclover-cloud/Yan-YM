@@ -70,6 +70,9 @@ let outerCursorX = window.innerWidth / 2, outerCursorY = window.innerHeight / 2;
 let bgMaterial, bgMesh;
 const paletteUniforms = Object.fromEntries(SITE.palette.map((hex, index) =>
     [`uC${index}`, { value: new THREE.Color(hex) }]));
+// Opening chapter: the glass looks through this aqua lightbox (linear values, before tone mapping).
+const AQUA = { deep: [0.010, 0.060, 0.200], mid: [0.030, 0.210, 0.470], pale: [0.200, 0.560, 0.780],
+               cyan: [0.000, 0.600, 0.850], facets: 0.60, lines: 1.0, iridescence: 0.12 };
 const shaderUniforms = {
     ...paletteUniforms,
     uTime: { value: 0 },
@@ -77,8 +80,16 @@ const shaderUniforms = {
     uMouse: { value: new THREE.Vector2(0, 0) },
     uScroll: { value: 0 },
     uVelocity: { value: 0 },
-    uLight: { value: 0 }   // 1 = light page background (set per pass, see createBackgroundShader)
+    uLight: { value: 0 },   // 1 = light page background (set per pass, see createBackgroundShader)
+    uGlassPass: { value: 0 },   // 1 while the glass refraction (transmission) pass is drawn
+    uAquaDeep: { value: new THREE.Vector3(...AQUA.deep) },
+    uAquaMid: { value: new THREE.Vector3(...AQUA.mid) },
+    uAquaPale: { value: new THREE.Vector3(...AQUA.pale) },
+    uAquaCyan: { value: new THREE.Vector3(...AQUA.cyan) },
+    uAquaFacets: { value: AQUA.facets },
+    uAquaLines: { value: AQUA.lines }
 };
+let logoGlass;   // the object's glass, tuned per chapter (aqua crystal at the opening)
 // Theme: 1 = light, 0 = dark. Only the page background follows it: the glass object keeps
 // its original look because its refraction pass always sees the dark stage.
 let themeLight = document.documentElement.getAttribute('data-theme') === 'dark' ? 0 : 1;
@@ -531,6 +542,7 @@ function createGlassLogo() {
     scene.add(modelPivot);
 
     const glass = createGlassMaterial();
+    logoGlass = glass;
     const logo = new THREE.Group();
     logo.rotation.set(-0.08, 0.28, -0.08);
     modelPivot.add(logo);
@@ -797,6 +809,9 @@ function createBackgroundShader() {
         uniform float uScroll;
         uniform float uVelocity;
         uniform float uLight;
+        uniform float uGlassPass;
+        uniform vec3 uAquaDeep; uniform vec3 uAquaMid; uniform vec3 uAquaPale; uniform vec3 uAquaCyan;
+        uniform float uAquaFacets; uniform float uAquaLines;
 
         mat2 rotate2d(float a) { return mat2(cos(a), -sin(a), sin(a), cos(a)); }
         float fineLine(float d, float width) {
@@ -827,6 +842,7 @@ function createBackgroundShader() {
             // Light theme: the same composition, inked onto a pale paper.
             vec3 paper = vec3(0.953, 0.961, 0.980);
             vec3 lc = mix(paper, mix(paper, primary, 0.55), halo * 0.30);
+            float streak = 0.0;
             lc = mix(lc, mix(paper, secondary, 0.5), exp(-dot(lowerUv, lowerUv) * 2.0) * 0.22);
 
             vec2 p = rotate2d(-0.24 + s * 0.65) * (uv - vec2(0.06, -0.08));
@@ -852,6 +868,7 @@ function createBackgroundShader() {
                 color += mix(tint, vec3(0.72, 0.82, 0.94), 0.20)
                     * fineLine(d, 0.0008) * arc * (0.16 + uVelocity * 0.06);
                 lc = mix(lc, mix(paper, tint, 0.75), (body * 0.30 + shoulder * 0.08) * arc);
+                streak += (body * 0.35 + fineLine(d, 0.0016)) * arc;
                 lc = mix(lc, tint * 0.8, fineLine(d, 0.0008) * arc * (0.30 + uVelocity * 0.10));
             }
 
@@ -869,7 +886,24 @@ function createBackgroundShader() {
             color *= 1.0 - textShade * 0.38;
             lc *= mix(0.93, 1.0, vignette);
             lc = mix(lc, paper, textShade * 0.55);
-            gl_FragColor = vec4(mix(color, lc, uLight), 1.0);
+            vec3 outColor = mix(color, lc, uLight);
+            // Opening chapter, refraction pass only: the glass looks through a bright aqua
+            // lightbox, so the object reads as the cyan crystal of the logo's Y.
+            float aquaHero = uGlassPass * (1.0 - smoothstep(0.06, 0.22, s));
+            if (aquaHero > 0.0) {
+                vec2 g = gl_FragCoord.xy / uResolution;
+                vec3 aqua = mix(uAquaDeep, uAquaMid, smoothstep(0.02, 0.55, g.y));
+                aqua = mix(aqua, uAquaPale, smoothstep(0.55, 1.0, g.y));
+                // Faceted panes: the logo glass shows crisp lighter and darker planes.
+                float f1 = smoothstep(0.46, 0.54, fract((g.x * 1.3 - g.y * 0.8) * 9.0));
+                float f2 = smoothstep(0.46, 0.54, fract((g.x * 0.7 + g.y * 1.1) * 7.0 + 0.3));
+                aqua *= 1.0 + uAquaFacets * (f1 * 0.6 + f2 * 0.4 - 0.5);
+                // Thin bright cyan seams and fold lines.
+                float seams = pow(0.5 + 0.5 * sin((g.x * 1.4 - g.y * 0.9) * 21.0 + uTime * 0.05), 24.0);
+                aqua += uAquaCyan * (seams + streak * 0.8) * uAquaLines;
+                outColor = mix(outColor, aqua, aquaHero);
+            }
+            gl_FragColor = vec4(outColor, 1.0);
         }
     `;
 
@@ -888,7 +922,9 @@ function createBackgroundShader() {
     // The glass refracts an offscreen copy of the scene (transmission pass): that copy keeps
     // the dark stage, so the object looks the same in both themes; only the screen goes light.
     bgMesh.onBeforeRender = (activeRenderer) => {
-        shaderUniforms.uLight.value = activeRenderer.getRenderTarget() === null ? themeLight : 0;
+        const glassPass = activeRenderer.getRenderTarget() !== null;
+        shaderUniforms.uLight.value = glassPass ? 0 : themeLight;
+        shaderUniforms.uGlassPass.value = glassPass ? 1 : 0;
         bgMaterial.uniformsNeedUpdate = true;
     };
     camera.add(bgMesh);                    // attach to camera so it always fills view
@@ -1072,6 +1108,8 @@ function animate(now = performance.now()) {
         shaderUniforms.uMouse.value.set(mouseX, -mouseY);
         themeLight += (lightTarget - themeLight) * damping(0.08);
         applySceneTheme(themeLight);
+        // Opening: clear aqua crystal, almost no violet iridescence; it returns as the scroll moves on.
+        if (logoGlass) logoGlass.iridescence = THREE.MathUtils.lerp(AQUA.iridescence, 0.60, smoothScrollRange(currentScroll, 0.06, 0.22));
         shaderUniforms.uScroll.value = currentScroll + currentContact * 0.22;   // past 1: crimson
         shaderUniforms.uVelocity.value += (Math.min(1, Math.abs(targetScroll - currentScroll) * 14) - shaderUniforms.uVelocity.value) * damping(0.06);
     }

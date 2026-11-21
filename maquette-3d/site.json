@@ -6,7 +6,7 @@
   "lang": "fr",
   "shape": "C:/Users/USER/Desktop/Projet/Yan YM/maquette-3d/shapes/y-code.svg",
   "mark": "C:/Users/USER/Desktop/Projet/Yan YM/maquette-3d/shapes/mark.svg",
-  "palette": ["#4d8cff", "#8f52f5", "#fa579e", "#ff9438", "#99123a"],
+  "palette": ["#19c4f5", "#8f52f5", "#fa579e", "#ff9438", "#99123a"],
   "nav": ["Accueil", "L'agence", "Expertises", "Résultats", "Contact"],
   "hero": {
     "title": ["Votre croissance,", "en ligne."],
