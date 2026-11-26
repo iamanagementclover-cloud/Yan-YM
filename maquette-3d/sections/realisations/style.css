@@ -1,0 +1,233 @@
+/* Réalisations : filtres par secteur, grille de sites clients « vivants », témoignages (masqués tant que vides),
+   autres secteurs + appel à l'action. Préfixe rz-. Thème sombre par défaut, surcharges claires en fin de fichier. */
+.rz {
+    --rz-ease: cubic-bezier(.2, .8, .2, 1);
+    --rz-hotel: #17d3f2; --rz-tour: #c98bff; --rz-shop: #86a2ff; --rz-soft: #8be36a;
+}
+.rz :focus-visible { outline: 2px solid var(--yx-blue); outline-offset: 3px; }
+.rz [hidden] { display: none !important; }
+.rz-sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Filtres en pastilles */
+.rz-filters { margin: -8px 0 36px; }
+.rz-filter-label {
+    margin-bottom: 14px; font: 500 11px/1.4 'Space Grotesk', sans-serif; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--yx-muted);
+}
+.rz-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.rz-pill {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 8px 0 18px;
+    border-radius: 999px; border: 1px solid var(--yx-line-strong); background: var(--yx-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    font: 500 14px/1 'Space Grotesk', sans-serif; letter-spacing: 0.01em; color: var(--yx-ink);
+    transition: transform 0.3s var(--rz-ease), background-color 0.3s var(--rz-ease), border-color 0.3s var(--rz-ease), color 0.3s var(--rz-ease);
+}
+.rz-pill:hover { transform: translateY(-2px); border-color: var(--yx-ink); }
+.rz-pill:active { transform: translateY(0) scale(0.97); }
+.rz-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: var(--rz-c, var(--yx-cyan)); }
+.rz-pill[data-filter="hotellerie"] { --rz-c: var(--rz-hotel); }
+.rz-pill[data-filter="tourisme"] { --rz-c: var(--rz-tour); }
+.rz-pill[data-filter="commerce"] { --rz-c: var(--rz-shop); }
+.rz-count {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 9px;
+    border-radius: 999px; font-size: 12.5px; font-variant-numeric: tabular-nums;
+    background: rgba(255, 255, 255, 0.09); color: var(--yx-muted);
+    transition: background 0.3s var(--rz-ease), color 0.3s var(--rz-ease), transform 0.3s var(--rz-ease);
+}
+.rz-pill[aria-pressed="true"] { background: #fff; border-color: #fff; color: #04101a; }
+.rz-pill[aria-pressed="true"] .rz-count { background: var(--yx-grad); color: #04101a; transform: scale(1.06); }
+
+/* Grille de projets */
+/* Rangées de 3 (2 sur tablette, 1 sur mobile) ; une rangée incomplète est centrée au lieu de laisser un trou. */
+.rz-grid {
+    --rz-cols: 3; --rz-gap: 24px;
+    list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--rz-gap);
+    transition: opacity 0.2s var(--rz-ease), translate 0.2s var(--rz-ease), height 0.35s var(--rz-ease);
+}
+.rz-grid.is-switching { opacity: 0; translate: 0 8px; }
+.rz-grid.is-resizing { overflow: hidden; }
+.rz-item {
+    display: flex; min-width: 0;
+    flex: 0 0 calc((100% - (var(--rz-cols) - 1) * var(--rz-gap)) / var(--rz-cols));
+}
+.rz.rz-wait .rz-item:not(.is-seen) { opacity: 0; }
+.rz-item.is-entering { animation: rz-in 0.42s var(--rz-ease) both; animation-delay: calc(var(--rz-i, 0) * 60ms); }
+@keyframes rz-in {
+    from { opacity: 0; translate: 0 18px; scale: 0.985; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+.rz-card {
+    position: relative; display: flex; flex-direction: column; width: 100%;
+    border-radius: 24px; border: 1px solid var(--yx-line); background: var(--yx-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transition: transform 0.35s var(--rz-ease), border-color 0.35s var(--rz-ease), box-shadow 0.35s var(--rz-ease);
+}
+.rz-card:hover, .rz-card:focus-within {
+    transform: translateY(-4px); border-color: var(--yx-line-strong);
+    box-shadow: 0 34px 70px -40px rgba(0, 0, 0, 0.85);
+}
+
+/* Capture dans une fenêtre de navigateur : elle défile lentement au survol */
+.rz-shot { margin: 10px 10px 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--yx-line); background: #0b1020; }
+.rz-bar {
+    display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
+    background: rgba(255, 255, 255, 0.06); border-bottom: 1px solid var(--yx-line);
+}
+.rz-bar i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: rgba(255, 255, 255, 0.22); }
+.rz-bar span {
+    flex: 1; min-width: 0; margin-left: 8px; padding: 4px 10px; border-radius: 999px; text-align: center;
+    font-size: 11px; line-height: 1.2; color: var(--yx-muted); background: rgba(255, 255, 255, 0.06);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rz-view { position: relative; aspect-ratio: 900 / 520; overflow: hidden; }
+.rz-view img {
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
+    transform-origin: 50% 0; translate: 0 0; scale: 1;
+    transition: translate 0.6s var(--rz-ease), scale 0.6s var(--rz-ease);
+}
+@media (hover: hover) {
+    .rz-card:hover .rz-view img { scale: 1.2; translate: 0 -20%; transition: scale 0.5s var(--rz-ease), translate 6s linear 0.25s; }
+}
+.rz-card:focus-within .rz-view img,
+.rz-card.is-live .rz-view img { scale: 1.2; translate: 0 -20%; transition: scale 0.5s var(--rz-ease), translate 6s linear 0.25s; }
+
+/* Contenu de la carte */
+.rz-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 22px 24px 26px; }
+.rz-logo { display: flex; align-items: center; height: 52px; max-width: min(180px, 100%); margin-bottom: 16px; }
+.rz-logo img { display: block; height: 38px; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
+.rz-logo-sq img { height: 52px; }   /* logos presque carrés : plus hauts pour peser autant que les logos larges */
+.rz-on-light { display: none !important; }
+.rz-logo .rz-invert { filter: brightness(0) invert(1); opacity: 0.92; }
+.rz-body .chip { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--rz-c, var(--rz-hotel)); }
+.rz-body .chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.rz-item[data-cat="hotellerie"] { --rz-c: var(--rz-hotel); }
+.rz-item[data-cat="tourisme"] { --rz-c: var(--rz-tour); }
+.rz-item[data-cat="commerce"] { --rz-c: var(--rz-shop); }
+.rz-name { font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 400; margin-bottom: 10px; }
+.rz-result { font-size: 14.5px; line-height: 1.6; color: var(--yx-muted); margin-bottom: 22px; }
+.rz-link { margin-top: auto; }
+.rz-link span[aria-hidden] { display: inline-block; transition: transform 0.3s var(--rz-ease); }
+.rz-card:hover .rz-link span[aria-hidden] { transform: translate(2px, -2px); }
+/* Toute la carte ouvre le site (le lien reste le seul élément interactif) */
+.rz-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 24px; }
+
+/* Témoignages : rendus par script.js uniquement s'il y en a */
+.rz-quotes { margin-top: 64px; }
+.rz-quotes-title {
+    margin-bottom: 20px; font: 500 11px/1.4 'Space Grotesk', sans-serif; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--yx-muted);
+}
+.rz-quotes-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+.rz-quotes-list > li { display: flex; min-width: 0; }
+.rz-quote {
+    display: flex; flex-direction: column; gap: 26px; width: 100%; margin: 0; padding: 32px 30px 28px;
+    border-radius: 24px; border: 1px solid var(--yx-line); background: var(--yx-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.rz-quote blockquote { margin: 0; }
+.rz-quote blockquote p { font-size: 17px; line-height: 1.6; font-weight: 300; }
+.rz-quote blockquote p::before {
+    content: '\201C'; display: block; height: 34px; margin-bottom: 6px; font-size: 56px; line-height: 1;
+    background: var(--yx-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rz-quote figcaption { display: flex; align-items: center; gap: 14px; margin-top: auto; }
+.rz-quote-logo { display: flex; align-items: center; height: 34px; max-width: 110px; flex: 0 0 auto; }
+.rz-quote-logo img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
+.rz-quote-who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rz-quote-name { font-size: 15px; font-weight: 500; }
+.rz-quote-role { font-size: 13px; color: var(--yx-muted); }
+
+/* Autres secteurs + appel à l'action */
+.rz-more {
+    display: flex; align-items: center; justify-content: space-between; gap: 28px 48px; margin-top: 64px; padding: 36px 40px;
+    border-radius: 28px; border: 1px solid var(--yx-line); background: var(--yx-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.rz-more-text { min-width: 0; }
+.rz-more-title { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; letter-spacing: -0.03em; font-weight: 400; }
+.rz-more-lead { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--yx-muted); }
+.rz-sectors { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.rz-sectors li {
+    padding: 9px 14px; border-radius: 999px; border: 1px solid var(--yx-line); font-size: 13.5px; line-height: 1.2;
+    color: var(--yx-ink); background: rgba(255, 255, 255, 0.04);
+}
+.rz-btn {
+    flex: 0 0 auto; min-height: 52px; justify-content: center; background: #fff; color: #04101a;
+    box-shadow: 0 14px 34px -12px rgba(59, 107, 253, 0.75);
+}
+.rz-btn svg { transition: transform 0.3s var(--rz-ease); }
+.rz-btn:hover svg { transform: translateX(4px); }
+
+/* Tablette : 2 colonnes */
+@media (max-width: 1100px) {
+    .rz-grid { --rz-cols: 2; }
+}
+@media (max-width: 860px) {
+    .rz-more { flex-direction: column; align-items: flex-start; padding: 30px 26px; }
+}
+/* Mobile : 1 colonne */
+@media (max-width: 640px) {
+    .rz-filters { margin-bottom: 28px; }
+    .rz-pills { gap: 8px; }
+    .rz-pill { padding-left: 14px; font-size: 13.5px; }
+    .rz-grid { --rz-cols: 1; --rz-gap: 18px; }
+    .rz-body { padding: 20px 20px 24px; }
+    .rz-name { font-size: 22px; }
+    .rz-quote { padding: 26px 22px 24px; }
+    .rz-more { margin-top: 48px; padding: 26px 20px; border-radius: 24px; }
+    .rz-btn { width: 100%; }
+}
+
+/* Mouvement réduit : pas de défilement de capture, pas d'animation de filtre */
+@media (prefers-reduced-motion: reduce) {
+    .rz-pill, .rz-count, .rz-grid, .rz-card, .rz-view img, .rz-link span[aria-hidden], .rz-btn svg { transition: none; }
+    .rz-pill:hover, .rz-pill:active, .rz-card:hover, .rz-card:focus-within, .rz-pill[aria-pressed="true"] .rz-count,
+    .rz-card:hover .rz-link span[aria-hidden], .rz-btn:hover svg { transform: none; }
+    .rz-card:hover .rz-view img, .rz-card:focus-within .rz-view img, .rz-card.is-live .rz-view img { scale: 1; translate: 0 0; }
+    .rz-grid.is-switching { opacity: 1; translate: 0 0; }
+    .rz-item.is-entering { animation: none; }
+    .rz.rz-wait .rz-item:not(.is-seen) { opacity: 1; }
+}
+
+/* Thème clair */
+html[data-theme="light"] .rz { --rz-hotel: #07708c; --rz-tour: #7a32c4; --rz-shop: #2a52d0; }
+html[data-theme="light"] .rz-pill { box-shadow: 0 10px 24px -20px rgba(20, 30, 60, 0.5); }
+html[data-theme="light"] .rz-count { background: rgba(12, 18, 34, 0.06); }
+html[data-theme="light"] .rz-pill[aria-pressed="true"] { background: var(--lt-ink, #0c1222); border-color: var(--lt-ink, #0c1222); color: #fff; }
+html[data-theme="light"] .rz-pill[aria-pressed="true"] .rz-count { color: #fff; }
+html[data-theme="light"] .rz-pill[aria-pressed="true"] .rz-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+html[data-theme="light"] .rz-card { box-shadow: 0 24px 50px -34px rgba(20, 30, 60, 0.45); }
+html[data-theme="light"] .rz-card:hover, html[data-theme="light"] .rz-card:focus-within { box-shadow: 0 34px 70px -36px rgba(20, 30, 60, 0.55); }
+html[data-theme="light"] .rz-shot { background: #e9edf5; }
+html[data-theme="light"] .rz-bar { background: rgba(255, 255, 255, 0.9); }
+html[data-theme="light"] .rz-bar i { background: rgba(12, 18, 34, 0.16); }
+html[data-theme="light"] .rz-bar span { background: rgba(12, 18, 34, 0.05); }
+html[data-theme="light"] .rz-on-dark { display: none !important; }
+html[data-theme="light"] .rz-on-light { display: block !important; }
+html[data-theme="light"] .rz-logo .rz-invert { filter: none; opacity: 1; }
+html[data-theme="light"] .rz-quote { box-shadow: 0 24px 50px -34px rgba(20, 30, 60, 0.4); }
+html[data-theme="light"] .rz-more { box-shadow: 0 30px 70px -44px rgba(20, 30, 60, 0.45); }
+html[data-theme="light"] .rz-sectors li { background: rgba(255, 255, 255, 0.7); }
+html[data-theme="light"] .rz-btn { background: var(--lt-ink, #0c1222); color: #fff; box-shadow: 0 14px 30px -14px rgba(12, 18, 34, 0.6); }
+
+/* Téléphone : carrousel à balayer (la grille empilée faisait plus de 6 écrans).
+   La carte suivante dépasse à droite pour inviter au geste. Écrans tactiles seulement :
+   à la souris ou zoomé à 400 %, la grille à une colonne s'applique. */
+@media (max-width: 640px) and (hover: none) and (pointer: coarse) {
+    .rz-grid {
+        flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory; scroll-padding-inline: 2px; padding: 4px 2px 18px;
+        scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+    }
+    .rz-item { flex: 0 0 86%; scroll-snap-align: start; }
+    .rz-grid.is-resizing { overflow-x: auto; }
+}
+
+/* Logiciels maison (filtre « Nos logiciels ») */
+.rz-pill[data-filter="logiciels"] { --rz-c: var(--rz-soft); }
+.rz-item[data-cat="logiciels"] { --rz-c: var(--rz-soft); }
+.rz-item[data-cat="logiciels"] .rz-logo img { max-height: 40px; width: auto; }

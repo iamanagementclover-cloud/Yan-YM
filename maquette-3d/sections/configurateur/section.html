@@ -1,0 +1,171 @@
+<section class="yx-sec cf" id="projet" aria-labelledby="cf-title">
+  <div class="yx-head cf-head">
+    <p class="yx-eyebrow"><span class="eyebrow-dot"></span>Votre projet en 3 clics</p>
+    <h2 class="yx-title" id="cf-title">Trois questions,<br>une recommandation claire.</h2>
+    <p class="yx-lead">Répondez en moins d'une minute. Vous découvrez la solution adaptée à votre activité, et votre demande est déjà rédigée.</p>
+  </div>
+
+  <div class="cf-app" id="cf-app">
+    <div class="cf-top">
+      <button type="button" class="cf-back" id="cf-back" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Retour</span>
+      </button>
+      <div class="cf-bar" id="cf-bar" role="progressbar" aria-label="Progression du questionnaire" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-valuetext="Question 1 sur 3">
+        <span class="cf-seg is-current"><i></i></span>
+        <span class="cf-seg"><i></i></span>
+        <span class="cf-seg"><i></i></span>
+      </div>
+      <p class="cf-count" id="cf-count" aria-hidden="true"><span class="cf-count-n" id="cf-count-n">1</span><span class="cf-count-of">/3</span></p>
+    </div>
+    <p class="cf-sr" id="cf-live" role="status" aria-live="polite"></p>
+
+    <div class="cf-stage" id="cf-stage" data-dir="next">
+
+      <div class="cf-panel cf-step" id="cf-step-1" data-step="1" data-key="activite">
+        <h3 class="cf-q" id="cf-q-1">Quelle est votre activité&nbsp;?</h3>
+        <p class="cf-hint" id="cf-h-1">Choisissez ce qui vous ressemble le plus.</p>
+        <div class="cf-cards cf-cards--6" role="radiogroup" aria-labelledby="cf-q-1" aria-describedby="cf-h-1">
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="0" data-value="hotel" data-label="Hôtel / hébergement" data-letter="a" style="--i:0">
+            <span class="cf-key" aria-hidden="true"><b>A</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 19v-7.5A2.5 2.5 0 0 1 5.5 9h13a2.5 2.5 0 0 1 2.5 2.5V19"/><path d="M3 15h18M3 19v1.5M21 19v1.5"/><path d="M6.5 9V7.5A1.5 1.5 0 0 1 8 6h2.5A1.5 1.5 0 0 1 12 7.5V9"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Hôtel / hébergement</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="restaurant" data-label="Restaurant" data-letter="b" style="--i:1">
+            <span class="cf-key" aria-hidden="true"><b>B</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7.5M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10.5V21"/><path d="M18 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V14H18"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Restaurant</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="commerce" data-label="Commerce / boutique" data-letter="c" style="--i:2">
+            <span class="cf-key" aria-hidden="true"><b>C</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.5H6.2L5 8z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Commerce / boutique</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="tourisme" data-label="Tourisme / loisirs" data-letter="d" style="--i:3">
+            <span class="cf-key" aria-hidden="true"><b>D</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3z"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Tourisme / loisirs</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="services" data-label="Services / indépendant" data-letter="e" style="--i:4">
+            <span class="cf-key" aria-hidden="true"><b>E</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Services / indépendant</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="autre" data-label="Autre activité" data-letter="f" style="--i:5">
+            <span class="cf-key" aria-hidden="true"><b>F</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1L19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9L12 3.5z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Autre activité</span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cf-panel cf-step" id="cf-step-2" data-step="2" data-key="priorite" hidden>
+        <h3 class="cf-q" id="cf-q-2">Quelle est votre priorité&nbsp;?</h3>
+        <p class="cf-hint" id="cf-h-2">Une seule&nbsp;: celle qui compte le plus aujourd'hui.</p>
+        <div class="cf-cards cf-cards--6" role="radiogroup" aria-labelledby="cf-q-2" aria-describedby="cf-h-2">
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="0" data-value="visible" data-label="Être trouvé et inspirer confiance" data-letter="a" style="--i:0">
+            <span class="cf-key" aria-hidden="true"><b>A</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Être trouvé et inspirer confiance</span><span class="cf-card-sub">Une image professionnelle, sur Google et sur mobile</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="vendre" data-label="Vendre ou réserver en ligne" data-letter="b" style="--i:1">
+            <span class="cf-key" aria-hidden="true"><b>B</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 3.5h3l2.4 11.3a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Vendre ou réserver en ligne</span><span class="cf-card-sub">Des commandes ou des réservations, à toute heure</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="connaitre" data-label="Me faire connaître (réseaux sociaux, publicité, e-mails)" data-letter="c" style="--i:2">
+            <span class="cf-key" aria-hidden="true"><b>C</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Me faire connaître</span><span class="cf-card-sub">Réseaux sociaux, publicité, e-mails</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="gerer" data-label="Mieux gérer (caisse, stock, réservations, factures)" data-letter="d" style="--i:3">
+            <span class="cf-key" aria-hidden="true"><b>D</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="8.5" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15" width="7" height="5.5" rx="1.5"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Mieux gérer</span><span class="cf-card-sub">Caisse, stock, réservations, factures</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="temps" data-label="Gagner du temps (IA, automatisations)" data-letter="e" style="--i:4">
+            <span class="cf-key" aria-hidden="true"><b>E</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Gagner du temps</span><span class="cf-card-sub">Grâce à l'IA et aux automatisations</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="former" data-label="Former mon équipe à l'IA" data-letter="f" style="--i:5">
+            <span class="cf-key" aria-hidden="true"><b>F</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9.5l10-5 10 5-10 5-10-5z"/><path d="M6 11.5v4.5c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9.5v5.5"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Former mon équipe à l'IA</span><span class="cf-card-sub">Des outils concrets, sans jargon</span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cf-panel cf-step" id="cf-step-3" data-step="3" data-key="echeance" hidden>
+        <h3 class="cf-q" id="cf-q-3">Quand souhaitez-vous démarrer&nbsp;?</h3>
+        <p class="cf-hint" id="cf-h-3">Aucune mauvaise réponse&nbsp;: cela nous aide à bien vous orienter.</p>
+        <div class="cf-cards cf-cards--3" role="radiogroup" aria-labelledby="cf-q-3" aria-describedby="cf-h-3">
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="0" data-value="asap" data-label="Dès que possible" data-letter="a" style="--i:0">
+            <span class="cf-key" aria-hidden="true"><b>A</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12l1-8z"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Dès que possible</span><span class="cf-card-sub">Mon projet est prêt à démarrer</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="mois" data-label="Dans 1 à 3 mois" data-letter="b" style="--i:1">
+            <span class="cf-key" aria-hidden="true"><b>B</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 14.5h3"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Dans 1 à 3 mois</span><span class="cf-card-sub">Je prépare la suite</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="veille" data-label="Je me renseigne" data-letter="c" style="--i:2">
+            <span class="cf-key" aria-hidden="true"><b>C</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Je me renseigne</span><span class="cf-card-sub">Je compare les options</span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cf-panel cf-thinking" id="cf-thinking" hidden>
+        <span class="cf-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <p>Nous préparons votre recommandation</p>
+      </div>
+
+      <div class="cf-panel cf-result" id="cf-result" hidden>
+        <div class="cf-res-main">
+          <div class="cf-res-head cf-rv" style="--d:0">
+            <span class="cf-badge" aria-hidden="true">
+              <svg viewBox="0 0 52 52"><circle class="cf-badge-ring" pathLength="1" cx="26" cy="26" r="24"/><path class="cf-badge-check" pathLength="1" d="M16 27l6.5 6.5L36.5 19"/></svg>
+              <span class="cf-burst"><i style="--a:0deg;--d:44px"></i><i style="--a:30deg;--d:52px"></i><i style="--a:60deg;--d:42px"></i><i style="--a:90deg;--d:54px"></i><i style="--a:120deg;--d:44px"></i><i style="--a:150deg;--d:50px"></i><i style="--a:180deg;--d:42px"></i><i style="--a:210deg;--d:54px"></i><i style="--a:240deg;--d:44px"></i><i style="--a:270deg;--d:50px"></i><i style="--a:300deg;--d:42px"></i><i style="--a:330deg;--d:52px"></i></span>
+            </span>
+            <div class="cf-res-titles">
+              <p class="cf-res-kicker">Notre recommandation pour vous</p>
+              <h3 class="cf-res-title" id="cf-res-title" tabindex="-1"></h3>
+            </div>
+          </div>
+          <p class="cf-why cf-rv" id="cf-why" style="--d:1"></p>
+          <ul class="cf-sols" id="cf-sols"></ul>
+          <p class="cf-also cf-rv" id="cf-also" style="--d:4" hidden></p>
+        </div>
+        <div class="cf-res-side cf-rv" style="--d:3">
+          <div class="cf-case" id="cf-case" hidden></div>
+          <div class="cf-recap">
+            <p class="cf-recap-label">Vos réponses, modifiables d'un clic</p>
+            <ul class="cf-recap-list" id="cf-recap"></ul>
+          </div>
+        </div>
+        <div class="cf-res-foot cf-rv" style="--d:5">
+          <p class="cf-tip" id="cf-tip"></p>
+          <div class="cf-who">
+            <img class="cf-who-img" src="./assets/configurateur-yan.jpg" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <p class="cf-who-txt"><span class="cf-who-name">Yan, fondateur de YAN AGENCY</span><a class="cf-who-link" href="#apropos" data-go>Faire connaissance<span class="cf-sr"> avec Yan</span></a></p>
+          </div>
+          <div class="cf-actions">
+            <a class="yx-btn yx-btn-wa cf-wa" id="cf-wa" href="https://wa.me/261321926659" target="_blank" rel="noopener" data-from="projet"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.83-.55-5.41-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.770 9.770 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.27-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.170 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Envoyer ma demande sur WhatsApp<span class="cf-sr"> (nouvel onglet)</span></a>
+            <button type="button" class="yx-btn yx-btn-ghost cf-write" id="cf-write">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Préciser par écrit
+            </button>
+            <button type="button" class="cf-restart" id="cf-restart">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 3.5V8H8"/></svg>Recommencer
+            </button>
+          </div>
+          <p class="cf-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Sans engagement&nbsp;: vous décidez après le premier échange. <a class="cf-note-link" href="#faq-1">Combien coûte un projet&nbsp;?</a></span></p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <noscript><p class="cf-noscript">Le configurateur a besoin de JavaScript. Décrivez-nous simplement votre projet&nbsp;: <a href="#contact">écrire à YAN AGENCY</a>.</p></noscript>
+</section>

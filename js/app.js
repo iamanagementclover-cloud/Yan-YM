@@ -63,6 +63,8 @@ const CARD_DISTANCE = 6.0;     // camera-space depth of the slab's front face
 const CARD_RIM_PX = 16, CARD_RADIUS_PX = 30, CARD_DEPTH = 0.08, CARD_RIM_DEPTH = 0.06;
 
 let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // sections/chapters : mouvement réduit
+let lastMouseAt = 0;
 
 let cursorX = window.innerWidth / 2,  cursorY = window.innerHeight / 2;
 let outerCursorX = window.innerWidth / 2, outerCursorY = window.innerHeight / 2;
@@ -945,14 +947,18 @@ window.addEventListener('mousemove', (event) => {
     cursorY = event.clientY;
     const cursorInner = document.querySelector('.cursor-inner');
     if (cursorInner) { cursorInner.style.left = `${cursorX}px`; cursorInner.style.top = `${cursorY}px`; }
-    targetMouseX = (event.clientX / window.innerWidth) * 2 - 1;
-    targetMouseY = (event.clientY / window.innerHeight) * 2 - 1;
+    if (!RM) {
+        targetMouseX = (event.clientX / window.innerWidth) * 2 - 1;
+        targetMouseY = (event.clientY / window.innerHeight) * 2 - 1;
+    }
+    lastMouseAt = performance.now();
     document.body.classList.remove('cursor-hidden');
+    document.documentElement.classList.add('has-reticle');
 });
 // Reticle states: expands over links and buttons, becomes a caret over text fields.
 document.addEventListener('mouseover', (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    document.body.classList.toggle('cursor-hover', Boolean(target && target.closest('a, button')));
+    document.body.classList.toggle('cursor-hover', Boolean(target && target.closest('a, button, .ct-pill')));
     document.body.classList.toggle('cursor-text', Boolean(target && target.closest('input, textarea')));
 });
 document.addEventListener('mouseleave', () => document.body.classList.add('cursor-hidden'));
@@ -1022,7 +1028,8 @@ function animate(now = performance.now()) {
     animationRequest = requestAnimationFrame(animate);
     const unsettled = Math.abs(THREE.MathUtils.clamp(window.scrollY / stageMaxScroll(), 0, 1) - currentScroll) > 0.0001
         || Math.abs(targetContact - currentContact) > 0.0001;
-    const fps = unsettled || now - lastInputAt < 1500 ? 60 : 30;
+    const behind = targetContact >= 1 && contactSection && contactSection.getBoundingClientRect().top > sizes.height;
+    const fps = behind && now - lastMouseAt > 1500 ? 8 : (unsettled || now - lastInputAt < 1500 ? 60 : 30);
     if (lastFrameAt && now - lastFrameAt < 1000 / fps - 1) return;
     lastFrameAt = now;
     const deltaTime = Math.min(clock.getDelta(), 0.1);
@@ -1037,7 +1044,7 @@ function animate(now = performance.now()) {
         ? THREE.MathUtils.clamp((scrollTop - maxScroll) / window.innerHeight, 0, 1) : 0;
 
     // smooth physical lerp (inertia); the icon must be whole quickly once the form is reached
-    currentScroll += (targetScroll - currentScroll) * damping(0.025);
+    currentScroll = RM ? targetScroll : currentScroll + (targetScroll - currentScroll) * damping(0.025);
     currentContact += (targetContact - currentContact) * damping(0.06);
     if (Math.abs(targetContact - currentContact) < 0.0015) currentContact = targetContact;
 
@@ -1065,7 +1072,7 @@ function animate(now = performance.now()) {
     }
 
     // 2. sparks physics, accelerated/turbulent on fast scroll
-    if (sparkParticles) {
+    if (sparkParticles && !RM) {
         const positions = sparkParticles.geometry.attributes.position.array;
         const time = clock.getElapsedTime();
         const scrollVelocity = Math.abs(targetScroll - currentScroll);
@@ -1159,7 +1166,7 @@ function updateHeader(scroll) {
 // Chapter windows (smoothed scroll) and hold times so copy never flashes past on a
 // fast scroll: a slide stays at least MIN_SHOW ms once shown and lingers LEAVE_HOLD ms
 // after the scroll leaves its window, unless the next chapter takes over.
-const SLIDE_WINDOWS = [[-0.10, 0.15], [0.26, 0.43], [0.54, 0.71], [0.82, 1.05]];
+const SLIDE_WINDOWS = [[-0.10, 0.16], [0.25, 0.43], [0.54, 0.73], [0.80, 1.05]];   // sections/chapters : scène de 560vh
 const SLIDE_MIN_SHOW = 1500, SLIDE_LEAVE_HOLD = 400;
 const slideState = SLIDE_WINDOWS.map(() => ({ active: false, since: 0, left: 0 }));
 
@@ -1264,12 +1271,8 @@ function buildMailto(form) {
 }
 
 function setupContactForm() {
-    const form = document.querySelector('#contact-form');
-    if (!form) return;
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        window.location.href = buildMailto(form);
-    });
+    // Handled by the contact section (maquette-3d/sections/contact/script.js): inline validation,
+    // WhatsApp or e-mail, confirmation inside the card. Nothing to wire here.
 }
 
 // QA hook: jump the smoothed scroll straight to a normalised position (0..1).

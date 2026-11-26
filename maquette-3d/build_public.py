@@ -24,6 +24,9 @@ for rel in ['css', 'js', 'vendor', 'licenses', 'assets/fonts', 'assets/brand', '
     shutil.copytree(ROOT / rel, PUBLIC / rel)
 
 sources = (ROOT / 'index.html').read_text(encoding='utf-8') + (ROOT / 'js/yan.js').read_text(encoding='utf-8')
+for extra in ['js/sections.js', 'css/sections.css']:
+    if (ROOT / extra).exists():
+        sources += (ROOT / extra).read_text(encoding='utf-8')
 if keep_404:
     sources += keep_404
 refs = set(re.findall(r'assets/[\w./-]+\.(?:png|jpe?g|mp4|svg|webp)', sources))

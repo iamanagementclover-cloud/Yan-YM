@@ -1,0 +1,248 @@
+/* Méthode : frise « étape par étape ». Préfixe mt-.
+   Sans JavaScript (ou en mouvement réduit), tout est visible et allumé ; .mt-js active les états au défilement.
+   Thème sombre par défaut, surcharges claires en fin de fichier. */
+.mt {
+    --mt-ease: cubic-bezier(.2, .8, .2, 1);
+    --mt-bg: #070b18;          /* fond plein des pastilles, masque la ligne derrière elles */
+    --mt-live: #2bd67b;        /* voyant « En ligne » */
+    --mt-x: 15px;              /* axe de la ligne dans la frise */
+    --mt-pad: 62px;            /* retrait des cartes */
+    --mt-dot-y: 47px;          /* hauteur de la pastille, alignée sur le numéro d'étape */
+}
+.mt :focus-visible { outline: 2px solid var(--yx-blue); outline-offset: 3px; }
+.mt-sr {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+    overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+.mt-body {
+    display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+    gap: clamp(40px, 5.5vw, 88px); align-items: start;
+}
+
+/* ── Panneau : compteur Étape 1 sur 5 ─────────────────────────────────────── */
+.mt-panel { position: sticky; top: 112px; z-index: 2; }
+.mt-panel-card {
+    padding: 30px 30px 26px; border-radius: 28px; border: 1px solid var(--yx-line); background: var(--yx-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.mt-panel-kicker {
+    font: 500 11px/1 'Space Grotesk', sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--yx-dim);
+}
+.mt-count { display: flex; align-items: baseline; gap: 10px; margin-top: 22px; font-variant-numeric: tabular-nums; }
+.mt-count-label { font-size: 15px; color: var(--yx-muted); }
+.mt-count-num {
+    display: inline-block; font-size: clamp(76px, 7.2vw, 112px); line-height: 0.9;
+    letter-spacing: -0.05em; font-weight: 400; padding-bottom: 0.04em;
+    background: var(--yx-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.mt-count-num.is-bump { animation: mt-bump 0.32s var(--mt-ease); }
+.mt-count-total { font-size: 20px; color: var(--yx-muted); }
+.mt-panel-step { margin-top: 14px; min-height: 2.6em; font-size: 17px; line-height: 1.3; letter-spacing: -0.01em; color: var(--yx-ink); }
+
+/* 5 étapes : échange | maquette | développement | tests | mise en ligne */
+.mt-days { display: flex; gap: 6px; margin-top: 20px; }
+.mt-days i {
+    flex: 1 1 0; height: 8px; border-radius: 4px; background: var(--yx-cyan);
+    transition: background-color 0.3s var(--mt-ease), transform 0.3s var(--mt-ease), opacity 0.3s var(--mt-ease);
+}
+.mt-days i:nth-child(n+2) { background: var(--yx-blue); }
+.mt-days i:nth-child(4) { background: var(--yx-violet); }
+.mt-days i:nth-child(5) { background: var(--mt-live); }
+.mt-js .mt-days i:not(.is-on) { background: var(--yx-line-strong); }
+.mt-js .mt-days i.is-now { transform: scaleY(1.6); }
+.mt-days-legend {
+    display: flex; justify-content: space-between; margin-top: 10px;
+    font: 500 10.5px/1 'Space Grotesk', sans-serif; letter-spacing: 0.14em; color: var(--yx-dim);
+}
+
+.mt-live {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 8px 14px 8px 12px;
+    border-radius: 999px; border: 1px solid var(--yx-line); font-size: 12.5px; line-height: 1.2; color: var(--yx-muted);
+    transition: border-color 0.3s var(--mt-ease), color 0.3s var(--mt-ease);
+}
+.mt-live-dot {
+    position: relative; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--mt-live); box-shadow: 0 0 10px var(--mt-live);
+    transition: background-color 0.3s var(--mt-ease), box-shadow 0.3s var(--mt-ease);
+}
+.mt-live-dot::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--mt-live); opacity: 0;
+}
+.mt-js:not(.mt-launched) .mt-live-dot { background: var(--yx-dim); box-shadow: none; }
+.mt-js.mt-launched .mt-live { border-color: rgba(43, 214, 123, 0.45); color: var(--yx-ink); }
+.mt-js.mt-launched .mt-live-dot::after { animation: mt-ping 1.6s var(--mt-ease) 2; }
+
+/* ── Frise ──────────────────────────────────────────────────────────────── */
+.mt-track { position: relative; }
+.mt-rail {
+    --mt-split: 100%;          /* au-delà : segment en pointillés vers « Après » (calculé par le script) */
+    position: absolute; left: var(--mt-x); top: var(--mt-dot-y); bottom: 40px; width: 3px; margin-left: -1.5px;
+}
+.mt-rail-line, .mt-rail-fill {
+    position: absolute; inset: 0; border-radius: 2px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0 var(--mt-split), transparent 0), repeating-linear-gradient(180deg, #000 0 5px, transparent 5px 11px);
+    mask-image: linear-gradient(180deg, #000 0 var(--mt-split), transparent 0), repeating-linear-gradient(180deg, #000 0 5px, transparent 5px 11px);
+}
+.mt-rail-line { background: var(--yx-line-strong); }
+.mt-rail-fill { background: linear-gradient(180deg, var(--yx-cyan), var(--yx-blue) 55%, var(--yx-violet)); }
+.mt-js .mt-rail-fill { -webkit-clip-path: inset(0 0 100% 0); clip-path: inset(0 0 100% 0); }
+.mt-rail-head {
+    position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 0 4px rgba(59, 107, 253, 0.28), 0 0 18px 3px rgba(23, 211, 242, 0.7);
+    opacity: 0; transition: opacity 0.3s var(--mt-ease); will-change: transform;
+}
+.mt-rail.is-live .mt-rail-head { opacity: 1; }
+
+.mt-steps { list-style: none; display: grid; gap: 18px; margin: 0; padding: 0; }
+.mt-step { position: relative; padding-left: var(--mt-pad); }
+
+.mt-dot {
+    position: absolute; z-index: 1; left: var(--mt-x); top: var(--mt-dot-y); width: 22px; height: 22px; margin: -11px 0 0 -11px;
+    display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--yx-blue); background: var(--mt-bg);
+    transition: border-color 0.3s var(--mt-ease), box-shadow 0.3s var(--mt-ease), transform 0.3s var(--mt-ease);
+}
+.mt-dot::after {
+    content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--yx-grad);
+    transition: transform 0.3s var(--mt-ease), background-color 0.3s var(--mt-ease);
+}
+.mt-step--launch .mt-dot { border-color: var(--mt-live); }
+.mt-step--launch .mt-dot::after { background: var(--mt-live); }
+.mt-step--after .mt-dot { border-style: dashed; }
+
+.mt-card {
+    position: relative; padding: 26px 28px 24px; border-radius: 24px;
+    border: 1px solid var(--yx-line); background: var(--yx-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transition: border-color 0.3s var(--mt-ease), box-shadow 0.3s var(--mt-ease), opacity 0.4s var(--mt-ease), transform 0.4s var(--mt-ease);
+}
+.mt-card:hover { border-color: var(--yx-line-strong); }
+.mt-step--launch .mt-card {
+    background: radial-gradient(120% 140% at 0% 0%, rgba(23, 211, 242, 0.12), transparent 55%),
+                radial-gradient(120% 140% at 100% 100%, rgba(185, 90, 247, 0.14), transparent 55%), var(--yx-glass);
+}
+.mt-step--after .mt-card { border-style: dashed; }
+
+.mt-h { display: flex; flex-direction: column; gap: 10px; font-weight: 400; }
+.mt-day {
+    display: block; align-self: flex-start; font-size: 44px; line-height: 1; letter-spacing: -0.04em; font-weight: 400;
+    font-variant-numeric: tabular-nums; padding-bottom: 0.04em;
+    background: var(--yx-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    transition: color 0.3s var(--mt-ease);
+}
+.mt-name { font-size: 21px; line-height: 1.25; letter-spacing: -0.02em; color: var(--yx-ink); }
+.mt-txt { margin-top: 10px; font-size: 15px; line-height: 1.65; color: var(--yx-muted); max-width: 56ch; }
+
+/* Badge d'engagement : il se coche quand la progression l'atteint */
+.mt-tag {
+    display: inline-flex; align-items: center; gap: 9px; margin-top: 16px; padding: 6px 14px 6px 6px;
+    border-radius: 999px; border: 1px solid var(--yx-line); background: rgba(255, 255, 255, 0.04);
+    font-size: 12.5px; line-height: 1.3; letter-spacing: 0.01em; color: var(--yx-ink);
+}
+.mt-tag svg {
+    flex: 0 0 22px; width: 22px; height: 22px; padding: 5px; border-radius: 50%;
+    color: #04101a; background: var(--yx-grad);
+    transition: transform 0.3s var(--mt-ease), color 0.3s var(--mt-ease), box-shadow 0.3s var(--mt-ease);
+}
+
+/* États pilotés par le script : à venir, en cours (is-current), passé (is-done) */
+.mt-js .mt-step:not(.is-done):not(.is-current) .mt-dot { border-color: var(--yx-line-strong); }
+.mt-js .mt-step:not(.is-done):not(.is-current) .mt-dot::after { transform: scale(0); }
+.mt-js .mt-step:not(.is-done):not(.is-current) .mt-day { color: var(--yx-dim); }
+.mt-js .mt-step.is-done .mt-day { color: var(--yx-ink); }
+.mt-js .mt-step:not(.is-done):not(.is-current) .mt-tag svg {
+    color: var(--yx-dim); background: transparent; box-shadow: inset 0 0 0 1.5px var(--yx-line-strong); transform: scale(0.9);
+}
+.mt-js .mt-step.is-current .mt-tag svg { animation: mt-pop 0.4s var(--mt-ease); }
+.mt-js .mt-step.is-current .mt-dot {
+    border-color: var(--yx-cyan); transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(59, 107, 253, 0.16), 0 0 22px rgba(23, 211, 242, 0.55);
+}
+.mt-js .mt-step--launch.is-current .mt-dot { border-color: var(--mt-live); box-shadow: 0 0 0 6px rgba(43, 214, 123, 0.16), 0 0 22px rgba(43, 214, 123, 0.55); }
+.mt-js .mt-step.is-current .mt-card {
+    border-color: rgba(59, 107, 253, 0.5);
+    box-shadow: 0 0 0 1px rgba(59, 107, 253, 0.2), 0 28px 60px -34px rgba(59, 107, 253, 0.7);
+}
+
+/* Apparition des cartes (uniquement si le script tourne) */
+.mt-js.mt-reveal .mt-step:not(.is-in) .mt-card { opacity: 0; transform: translate3d(0, 22px, 0); }
+
+/* ── Fin de frise : note honnête + bouton ───────────────────────────────── */
+.mt-end { margin-top: 34px; padding-left: var(--mt-pad); }
+.mt-note { display: flex; align-items: flex-start; gap: 10px; max-width: 62ch; font-size: 13px; line-height: 1.6; color: var(--yx-muted); }
+.mt-note svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; color: var(--yx-dim); }
+.mt-cta {
+    min-height: 48px; margin-top: 24px; justify-content: center; background: #fff; color: #04101a;
+    box-shadow: 0 14px 34px -12px rgba(59, 107, 253, 0.75);
+}
+.mt-cta svg { transition: transform 0.3s var(--mt-ease); }
+.mt-cta:hover svg { transform: translateX(4px); }
+
+@keyframes mt-bump { from { transform: translateY(12%); opacity: 0.35; } to { transform: none; opacity: 1; } }
+@keyframes mt-pop { 0% { transform: scale(0.9); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes mt-ping { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
+
+/* ── Tablette portrait et mobile : une colonne, compteur collant en barre fine ── */
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+    .mt { --mt-x: 11px; --mt-pad: 38px; --mt-dot-y: 37px; }
+    .mt-body { display: block; }
+    .mt-panel { top: 80px; z-index: 3; margin-bottom: 22px; }
+    .mt-panel-card {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 14px; row-gap: 10px;
+        padding: 12px 16px 14px; border-radius: 20px; background: rgba(8, 12, 26, 0.86);
+        box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+    }
+    .mt-panel-kicker, .mt-days-legend { display: none; }
+    .mt-count { grid-area: 1 / 1; gap: 6px; margin: 0; }
+    .mt-count-label { font-size: 12px; }
+    .mt-count-num { font-size: 30px; line-height: 1; letter-spacing: -0.04em; }
+    .mt-count-total { font-size: 13px; }
+    .mt-panel-step { grid-area: 1 / 2; min-height: 0; margin: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mt-live { grid-area: 1 / 3; margin: 0; padding: 6px 10px; gap: 8px; font-size: 11.5px; }
+    .mt-days { grid-area: 2 / 1 / 3 / 4; gap: 3px; margin: 0; }
+    .mt-days i { height: 5px; }
+    .mt-days i:nth-child(2), .mt-days i:nth-child(4), .mt-days i:nth-child(13), .mt-days i:nth-child(14) { margin-left: 5px; }
+    .mt-steps { gap: 14px; }
+    .mt-card { padding: 20px 20px 20px; border-radius: 22px; }
+    .mt-day { font-size: 34px; }
+    .mt-name { font-size: 19px; }
+    .mt-txt { font-size: 14.5px; }
+    .mt-end { padding-left: 0; margin-top: 28px; }
+}
+@media (max-width: 480px) {
+    .mt-panel-card { column-gap: 10px; padding-left: 14px; padding-right: 12px; }
+    .mt-live { padding: 6px; }
+    .mt-live-txt { display: none; }
+    .mt-cta { width: 100%; }
+}
+
+/* ── Mouvement réduit : tout visible, aucune animation ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .mt-card, .mt-dot, .mt-dot::after, .mt-day, .mt-days i, .mt-tag svg, .mt-live, .mt-live-dot, .mt-rail-head, .mt-cta, .mt-cta svg { transition: none; }
+    .mt-count-num.is-bump, .mt-js .mt-step.is-current .mt-tag svg, .mt-js.mt-launched .mt-live-dot::after { animation: none; }
+    .mt-js.mt-reveal .mt-step:not(.is-in) .mt-card { opacity: 1; transform: none; }
+    .mt-cta:hover, .mt-cta:hover svg { transform: none; }
+}
+
+/* ── Thème clair ────────────────────────────────────────────────────────── */
+html[data-theme="light"] .mt { --mt-bg: #f6f8fc; --mt-live: #12995a; }
+html[data-theme="light"] .mt-panel-card, html[data-theme="light"] .mt-card { box-shadow: 0 18px 40px -26px rgba(20, 30, 60, 0.35); }
+html[data-theme="light"] .mt-tag { background: rgba(255, 255, 255, 0.72); }
+html[data-theme="light"] .mt-tag svg { color: #fff; }
+html[data-theme="light"] .mt-js .mt-step:not(.is-done):not(.is-current) .mt-tag svg { color: var(--yx-dim); }
+html[data-theme="light"] .mt-js .mt-step.is-current .mt-card {
+    border-color: rgba(47, 94, 232, 0.42);
+    box-shadow: 0 0 0 1px rgba(47, 94, 232, 0.14), 0 26px 56px -30px rgba(47, 94, 232, 0.55);
+}
+html[data-theme="light"] .mt-js .mt-step.is-current .mt-dot { box-shadow: 0 0 0 6px rgba(47, 94, 232, 0.14), 0 0 18px rgba(10, 143, 179, 0.4); }
+html[data-theme="light"] .mt-js .mt-step--launch.is-current .mt-dot { box-shadow: 0 0 0 6px rgba(18, 153, 90, 0.14), 0 0 18px rgba(18, 153, 90, 0.4); }
+html[data-theme="light"] .mt-js.mt-launched .mt-live { border-color: rgba(18, 153, 90, 0.45); }
+html[data-theme="light"] .mt-rail-head { background: #fff; box-shadow: 0 0 0 4px rgba(47, 94, 232, 0.22), 0 0 14px 2px rgba(10, 143, 179, 0.55); }
+html[data-theme="light"] .mt-step--launch .mt-card {
+    background: radial-gradient(120% 140% at 0% 0%, rgba(10, 143, 179, 0.1), transparent 55%),
+                radial-gradient(120% 140% at 100% 100%, rgba(138, 63, 214, 0.1), transparent 55%), var(--yx-glass);
+}
+html[data-theme="light"] .mt-cta { background: var(--lt-ink, #0c1222); color: #fff; box-shadow: 0 14px 30px -14px rgba(12, 18, 34, 0.6); }
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+    html[data-theme="light"] .mt-panel-card { background: rgba(255, 255, 255, 0.92); box-shadow: 0 16px 36px -22px rgba(20, 30, 60, 0.45); }
+}

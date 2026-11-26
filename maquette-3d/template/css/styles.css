@@ -15,10 +15,14 @@ body {
     font-family: 'Space Grotesk', sans-serif;
     color: #ffffff;
     overflow-x: hidden;
-    cursor: none;
 }
 
-* { cursor: none !important; }
+/* Le pointeur système ne disparaît qu'une fois le réticule actif (classe posée par app.js au
+   premier mouvement de souris) : sans moteur, le pointeur reste visible. */
+@media (hover: hover) and (pointer: fine) {
+    html.has-reticle body, html.has-reticle body * { cursor: none !important; }
+    html.has-reticle input, html.has-reticle textarea { cursor: text !important; }
+}
 
 ::-webkit-scrollbar { display: none; width: 0; }
 

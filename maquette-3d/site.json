@@ -1,41 +1,92 @@
 {
   "brand": "YAN AGENCY",
-  "title": "YAN AGENCY — Sites web, logiciels & automatisations IA",
-  "meta_description": "YAN AGENCY conçoit des sites web, des logiciels de gestion et des automatisations IA pour les hôtels, commerces et entreprises, partout dans le monde. Livraison en 2 semaines maximum.",
+  "title": "YAN AGENCY | Sites web, marketing digital, logiciels et automatisations IA",
+  "meta_description": "Sites web, réseaux sociaux, publicité, e-mails marketing, logiciels de gestion et automatisations IA pour hôtels, commerces et entrepreneurs. Plus de clients, moins de paperasse.",
   "email": "ia.management.clover@gmail.com",
   "lang": "fr",
   "shape": "C:/Users/USER/Desktop/Projet/Yan YM/maquette-3d/shapes/y-code.svg",
   "mark": "C:/Users/USER/Desktop/Projet/Yan YM/maquette-3d/shapes/mark.svg",
-  "palette": ["#19c4f5", "#8f52f5", "#fa579e", "#ff9438", "#99123a"],
-  "nav": ["Accueil", "L'agence", "Expertises", "Résultats", "Contact"],
+  "palette": [
+    "#19c4f5",
+    "#8f52f5",
+    "#fa579e",
+    "#ff9438",
+    "#99123a"
+  ],
+  "nav": [
+    "Accueil",
+    "L'agence",
+    "Expertises",
+    "Résultats",
+    "Contact"
+  ],
   "hero": {
-    "title": ["Votre croissance,", "en ligne."],
-    "lead": "YAN AGENCY conçoit les sites, les logiciels et les automatisations IA qui font avancer les entreprises. Des outils pensés pour vendre plus, gérer mieux et gagner du temps, dès le premier jour."
+    "title": [
+      "Plus de clients.",
+      "Moins de paperasse."
+    ],
+    "lead": "Concentrez-vous sur votre métier : nous créons votre site, faisons connaître votre activité sur les réseaux et automatisons votre gestion. Votre site est en ligne en 14 jours maximum."
   },
   "about": {
-    "title": ["YAN AGENCY,", "studio digital"],
-    "text": "YAN AGENCY accompagne hôtels, commerces et entrepreneurs, où qu'ils se trouvent. Nous réunissons design, développement et intelligence artificielle sous un même toit. Chaque projet est cadré dès le départ, livré dans les délais annoncés et suivi après sa mise en ligne. Vous avancez avec un interlocuteur unique, du premier échange au lancement, en français comme en anglais."
+    "title": [
+      "Trop d'outils,",
+      "pas assez de temps ?"
+    ],
+    "text": "Un prestataire pour le site, un autre pour la caisse, des tableurs pour le reste : rien ne communique et vous perdez des heures à tout recouper. Avec nous, votre site, votre gestion et vos automatisations sont pensés ensemble. Tout s'emboîte, vous n'avez plus à faire le lien."
   },
   "benefits": {
-    "title": ["Un partenaire,", "tous vos outils"],
+    "title": [
+      "Ce qui change",
+      "pour vous."
+    ],
     "items": [
-      {"icon": "globe", "text": "Sites vitrines et e-commerce conçus pour transformer vos visiteurs en clients."},
-      {"icon": "chart", "text": "Logiciels de gestion : caisse, stock, facturation et réservations réunis."},
-      {"icon": "spark", "text": "Automatisations IA qui prennent en charge vos tâches répétitives."},
-      {"icon": "check", "text": "Livraison en deux semaines maximum, accompagnement inclus après le lancement."}
+      {
+        "icon": "globe",
+        "text": "<strong>Attirer des clients</strong> Site, réseaux sociaux et publicité : vos visiteurs deviennent des demandes et des commandes."
+      },
+      {
+        "icon": "chart",
+        "text": "<strong>Gérer sans prise de tête</strong> Ventes, stock et réservations suivis sans rien ressaisir."
+      },
+      {
+        "icon": "clock",
+        "text": "<strong>Gagner du temps</strong> Les tâches qui reviennent chaque jour avancent sans vous."
+      },
+      {
+        "icon": "target",
+        "text": "<strong>Vous hésitez encore ?</strong> Laissez-vous guider vers la solution faite pour vous."
+      }
     ]
   },
   "results": {
-    "title": ["Des résultats", "déjà en ligne"],
-    "lead": "Hôtellerie, tourisme, commerce : des entreprises nous confient déjà leur présence en ligne et leur gestion au quotidien."
+    "title": [
+      "Des preuves,",
+      "pas des promesses."
+    ],
+    "lead": "Hôtels, agences de voyage, commerces : nous avons déjà mis leurs projets en ligne. Le vôtre peut être le prochain."
   },
   "figures": [
-    {"value": 8, "suffix": "", "label": "sites clients<br>en production"},
-    {"value": 5, "suffix": "", "label": "logiciels conçus<br>par l'agence"},
-    {"value": 14, "suffix": " j", "label": "de délai maximum<br>de livraison"}
+    {
+      "value": 8,
+      "suffix": "",
+      "label": "sites clients<br>en ligne"
+    },
+    {
+      "value": 5,
+      "suffix": "",
+      "label": "logiciels développés<br>en interne"
+    },
+    {
+      "value": 10,
+      "suffix": "",
+      "label": "secteurs d'activité<br>accompagnés"
+    }
   ],
   "contact": {
-    "title": ["Parlons de", "votre projet."],
+    "title": [
+      "Parlons de",
+      "votre projet."
+    ],
     "lead": "Un site, un logiciel ou une automatisation ?<br>Décrivez votre besoin : réponse sous 2 h en semaine, sans engagement."
   },
   "form": {
@@ -43,5 +94,7 @@
     "project_placeholder": "Votre activité, votre besoin, vos délais…",
     "button": "Envoyer ma demande"
   },
-  "footer": {"spec": "Clients à l'international · Français · English"}
+  "footer": {
+    "spec": "Clients à l'international · Français · English"
+  }
 }

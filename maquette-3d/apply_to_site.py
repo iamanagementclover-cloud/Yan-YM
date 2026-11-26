@@ -7,8 +7,11 @@
 - repointe les images et la vidéo vers les fichiers déjà présents dans assets/
 - reporte favicon, Open Graph, Twitter et données structurées
 """
+import html as htmllib
+import json
 import pathlib
 import shutil
+import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 BUILD = HERE / 'site'
@@ -32,22 +35,31 @@ PATHS = [
     ('./assets/yan/presentation.mp4', './assets/presentation.mp4'),
 ]
 
-SEO = '''<link rel="icon" type="image/png" href="./assets/favicon.png">
+# Aperçus de partage (WhatsApp, Facebook, LinkedIn) : même titre et même description que la page
+# (site.json), pour ne rien promettre de plus que le site lui-même.
+SITE = json.loads((HERE / 'site.json').read_text(encoding='utf-8'))
+TITLE = htmllib.escape(SITE['title'])
+DESCRIPTION = htmllib.escape(SITE['meta_description'])
+
+# Favicons légers (le PNG d'origine fait 1024 px et 1,2 Mo).
+SEO = '''<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="canonical" href="https://yanagency.web.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yanagency.web.app">
 <meta property="og:site_name" content="YAN AGENCY">
-<meta property="og:title" content="YAN AGENCY — Sites web, logiciels &amp; automatisations IA">
-<meta property="og:description" content="Sites vitrines, e-commerce, logiciels de gestion et automatisations IA sur mesure, livrés en 2 semaines maximum.">
+<meta property="og:title" content="[[TITLE]]">
+<meta property="og:description" content="[[DESCRIPTION]]">
 <meta property="og:image" content="https://yanagency.web.app/assets/og-image-v3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="YAN AGENCY — Sites web, logiciels &amp; automatisations IA">
+<meta property="og:image:alt" content="[[TITLE]]">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="YAN AGENCY — Sites web, logiciels &amp; automatisations IA">
-<meta name="twitter:description" content="Sites vitrines, e-commerce, logiciels de gestion et automatisations IA sur mesure, livrés en 2 semaines maximum.">
+<meta name="twitter:title" content="[[TITLE]]">
+<meta name="twitter:description" content="[[DESCRIPTION]]">
 <meta name="twitter:image" content="https://yanagency.web.app/assets/og-image-v3.jpg">
 <script type="application/ld+json">
 {
@@ -61,7 +73,7 @@ SEO = '''<link rel="icon" type="image/png" href="./assets/favicon.png">
   "availableLanguage": ["fr", "en"],
   "email": "ia.management.clover@gmail.com"
 }
-</script>'''
+</script>'''.replace('[[TITLE]]', TITLE).replace('[[DESCRIPTION]]', DESCRIPTION)
 
 html = (BUILD / 'index.html').read_text(encoding='utf-8')
 for old, new in PATHS:
@@ -70,6 +82,10 @@ icon = '<link rel="icon" href="./assets/brand/mark.svg">'
 if icon not in html:
     raise SystemExit('balise favicon de la maquette introuvable')
 html = html.replace(icon, SEO)
+# Dernier passage typographique : couvre aussi les textes injectés depuis site.json par build_site.py.
+sys.path.insert(0, str(HERE))
+from patch_template import nbsp_punct  # noqa: E402
+html = nbsp_punct(html)
 (ROOT / 'index.html').write_text(html, encoding='utf-8')
 
 js = (ROOT / 'js/yan.js').read_text(encoding='utf-8')

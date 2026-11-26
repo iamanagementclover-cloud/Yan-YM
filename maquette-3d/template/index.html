@@ -8,6 +8,7 @@
 <script>(function(){var t='light';try{t=localStorage.getItem('yan-theme')||'light';}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
 <link rel="stylesheet" href="./css/styles.css?v={{VERSION}}">
 <link rel="stylesheet" href="./css/yan.css?v={{VERSION}}">
+<link rel="stylesheet" href="./css/sections.css?v={{VERSION}}">
 <link rel="icon" href="./assets/brand/mark.svg">
 <script type="importmap">
 {
@@ -21,7 +22,7 @@
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
   <div class="loader-inner">
-    <span class="loader-value"><span id="loader-count">00</span><span class="loader-unit">%</span></span>
+    <span class="loader-value" aria-hidden="true"><span id="loader-count">00</span><span class="loader-unit">%</span></span>
     <span class="loader-bar"><span id="loader-fill"></span></span>
     <span class="loader-hint">{{LOADER_HINT}}</span>
   </div>
@@ -58,39 +59,49 @@
   }
   window.__glassLoader = { done: function () { ready = true; } };
   requestAnimationFrame(tick);
-  setTimeout(function () { window.__glassLoader.done(); }, 15000);   // never trap the visitor
-  setTimeout(finish, 17000);
+  setTimeout(function () { window.__glassLoader.done(); }, 2500);   // never trap the visitor: text shows fast, even on a slow phone
+  setTimeout(finish, 3000);
 })();
 </script>
 <div class="cursor-inner"></div>
 <div class="cursor-outer"><span class="cursor-ticks"><span></span><span></span><span></span><span></span></span></div>
 <div class="cursor-label" aria-hidden="true">000</div>
 <div class="cinematic-container">
-<div class="main-header">
+<div class="main-header" role="banner">
   <a class="brand" href="#slide-1">
-    <img class="brand-logo" src="./assets/yan/logo-neon-header.png" alt="{{BRAND}}" width="371" height="120">
+    <img class="brand-logo" src="./assets/header-logo.webp" alt="{{BRAND}}" width="371" height="120">
   </a>
-  <nav class="header-nav" aria-label="{{NAV_LABEL}}">
-    <a href="#slide-1" class="nav-link is-active">{{NAV_1}}</a>
-    <a href="#slide-2" class="nav-link">{{NAV_2}}</a>
-    <a href="#slide-3" class="nav-link">{{NAV_3}}</a>
-    <a href="#slide-4" class="nav-link">{{NAV_4}}</a>
-    <a href="#realisations" class="nav-x">Réalisations</a>
-    <a href="#solutions" class="nav-x">Solutions</a>
-    <a href="#produits" class="nav-x">Logiciels</a>
+  <nav class="header-nav hd-nav" aria-label="Navigation principale">
+    <a class="nav-x hd-link" data-go href="#offres">Offres</a>
+    <a class="nav-x hd-link" data-go href="#realisations">Réalisations</a>
+    <a class="nav-x hd-link" data-go href="#methode">Méthode</a>
+    <a class="nav-x hd-link" data-go href="#apropos">À propos</a>
+    <a class="nav-x hd-link" data-go href="#faq">FAQ</a>
   </nav>
   <div class="header-actions">
-    <span class="header-counter" aria-hidden="true"><span id="brand-chapter">01</span><span class="counter-sep"></span>05</span>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="Passer au thème sombre" aria-pressed="false"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-    <a href="#contact" class="contact-btn">{{NAV_CONTACT}} <span class="btn-arrow">&#8599;</span></a>
+    <a href="#contact" class="contact-btn">{{NAV_CONTACT}}</a>
+    <a class="hd-cta" data-go href="#projet" data-hd-cta="header"><span class="hd-cta-label">Lancer mon projet</span><svg class="hd-cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <button type="button" class="hd-burger" aria-expanded="false" aria-controls="hdMenu" aria-label="Ouvrir le menu"><span class="hd-burger-box" aria-hidden="true"><span></span><span></span><span></span></span></button>
   </div>
 </div>
 
+<div class="ch-dock" id="chDock">
+  <p class="ch-hint" aria-hidden="true"><span class="ch-hint-track"><span class="ch-hint-dot"></span></span>Faites défiler</p>
+  <a class="ch-skip" id="chSkip" href="#offres">Passer l'intro<span class="ch-skip-arrow" aria-hidden="true">&darr;</span></a>
+</div>
+
 <div class="slide" id="slide-1">
-  <h2 class="slide-title">{{T1_A}} <br>{{T1_B}}</h2>
+  <p class="ch-eyebrow"><span class="ch-eyebrow-dot" aria-hidden="true"></span><span><span class="ch-eyebrow-pre">Agence digitale · </span>hôtels, commerces, entrepreneurs</span></p>
+  <h1 class="slide-title">{{T1_A}} <br>{{T1_B}}</h1>
   <div class="desc-row">
     <p class="slide-desc col-1">{{LEAD_1}}</p>
   </div>
+  <div class="ch-actions">
+    <a class="ch-cta ch-cta-main" data-go href="#projet" data-ch-cta="accueil-projet"><span>Lancer mon projet</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="ch-cta ch-cta-alt" data-go href="#realisations" data-ch-cta="accueil-realisations"><span>Voir les réalisations</span></a>
+  </div>
+  <p class="ch-proof"><span class="ch-pulse" aria-hidden="true"></span>Réponse sous 2&nbsp;h en semaine</p>
 </div>
 
 <div class="slide" id="slide-2">
@@ -100,11 +111,11 @@
 
 <div class="slide" id="slide-3">
   <h2 class="slide-title">{{T3_A}} <br>{{T3_B}}</h2>
-  <ul class="benefits">
-    <li class="benefit"><span class="benefit-icon" aria-hidden="true">{{ICON_1}}</span><p>{{BENEFIT_1}}</p></li>
-    <li class="benefit"><span class="benefit-icon" aria-hidden="true">{{ICON_2}}</span><p>{{BENEFIT_2}}</p></li>
-    <li class="benefit"><span class="benefit-icon" aria-hidden="true">{{ICON_3}}</span><p>{{BENEFIT_3}}</p></li>
-    <li class="benefit"><span class="benefit-icon" aria-hidden="true">{{ICON_4}}</span><p>{{BENEFIT_4}}</p></li>
+  <ul class="benefits ch-doors">
+    <li class="benefit"><a class="ch-door" data-go href="#offres" data-ch-door="attirer"><span class="benefit-icon" aria-hidden="true">{{ICON_1}}</span><span class="ch-door-txt">{{BENEFIT_1}}</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+    <li class="benefit"><a class="ch-door" data-go href="#offres" data-ch-door="gerer"><span class="benefit-icon" aria-hidden="true">{{ICON_2}}</span><span class="ch-door-txt">{{BENEFIT_2}}</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+    <li class="benefit"><a class="ch-door" data-go href="#offres" data-ch-door="temps"><span class="benefit-icon" aria-hidden="true">{{ICON_3}}</span><span class="ch-door-txt">{{BENEFIT_3}}</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+    <li class="benefit"><a class="ch-door ch-door-help" data-go href="#projet" data-ch-door="guide"><span class="benefit-icon" aria-hidden="true">{{ICON_4}}</span><span class="ch-door-txt">{{BENEFIT_4}}</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
   </ul>
 </div>
 
@@ -112,53 +123,1196 @@
   <h2 class="slide-title">{{T4_A}} <br>{{T4_B}}</h2>
   <p class="slide-desc">{{RESULTS_LEAD}}</p>
   <dl class="figures">
-    <div class="figure"><dt><span class="figure-value" data-count="{{F1_VALUE}}" data-decimals="{{F1_DECIMALS}}">{{F1_VALUE}}</span>{{F1_SUFFIX}}</dt><dd>{{F1_LABEL}}</dd></div>
-    <div class="figure"><dt><span class="figure-value" data-count="{{F2_VALUE}}" data-decimals="{{F2_DECIMALS}}">{{F2_VALUE}}</span>{{F2_SUFFIX}}</dt><dd>{{F2_LABEL}}</dd></div>
-    <div class="figure"><dt><span class="figure-value" data-count="{{F3_VALUE}}" data-decimals="{{F3_DECIMALS}}">{{F3_VALUE}}</span>{{F3_SUFFIX}}</dt><dd>{{F3_LABEL}}</dd></div>
+    <div class="figure"><dt><span class="figure-value" aria-hidden="true" data-count="{{F1_VALUE}}" data-decimals="{{F1_DECIMALS}}">{{F1_VALUE}}</span><span class="ch-sr">{{F1_VALUE}}</span>{{F1_SUFFIX}}</dt><dd>{{F1_LABEL}}</dd></div>
+    <div class="figure"><dt><span class="figure-value" aria-hidden="true" data-count="{{F2_VALUE}}" data-decimals="{{F2_DECIMALS}}">{{F2_VALUE}}</span><span class="ch-sr">{{F2_VALUE}}</span>{{F2_SUFFIX}}</dt><dd>{{F2_LABEL}}</dd></div>
   </dl>
+  <a class="ch-more" data-go href="#realisations" data-ch-cta="preuves-realisations"><span>Voir nos réalisations</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 </div>
 
 <div class="scroll-stage" aria-hidden="true"></div>
-<div class="yx" id="yx">
-<section class="yx-band" aria-label="Secteurs accompagnés"><p class="yx-band-label">Secteurs accompagnés</p><div class="mq"><div class="mq-track" style="--mq-dur:42s"><div class="mq-set"><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 12h20M6 12V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M2 20v-4h20v4"/></svg>Hôtellerie</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h1v11M6 2v6M10 2v6M14 2c0 3-2 4-2 7s2 4 2 4v9"/></svg>Restauration</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Artisans</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>E-commerce</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Professions libérales</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>Coachs &amp; formateurs</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>Immobilier</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 2.5 5 6 5c2 0 3.5 1 4.5 2.5C11.5 6 13 5 15 5c3.5 0 5.5 3.5 3.5 7.5C16 16.65 12 21 12 21Z"/></svg>Bien-être &amp; beauté</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"/></svg>Tourisme</span><span class="metier-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>Auto-entrepreneurs</span></div></div></div></section>
-<section class="yx-sec" id="expertises"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Expertises</p><h2 class="yx-title">Tout ce dont votre activité<br>a besoin pour grandir.</h2><p class="yx-lead">Du site vitrine au logiciel sur mesure, chaque solution répond à un enjeu concret : vendre, organiser, gagner du temps.</p></div><div class="svc-grid"><article class="svc"><div class="svc-thumb"><img src="./assets/yan/services/sites-professionnels.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Sites vitrines</h3><p>Un design sur mesure, rapide sur mobile, construit pour transformer chaque visite en prise de contact.</p><div class="svc-tags"><span>Design personnalisé</span><span>Mobile-first</span><span>SEO inclus</span></div><button type="button" class="yx-link" data-sol="site-web-madagascar">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/yan/services/ecommerce-reservation.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>E-commerce & réservation</h3><p>Catalogue, panier, commande WhatsApp ou paiement en ligne : vos clients achètent sans friction.</p><div class="svc-tags"><span>Catalogue</span><span>Commande WhatsApp</span><span>Suivi des commandes</span></div><button type="button" class="yx-link" data-sol="boutique-en-ligne">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/yan/services/gestion-stocks.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Gestion des stocks</h3><p>Seuils d'alerte et prévisions par IA : vous anticipez les ruptures au lieu de les subir.</p><div class="svc-tags"><span>Seuils d'alerte</span><span>Alerte IA</span><span>Multi-produits</span></div><button type="button" class="yx-link" data-sol="orbit">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/yan/services/devis-facturation.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Devis & facturation</h3><p>Factures numérotées automatiquement, reçus scannés par IA, trésorerie suivie en temps réel.</p><div class="svc-tags"><span>Scan IA</span><span>Numérotation auto</span><span>Trésorerie</span></div><button type="button" class="yx-link" data-sol="orbit">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/yan/services/gestion-entreprise.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Gestion d'entreprise</h3><p>Clients, fournisseurs et rapports réunis dans un tableau de bord unique et lisible.</p><div class="svc-tags"><span>Clients & fournisseurs</span><span>Rapports</span></div><button type="button" class="yx-link" data-sol="orbit">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article><article class="svc"><div class="svc-thumb"><img src="./assets/yan/services/ia-automatisation.jpg" alt="" loading="lazy"></div><div class="svc-body"><h3>Automatisation & IA</h3><p>Des automatisations concrètes qui libèrent vos équipes des tâches à faible valeur.</p><div class="svc-tags"><span>Assistant IA</span><span>Workflows</span><span>Gain de temps</span></div><button type="button" class="yx-link" data-sol="automatisation">En savoir plus <span aria-hidden="true">&#8599;</span></button></div></article></div></section>
-<section class="yx-video" aria-label="Présentation vidéo"><video id="yxVideo" src="./assets/yan/presentation.mp4" autoplay muted loop playsinline preload="metadata"></video><button type="button" class="yx-mute" id="yxMute" aria-label="Activer le son">Son <span>off</span></button></section>
-<section class="yx-sec yx-full" id="realisations"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Réalisations</p><h2 class="yx-title">Ils nous confient<br>leur présence en ligne.</h2><p class="yx-lead">Hôtellerie, tourisme, e-commerce : chaque projet est mené de bout en bout, du cahier des charges à la mise en ligne.</p></div><div class="mq mq-cards"><div class="mq-track" style="--mq-dur:48s"><div class="mq-set"><article class="proj" style="background-image:url('./assets/yan/shots/maxi-market.jpg')"><div class="proj-logo"><img class="" src="./assets/yan/logos/maxi-market.png" alt="Maxi Market" loading="lazy"></div><span class="chip">E-commerce</span><h3>Maxi Market</h3><p>Courses en ligne : commande sur le site ou par WhatsApp, livraison en moins de 3 h.</p><a class="yx-link" href="https://maximarket.mg/fr" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/yan/shots/fleur-dylang.jpg')"><div class="proj-logo"><img class="" src="./assets/yan/logos/fleur-dylang.png" alt="Hôtel Fleur d'Ylang" loading="lazy"></div><span class="chip">Hôtellerie</span><h3>Hôtel Fleur d'Ylang</h3><p>Site vitrine d'un boutique-hôtel, au service d'une expérience de charme.</p><a class="yx-link" href="https://www.hotelfleurdylang-nosybe.com/home" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/yan/shots/vaovao-hotel.jpg')"><div class="proj-logo"><img class="" src="./assets/yan/logos/vaovao-hotel.png" alt="VaoVao Hotel" loading="lazy"></div><span class="chip">Hôtellerie</span><h3>VaoVao Hotel</h3><p>Hébergement familial en bord de mer : chambres et appartements présentés pour déclencher la réservation.</p><a class="yx-link" href="https://www.vaovaohotel.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/yan/shots/immersion-evasion.jpg')"><div class="proj-logo"><img class="invert" src="./assets/yan/logos/immersion-evasion.png" alt="Immersion Evasion" loading="lazy"></div><span class="chip">Agence de voyage</span><h3>Immersion Evasion</h3><p>Retraites immersives bien-être et culture, racontées avec soin.</p><a class="yx-link" href="https://www.immersion-evasion.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/yan/shots/nosy-mitsio.jpg')"><div class="proj-logo"><img class="" src="./assets/yan/logos/nosy-mitsio.png" alt="Nosy Mitsio" loading="lazy"></div><span class="chip">Tourisme</span><h3>Nosy Mitsio</h3><p>Excursions et séjours premium dans un archipel préservé, réservables en quelques clics.</p><a class="yx-link" href="https://www.nosymitsio.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/yan/shots/akonba-kite.jpg')"><div class="proj-logo"><img class="" src="./assets/yan/logos/akonba-kite.png" alt="Akomba Kite" loading="lazy"></div><span class="chip">Tourisme & sport</span><h3>Akomba Kite</h3><p>École de kitesurf certifiée IKO : cours, location et réservation en ligne.</p><a class="yx-link" href="https://www.kitesurfnosybe.com/fr" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/yan/shots/bat-store.jpg')"><div class="proj-logo"><img class="" src="./assets/yan/logos/bat-store.png" alt="Bat'Store" loading="lazy"></div><span class="chip">Quincaillerie</span><h3>Bat'Store</h3><p>Quincaillerie en ligne : outillage, plomberie et électricité livrés rapidement.</p><a class="yx-link" href="https://bat-store.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article><article class="proj" style="background-image:url('./assets/yan/shots/villa-telococo.jpg')"><div class="proj-logo"><img class="" src="./assets/yan/logos/villa-telococo.png" alt="Villa Telococo" loading="lazy"></div><span class="chip">Hôtellerie</span><h3>Villa Telococo</h3><p>Villa, appartement et bungalow autour d'une grande piscine et d'un jardin tropical, à Nosy Be.</p><a class="yx-link" href="https://villatelococo.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span></a></article></div></div></div></section>
-<section class="yx-sec" id="solutions"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Solutions</p><h2 class="yx-title">Une solution adaptée<br>à chaque activité.</h2><p class="yx-lead">Sites, logiciels, formation, automatisation : des réponses éprouvées aux enjeux concrets de chaque secteur.</p></div><div class="sol-grid" id="solGrid"></div></section>
-<section class="yx-sec yx-full" id="produits"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Nos logiciels</p><h2 class="yx-title">Des produits maison,<br>éprouvés sur le terrain.</h2><p class="yx-lead">Conçus et maintenus par YAN AGENCY, utilisés chaque jour par de vraies entreprises.</p></div><div class="mq mq-cards mq-reverse"><div class="mq-track" style="--mq-dur:40s"><div class="mq-set"><article class="prod"><div class="prod-logo"><img src="./assets/yan/logos/lemon.png" alt="Lemon" loading="lazy"></div><p class="prod-kicker">Logiciel hôtelier PMS & POS</p><p>Réservations, chambres, restaurant et facturation réunis dans une seule application, pour petits comme grands hôtels.</p><button type="button" class="yx-link" data-sol="lemon">Découvrir Lemon <span aria-hidden="true">&#8599;</span></button></article><article class="prod"><div class="prod-logo"><img src="./assets/yan/logos/orbit.png" alt="Orbit" loading="lazy"></div><p class="prod-kicker">Caisse intelligente</p><p>Caisse, stock, comptabilité, RH et CRM pilotés par l'IA, pensés pour les commerces et les PME.</p><button type="button" class="yx-link" data-sol="orbit">Découvrir Orbit <span aria-hidden="true">&#8599;</span></button></article><article class="prod"><div class="prod-logo"><img src="./assets/yan/logos/mahay-ia.png" alt="Mahay IA" loading="lazy"></div><p class="prod-kicker">Formation à l'IA</p><p>123 leçons en français, sans jargon, pour maîtriser l'intelligence artificielle au quotidien.</p><button type="button" class="yx-link" data-sol="mahay-ia">Découvrir Mahay IA <span aria-hidden="true">&#8599;</span></button></article><article class="prod"><div class="prod-logo"><img src="./assets/yan/logos/jarvis.png" alt="Jarvis" loading="lazy"></div><p class="prod-kicker">Employé IA</p><p>Traite vos e-mails, relance vos clients et gère l'administratif 24 h/24, connecté à vos outils.</p><button type="button" class="yx-link" data-sol="jarvis">Découvrir Jarvis <span aria-hidden="true">&#8599;</span></button></article><article class="prod"><div class="prod-logo"><img src="./assets/yan/logos/tany3d.png" alt="Tany 3D" loading="lazy"></div><p class="prod-kicker">Visualisation 3D</p><p>Visualisation architecturale : vos plans 2D deviennent des visites 3D immersives en 48 h.</p><a class="yx-link" href="https://tany3d.web.app" target="_blank" rel="noopener">Découvrir Tany 3D <span aria-hidden="true">&#8599;</span></a></article></div></div></div></section>
-<section class="yx-sec" id="engagements"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Engagements</p><h2 class="yx-title">Une technologie soignée,<br>simple à utiliser.</h2></div><ul class="eng"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Design réellement sur mesure</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sites rapides sur mobile</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Livraison en 2 semaines maximum</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Accompagnement après le lancement</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Communication claire, sans jargon</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Solutions évolutives dans le temps</li></ul></section>
-<section class="yx-sec" id="methode"><div class="yx-head"><p class="yx-eyebrow"><span class="eyebrow-dot"></span>Méthode</p><h2 class="yx-title">Une méthode claire,<br>sans mauvaise surprise.</h2></div><ol class="steps"><li class="step"><span class="step-num">01</span><h3>Nous écoutons votre projet</h3><p>Un premier échange pour comprendre votre activité, vos objectifs et votre budget. Vous repartez avec une vision claire.</p></li><li class="step"><span class="step-num">02</span><h3>Nous cadrons la solution</h3><p>Structure, design et fonctionnalités sont définis et validés avec vous avant la moindre ligne de code.</p></li><li class="step"><span class="step-num">03</span><h3>Nous livrons en 2 semaines</h3><p>Développement, tests et mise en ligne dans le délai annoncé, puis un accompagnement pour bien démarrer.</p></li></ol></section>
-<section class="yx-cta"><div class="yx-cta-inner"><h2>Votre projet mérite<br>un partenaire fiable.</h2><div class="yx-cta-actions"><a class="yx-btn yx-btn-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Écrire sur WhatsApp</a><a class="yx-btn yx-btn-ghost" href="#contact" data-go="contact">Envoyer une demande</a></div></div></section>
-</div>
-<section class="contact" id="contact" aria-labelledby="contact-title">
-  <div class="contact-inner">
-    <div class="contact-intro">
-      <p class="contact-eyebrow"><span class="eyebrow-dot"></span>{{NAV_CONTACT}} / 05</p>
-      <h2 class="contact-title" id="contact-title"><span class="line"><span class="line-inner">{{CT_A}}</span></span><span class="line muted"><span class="line-inner">{{CT_B}}</span></span></h2>
-      <p class="contact-lead">{{CONTACT_LEAD}}</p>
-      <a class="contact-mail" href="mailto:{{EMAIL}}">{{EMAIL}} <span class="arrow">&#8599;</span></a>
-      <a class="yx-btn yx-btn-wa contact-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Écrire sur WhatsApp</a>
-      <dl class="contact-facts"><div><dt>Intervention</dt><dd>International, à distance</dd></div><div><dt>Réponse</dt><dd>Sous 2 h en semaine</dd></div><div><dt>Langues</dt><dd>Français · English</dd></div></dl>
+<div class="yx" id="yx" role="main">
+<section class="yx-sec of" id="offres" aria-labelledby="of-title" data-door="attirer">
+  <div class="yx-head of-head">
+    <p class="yx-eyebrow"><span class="eyebrow-dot"></span>Offres</p>
+    <h2 class="yx-title" id="of-title">Que voulez-vous améliorer<br>en premier&nbsp;?</h2>
+    <p class="yx-lead">Choisissez une priorité&nbsp;: vous voyez aussitôt les solutions qui y répondent, et par où commencer.</p>
+  </div>
+
+  <div class="of-tabs" role="tablist" aria-label="Votre priorité">
+    <span class="of-glider" aria-hidden="true"></span>
+    <button type="button" class="of-tab" role="tab" id="of-tab-attirer" aria-controls="of-panel-attirer" aria-selected="true" tabindex="0" data-door="attirer">
+      <span class="of-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4v7a3 3 0 0 0 6 0V4h4v7a7 7 0 0 1-14 0z"/><path d="M5 8h4M15 8h4"/></svg></span>
+      <span class="of-tab-txt"><span class="of-tab-name">Attirer des clients</span><span class="of-tab-hint">Sites vitrines et boutiques</span></span>
+    </button>
+    <button type="button" class="of-tab" role="tab" id="of-tab-connaitre" aria-controls="of-panel-connaitre" aria-selected="false" tabindex="-1" data-door="connaitre">
+      <span class="of-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
+      <span class="of-tab-txt"><span class="of-tab-name">Se faire connaître</span><span class="of-tab-hint">Réseaux, publicité, e-mails</span></span>
+    </button>
+    <button type="button" class="of-tab" role="tab" id="of-tab-gerer" aria-controls="of-panel-gerer" aria-selected="false" tabindex="-1" data-door="gerer">
+      <span class="of-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></svg></span>
+      <span class="of-tab-txt"><span class="of-tab-name">Gérer sans prise de tête</span><span class="of-tab-hint">Logiciels de gestion</span></span>
+    </button>
+    <button type="button" class="of-tab" role="tab" id="of-tab-temps" aria-controls="of-panel-temps" aria-selected="false" tabindex="-1" data-door="temps">
+      <span class="of-tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg></span>
+      <span class="of-tab-txt"><span class="of-tab-name">Gagner du temps</span><span class="of-tab-hint">IA et automatisations</span></span>
+    </button>
+  </div>
+
+  <div class="of-panels">
+
+    <!-- Porte 1 : Attirer des clients -->
+    <div class="of-panel" role="tabpanel" id="of-panel-attirer" aria-labelledby="of-tab-attirer">
+      <p class="of-promise">Être trouvé, inspirer confiance, recevoir des demandes&nbsp;: votre présence en ligne travaille pour vous, même quand vous êtes occupé.</p>
+      <ul class="of-grid of-grid-3" role="list">
+        <li class="of-item" style="--i:0">
+          <article class="of-card">
+            <div class="of-media"><img src="./assets/offres-site-vitrine.svg" alt="" width="740" height="336" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Site web</p>
+              <h3 class="of-name">Site vitrine</h3>
+              <p class="of-benefit">Un site à votre image qui donne envie de vous appeler, de vous écrire ou de commander.</p>
+              <ul class="of-points" role="list"><li>Sur mesure</li><li>Pensé pour le mobile</li><li>Référencement inclus</li></ul>
+              <button type="button" class="of-more" data-sol="site-web-madagascar">Voir ce que ça change<span class="of-sr">&nbsp;: site vitrine</span> <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+        <li class="of-item" style="--i:1">
+          <article class="of-card">
+            <div class="of-media"><img src="./assets/offres-site-hotel.svg" alt="" width="740" height="336" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Hôtels et hébergements</p>
+              <h3 class="of-name">Site hôtelier</h3>
+              <p class="of-benefit">Des chambres qui donnent envie et un chemin direct jusqu'à la réservation.</p>
+              <ul class="of-points" role="list"><li>Galeries de chambres</li><li>Contact WhatsApp</li><li>Évolutif avec Lemon</li></ul>
+              <button type="button" class="of-more" data-sol="site-hotel">Voir ce que vos clients verront<span class="of-sr">&nbsp;: site hôtelier</span> <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+        <li class="of-item" style="--i:2">
+          <article class="of-card">
+            <div class="of-media"><img src="./assets/offres-boutique.svg" alt="" width="740" height="336" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Commerce</p>
+              <h3 class="of-name">Boutique en ligne</h3>
+              <p class="of-benefit">Vos produits commandés en quelques clics, sur le site ou par WhatsApp, et chaque commande suivie au même endroit.</p>
+              <ul class="of-points" role="list"><li>Commande WhatsApp</li><li>Catalogue structuré</li><li>Délais de livraison affichés</li></ul>
+              <button type="button" class="of-more" data-sol="boutique-en-ligne">Voir comment vous vendrez<span class="of-sr">&nbsp;: boutique en ligne</span> <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+      </ul>
+      <div class="of-cta">
+        <div class="of-cta-txt">
+          <p class="of-cta-title">Votre vitrine en ligne commence ici.</p>
+          <p class="of-cta-sub">Dites-nous ce que vous proposez et à qui&nbsp;: nous vous orientons vers la bonne solution.</p>
+        </div>
+        <div class="of-cta-actions">
+          <a class="yx-btn of-go" href="#projet" data-go data-door="attirer">Lancer mon projet <span class="of-arrow" aria-hidden="true">&#8594;</span></a>
+          <a class="yx-link of-alt" href="#realisations" data-go>Voir des sites en ligne</a>
+        </div>
+      </div>
+      <p class="of-other"><span class="of-other-label">Autre priorité&nbsp;?</span> <button type="button" class="of-switch" data-door="connaitre">Se faire connaître</button> <button type="button" class="of-switch" data-door="gerer">Gérer sans prise de tête</button> <button type="button" class="of-switch" data-door="temps">Gagner du temps</button></p>
     </div>
-    <form class="contact-card" id="contact-form" data-email="{{EMAIL}}">
-      <div class="card-head"><span>{{FORM_TITLE}}</span><span class="arrow">&#8599;</span></div>
-      <div class="field-grid">
-        <label class="field"><span class="field-label">{{F_NAME}} <em>*</em></span><input type="text" name="name" placeholder="{{F_NAME_PLACEHOLDER}}" autocomplete="name" required></label>
-        <label class="field"><span class="field-label">{{F_EMAIL}} <em>*</em></span><input type="email" name="email" placeholder="{{F_EMAIL_PLACEHOLDER}}" autocomplete="email" required></label>
-        <label class="field field-wide"><span class="field-label">{{F_COMPANY}} <small>{{F_OPTIONAL}}</small></span><input type="text" name="company" placeholder="{{F_COMPANY_PLACEHOLDER}}" autocomplete="organization"></label>
-        <label class="field field-wide"><span class="field-label">{{F_PROJECT}} <em>*</em></span><textarea name="project" rows="4" placeholder="{{F_PROJECT_PLACEHOLDER}}" required></textarea></label>
+
+    <!-- Porte 2 : Se faire connaître (marketing) -->
+    <div class="of-panel" role="tabpanel" id="of-panel-connaitre" aria-labelledby="of-tab-connaitre" hidden>
+      <p class="of-promise">Un beau site ne suffit pas s'il reste inconnu&nbsp;: nous faisons parler de vous là où vos clients passent leur temps.</p>
+      <ul class="of-grid of-grid-3" role="list">
+        <li class="of-item" style="--i:0">
+          <article class="of-card">
+            <div class="of-media"><img src="./assets/offres-reseaux.svg" alt="" width="740" height="336" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Réseaux sociaux</p>
+              <h3 class="of-name">Gestion des réseaux sociaux</h3>
+              <p class="of-benefit">Vos pages Facebook, Instagram ou TikTok animées avec régularité, pour rester présent dans l'esprit de vos clients.</p>
+              <ul class="of-points" role="list"><li>Calendrier de publications</li><li>Visuels et textes</li><li>Réponses aux messages</li></ul>
+              <button type="button" class="of-more" data-sol="reseaux-sociaux">Voir comment nous animons vos pages<span class="of-sr">&nbsp;: gestion des réseaux sociaux</span> <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+        <li class="of-item" style="--i:1">
+          <article class="of-card">
+            <div class="of-media"><img src="./assets/offres-publicite.svg" alt="" width="740" height="336" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Publicité en ligne</p>
+              <h3 class="of-name">Campagnes publicitaires</h3>
+              <p class="of-benefit">Des annonces ciblées sur les réseaux sociaux et Google, pour toucher les bonnes personnes au bon moment.</p>
+              <ul class="of-points" role="list"><li>Ciblage précis</li><li>Budget maîtrisé</li><li>Résultats suivis</li></ul>
+              <button type="button" class="of-more" data-sol="publicite">Voir comment nous ciblons<span class="of-sr">&nbsp;: campagnes publicitaires</span> <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+        <li class="of-item" style="--i:2">
+          <article class="of-card">
+            <div class="of-media"><img src="./assets/offres-emailing.svg" alt="" width="740" height="336" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">E-mails marketing</p>
+              <h3 class="of-name">E-mails qui font revenir</h3>
+              <p class="of-benefit">Newsletters, offres et relances envoyées au bon moment&nbsp;: vos anciens clients reviennent, vos prospects passent à l'action.</p>
+              <ul class="of-points" role="list"><li>Newsletters</li><li>Relances automatiques</li><li>Fichier clients valorisé</li></ul>
+              <button type="button" class="of-more" data-sol="emailing">Voir ce que vos e-mails peuvent faire<span class="of-sr">&nbsp;: e-mails qui font revenir</span> <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+      </ul>
+      <div class="of-cta">
+        <div class="of-cta-txt">
+          <p class="of-cta-title">Vous avez déjà un site, mais pas assez de clients&nbsp;?</p>
+          <p class="of-cta-sub">Parlons de vos réseaux et de vos campagnes&nbsp;: nous vous proposons un plan d'action simple, adapté à votre budget.</p>
+        </div>
+        <div class="of-cta-actions">
+          <a class="yx-btn of-go" href="#projet" data-go data-door="connaitre">Lancer mon projet <span class="of-arrow" aria-hidden="true">&#8594;</span></a>
+          <a class="yx-link of-alt" href="#realisations" data-go>Voir nos réalisations</a>
+        </div>
       </div>
-      <div class="card-foot">
-        <p class="card-note">{{FORM_NOTE}}</p>
-        <button type="submit" class="pill-btn"><span class="btn-label">{{FORM_BUTTON}}</span> <span class="arrow">&#8599;</span></button>
+      <p class="of-other"><span class="of-other-label">Autre priorité&nbsp;?</span> <button type="button" class="of-switch" data-door="attirer">Attirer des clients</button> <button type="button" class="of-switch" data-door="gerer">Gérer sans prise de tête</button> <button type="button" class="of-switch" data-door="temps">Gagner du temps</button></p>
+    </div>
+
+    <!-- Porte 2 : Gérer sans prise de tête -->
+    <div class="of-panel" role="tabpanel" id="of-panel-gerer" aria-labelledby="of-tab-gerer" hidden>
+      <p class="of-promise">Réservations, caisse, stock et factures au même endroit&nbsp;: vous savez où vous en êtes, à tout moment, sans jongler entre les outils.</p>
+      <ul class="of-grid of-grid-2" role="list">
+        <li class="of-item" style="--i:0">
+          <article class="of-card">
+            <div class="of-media of-logo" style="--of-tint: 168, 220, 40"><img src="./assets/lemon.png" alt="" width="485" height="148" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Hôtels et restaurants</p>
+              <h3 class="of-name">Lemon</h3>
+              <p class="of-benefit">Réservations, chambres, restaurant et factures dans une seule application, synchronisée avec Booking.com et Expedia.</p>
+              <ul class="of-points" role="list"><li>iOS, Android, Web, Windows</li><li>Assistante IA Yara</li><li>Caisse du restaurant</li></ul>
+              <button type="button" class="of-more" data-sol="lemon">Voir tout ce que Lemon gère <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+        <li class="of-item" style="--i:1">
+          <article class="of-card">
+            <div class="of-media of-logo" style="--of-tint: 96, 224, 120"><img src="./assets/offres-orbit.png" alt="" width="440" height="158" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Commerces et PME</p>
+              <h3 class="of-name">Orbit</h3>
+              <p class="of-benefit">Votre caisse, votre stock et vos comptes au même endroit, avec une IA qui répond à vos questions.</p>
+              <ul class="of-points" role="list"><li>Caisse rapide</li><li>Alerte avant rupture</li><li>Factures scannées</li></ul>
+              <button type="button" class="of-more" data-sol="orbit">Voir ce qu'Orbit fait pour vous <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+      </ul>
+      <div class="of-cta">
+        <div class="of-cta-txt">
+          <p class="of-cta-title">Votre gestion mérite mieux qu'un tableur.</p>
+          <p class="of-cta-sub">Décrivez votre organisation&nbsp;: nous vous montrons ce qui peut se simplifier.</p>
+        </div>
+        <div class="of-cta-actions">
+          <a class="yx-btn of-go" href="#projet" data-go data-door="gerer">Lancer mon projet <span class="of-arrow" aria-hidden="true">&#8594;</span></a>
+          <a class="yx-link of-alt" href="#methode" data-go>Voir comment se passe un projet</a>
+        </div>
       </div>
+      <p class="of-other"><span class="of-other-label">Autre priorité&nbsp;?</span> <button type="button" class="of-switch" data-door="attirer">Attirer des clients</button> <button type="button" class="of-switch" data-door="temps">Gagner du temps</button></p>
+    </div>
+
+    <!-- Porte 3 : Gagner du temps -->
+    <div class="of-panel" role="tabpanel" id="of-panel-temps" aria-labelledby="of-tab-temps" hidden>
+      <p class="of-promise">Confiez les tâches répétitives à l'IA et gardez votre énergie pour vos clients.</p>
+      <ul class="of-grid of-grid-3" role="list">
+        <li class="of-item" style="--i:0">
+          <article class="of-card">
+            <div class="of-media of-logo" style="--of-tint: 95, 227, 236"><img src="./assets/jarvis.png" alt="" width="471" height="86" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Employé IA</p>
+              <h3 class="of-name">Jarvis</h3>
+              <p class="of-benefit">Il trie vos e-mails, relance vos clients et avance sur l'administratif. Vous validez avant chaque envoi.</p>
+              <ul class="of-points" role="list"><li>Gmail, Drive, WhatsApp</li><li>Mémoire de votre activité</li><li>Vos données à part</li></ul>
+              <button type="button" class="of-more" data-sol="jarvis">Voir ce que Jarvis prend en charge <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+        <li class="of-item" style="--i:1">
+          <article class="of-card">
+            <div class="of-media"><img src="./assets/services/ia-automatisation.jpg" alt="" width="740" height="336" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Sur mesure</p>
+              <h3 class="of-name">Automatisation IA</h3>
+              <p class="of-benefit">Vos outils se parlent enfin&nbsp;: relances, documents et alertes partent sans ressaisie.</p>
+              <ul class="of-points" role="list"><li>WhatsApp et Gmail</li><li>Tableurs</li><li>Plateformes de réservation</li></ul>
+              <button type="button" class="of-more" data-sol="automatisation">Voir ce qui peut tourner seul<span class="of-sr">&nbsp;: automatisation IA</span> <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+        <li class="of-item" style="--i:2">
+          <article class="of-card">
+            <div class="of-media of-logo" style="--of-tint: 255, 79, 109"><img src="./assets/offres-mahay-ia.png" alt="" width="480" height="129" loading="lazy" decoding="async"></div>
+            <div class="of-body">
+              <p class="of-kicker">Formation</p>
+              <h3 class="of-name">Mahay IA</h3>
+              <p class="of-benefit">Apprenez à utiliser l'IA dans votre métier, à votre rythme et sans jargon.</p>
+              <ul class="of-points" role="list"><li>123 leçons</li><li>15 modules</li><li>Accès à vie</li></ul>
+              <button type="button" class="of-more" data-sol="mahay-ia">Voir le programme<span class="of-sr">&nbsp;: Mahay IA</span> <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
+            </div>
+          </article>
+        </li>
+      </ul>
+      <div class="of-cta">
+        <div class="of-cta-txt">
+          <p class="of-cta-title">Quelles tâches vous prennent le plus de temps&nbsp;?</p>
+          <p class="of-cta-sub">Commençons par celles-là&nbsp;: décrivez-les, nous vous indiquons les premières à automatiser.</p>
+        </div>
+        <div class="of-cta-actions">
+          <a class="yx-btn of-go" href="#projet" data-go data-door="temps">Lancer mon projet <span class="of-arrow" aria-hidden="true">&#8594;</span></a>
+          <a class="yx-link of-alt" href="#calculateur" data-go>Estimer le temps gagné</a>
+        </div>
+      </div>
+      <p class="of-other"><span class="of-other-label">Autre priorité&nbsp;?</span> <button type="button" class="of-switch" data-door="attirer">Attirer des clients</button> <button type="button" class="of-switch" data-door="connaitre">Se faire connaître</button> <button type="button" class="of-switch" data-door="gerer">Gérer sans prise de tête</button></p>
+    </div>
+
+  </div>
+</section>
+<section class="yx-sec rz" id="realisations" aria-labelledby="rz-title">
+  <div class="yx-head">
+    <p class="yx-eyebrow"><span class="eyebrow-dot"></span>Réalisations</p>
+    <h2 class="yx-title" id="rz-title">Ils ont franchi le pas.<br>Voyez le résultat.</h2>
+    <p class="yx-lead">Leurs sites sont en ligne, nos logiciels tournent chaque jour. Ouvrez-les, testez-les&nbsp;: c'est exactement ce que vos futurs clients feront avec le vôtre.</p>
+  </div>
+
+  <div class="rz-filters" role="group" aria-labelledby="rz-filter-label" hidden>
+    <p class="rz-filter-label" id="rz-filter-label">Montrez-moi des projets comme le mien</p>
+    <div class="rz-pills">
+      <button type="button" class="rz-pill" data-filter="tous" data-label="tous secteurs confondus" aria-pressed="true">Tous <span class="rz-count" aria-hidden="true">13</span><span class="rz-sr rz-count-sr">, 13 projets</span></button>
+      <button type="button" class="rz-pill" data-filter="hotellerie" data-label="en hôtellerie" aria-pressed="false"><span class="rz-dot" aria-hidden="true"></span>Hôtellerie <span class="rz-count" aria-hidden="true">3</span><span class="rz-sr rz-count-sr">, 3 projets</span></button>
+      <button type="button" class="rz-pill" data-filter="tourisme" data-label="en tourisme et loisirs" aria-pressed="false"><span class="rz-dot" aria-hidden="true"></span>Tourisme &amp; loisirs <span class="rz-count" aria-hidden="true">3</span><span class="rz-sr rz-count-sr">, 3 projets</span></button>
+      <button type="button" class="rz-pill" data-filter="commerce" data-label="en commerce en ligne" aria-pressed="false"><span class="rz-dot" aria-hidden="true"></span>Commerce en ligne <span class="rz-count" aria-hidden="true">2</span><span class="rz-sr rz-count-sr">, 2 projets</span></button>
+      <button type="button" class="rz-pill" data-filter="logiciels" data-label="parmi nos logiciels" aria-pressed="false"><span class="rz-dot" aria-hidden="true"></span>Nos logiciels <span class="rz-count" aria-hidden="true">5</span><span class="rz-sr rz-count-sr">, 5 projets</span></button>
+    </div>
+    <p class="rz-sr" role="status" aria-live="polite" aria-atomic="true" id="rz-status"></p>
+  </div>
+
+  <ul class="rz-grid" id="rz-grid" role="list">
+    <li class="rz-item" data-cat="commerce" data-slug="maxi-market">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>maximarket.mg</span></div>
+          <div class="rz-view"><img src="./assets/shots/maxi-market.jpg" alt="Page d'accueil du site Maxi Market" width="900" height="523" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img src="./assets/realisations-maxi-market.png" alt="" width="360" height="48" loading="lazy" decoding="async"></span>
+          <span class="chip">Commerce en ligne</span>
+          <h3 class="rz-name">Maxi Market</h3>
+          <p class="rz-result">Ses clients font leurs courses en ligne, commandent sur le site ou par WhatsApp, et sont livrés en moins de 3&nbsp;h.</p>
+          <a class="yx-link rz-link" href="https://maximarket.mg/fr" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="rz-sr"> Maxi Market (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="hotellerie" data-slug="fleur-dylang">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>hotelfleurdylang-nosybe.com</span></div>
+          <div class="rz-view"><img src="./assets/shots/fleur-dylang.jpg" alt="Page d'accueil du site de l'Hôtel Fleur d'Ylang" width="900" height="518" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img class="rz-on-dark" src="./assets/realisations-fleur-dylang.png" alt="" width="360" height="67" loading="lazy" decoding="async"><img class="rz-on-light" src="./assets/realisations-fleur-dylang-clair.png" alt="" width="360" height="67" loading="lazy" decoding="async"></span>
+          <span class="chip">Hôtellerie</span>
+          <h3 class="rz-name">Hôtel Fleur d'Ylang</h3>
+          <p class="rz-result">Un boutique-hôtel qui fait ressentir son ambiance dès la première page, avant même l'arrivée de ses hôtes.</p>
+          <a class="yx-link rz-link" href="https://www.hotelfleurdylang-nosybe.com/home" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="rz-sr"> de l'Hôtel Fleur d'Ylang (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="tourisme" data-slug="nosy-mitsio">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>nosymitsio.com</span></div>
+          <div class="rz-view"><img src="./assets/shots/nosy-mitsio.jpg" alt="Page d'accueil du site Nosy Mitsio" width="900" height="522" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img src="./assets/realisations-nosy-mitsio.png" alt="" width="360" height="66" loading="lazy" decoding="async"></span>
+          <span class="chip">Tourisme &amp; loisirs</span>
+          <h3 class="rz-name">Nosy Mitsio</h3>
+          <p class="rz-result">Excursions et séjours premium dans un archipel, présentés pour faire rêver les voyageurs bien avant le départ.</p>
+          <a class="yx-link rz-link" href="https://www.nosymitsio.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="rz-sr"> Nosy Mitsio (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="hotellerie" data-slug="vaovao-hotel">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>vaovaohotel.com</span></div>
+          <div class="rz-view"><img src="./assets/shots/vaovao-hotel.jpg" alt="Page d'accueil du site VaoVao Hotel" width="900" height="518" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img class="rz-on-dark" src="./assets/realisations-vaovao-hotel-sombre.png" alt="" width="360" height="100" loading="lazy" decoding="async"><img class="rz-on-light" src="./assets/realisations-vaovao-hotel.png" alt="" width="360" height="100" loading="lazy" decoding="async"></span>
+          <span class="chip">Hôtellerie</span>
+          <h3 class="rz-name">VaoVao Hotel</h3>
+          <p class="rz-result">Un hébergement familial en bord de mer, présenté pour que les familles s'y projettent avant même de réserver.</p>
+          <a class="yx-link rz-link" href="https://www.vaovaohotel.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="rz-sr"> VaoVao Hotel (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="tourisme" data-slug="akonba-kite">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>kitesurfnosybe.com</span></div>
+          <div class="rz-view"><img src="./assets/shots/akonba-kite.jpg" alt="Page d'accueil du site Akomba Kite" width="900" height="521" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo rz-logo-sq"><img class="rz-on-dark" src="./assets/realisations-akonba-kite.png" alt="" width="156" height="112" loading="lazy" decoding="async"><img class="rz-on-light" src="./assets/realisations-akonba-kite-clair.png" alt="" width="156" height="112" loading="lazy" decoding="async"></span>
+          <span class="chip">Tourisme &amp; loisirs</span>
+          <h3 class="rz-name">Akomba Kite</h3>
+          <p class="rz-result">École de kitesurf certifiée IKO&nbsp;: ses élèves découvrent les cours, louent le matériel et réservent en ligne.</p>
+          <a class="yx-link rz-link" href="https://www.kitesurfnosybe.com/fr" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="rz-sr"> Akomba Kite (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="commerce" data-slug="bat-store">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>bat-store.com</span></div>
+          <div class="rz-view"><img src="./assets/shots/bat-store.jpg" alt="Page d'accueil du site Bat'Store" width="900" height="519" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img src="./assets/realisations-bat-store.png" alt="" width="293" height="112" loading="lazy" decoding="async"></span>
+          <span class="chip">Commerce en ligne</span>
+          <h3 class="rz-name">Bat'Store</h3>
+          <p class="rz-result">Une quincaillerie en ligne&nbsp;: ses clients commandent leur matériel sans avoir à se déplacer.</p>
+          <a class="yx-link rz-link" href="https://bat-store.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="rz-sr"> Bat'Store (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="hotellerie" data-slug="villa-telococo">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>villatelococo.com</span></div>
+          <div class="rz-view"><img src="./assets/shots/villa-telococo.jpg" alt="Page d'accueil du site Villa Telococo" width="900" height="522" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img class="rz-on-dark" src="./assets/realisations-villa-telococo-sombre.png" alt="" width="360" height="97" loading="lazy" decoding="async"><img class="rz-on-light" src="./assets/realisations-villa-telococo.png" alt="" width="360" height="97" loading="lazy" decoding="async"></span>
+          <span class="chip">Hôtellerie</span>
+          <h3 class="rz-name">Villa Telococo</h3>
+          <p class="rz-result">Villa, appartement et bungalow à Nosy Be&nbsp;: chaque logement est mis en valeur pour que les voyageurs choisissent le leur.</p>
+          <a class="yx-link rz-link" href="https://villatelococo.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="rz-sr"> Villa Telococo (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="tourisme" data-slug="immersion-evasion">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>immersion-evasion.com</span></div>
+          <div class="rz-view"><img src="./assets/shots/immersion-evasion.jpg" alt="Page d'accueil du site Immersion Evasion" width="900" height="517" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo rz-logo-sq"><img class="rz-invert" src="./assets/realisations-immersion-evasion.png" alt="" width="147" height="112" loading="lazy" decoding="async"></span>
+          <span class="chip">Tourisme &amp; loisirs</span>
+          <h3 class="rz-name">Immersion Evasion</h3>
+          <p class="rz-result">Une agence de voyage dont les retraites immersives, bien-être et culture, sont racontées pour donner envie de partir.</p>
+          <a class="yx-link rz-link" href="https://www.immersion-evasion.com" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="rz-sr"> Immersion Evasion (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="logiciels" data-slug="lemon">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>lemon-hotel-site.web.app</span></div>
+          <div class="rz-view"><img src="./assets/shots/lemon.jpg" alt="Page d'accueil du site Lemon" width="900" height="519" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img src="./assets/lemon.png" alt="" width="485" height="148" loading="lazy" decoding="async"></span>
+          <span class="chip">Logiciel maison</span>
+          <h3 class="rz-name">Lemon</h3>
+          <p class="rz-result">Le logiciel de gestion hôtelière&nbsp;: réservations, chambres, restaurant et facturation réunis dans une seule application.</p>
+          <a class="yx-link rz-link" href="https://lemon-hotel-site.web.app" target="_blank" rel="noopener">Découvrir Lemon <span aria-hidden="true">&#8599;</span><span class="rz-sr"> (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="logiciels" data-slug="orbit">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>orbit-ia-site.web.app</span></div>
+          <div class="rz-view"><img src="./assets/shots/orbit.jpg" alt="Page d'accueil du site Orbit" width="900" height="519" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img src="./assets/offres-orbit.png" alt="" width="440" height="158" loading="lazy" decoding="async"></span>
+          <span class="chip">Logiciel maison</span>
+          <h3 class="rz-name">Orbit</h3>
+          <p class="rz-result">La caisse intelligente des commerces et PME&nbsp;: stock, comptabilité, personnel et clients pilotés par l'IA.</p>
+          <a class="yx-link rz-link" href="https://orbit-ia-site.web.app" target="_blank" rel="noopener">Découvrir Orbit <span aria-hidden="true">&#8599;</span><span class="rz-sr"> (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="logiciels" data-slug="jarvis">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>jarvis-ios.web.app</span></div>
+          <div class="rz-view"><img src="./assets/shots/jarvis.jpg" alt="Page d'accueil du site Jarvis" width="900" height="519" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img src="./assets/jarvis.png" alt="" width="471" height="86" loading="lazy" decoding="async"></span>
+          <span class="chip">Logiciel maison</span>
+          <h3 class="rz-name">Jarvis</h3>
+          <p class="rz-result">Un employé IA qui trie vos e-mails, relance vos clients et gère l'administratif, jour et nuit.</p>
+          <a class="yx-link rz-link" href="https://jarvis-ios.web.app" target="_blank" rel="noopener">Découvrir Jarvis <span aria-hidden="true">&#8599;</span><span class="rz-sr"> (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="logiciels" data-slug="tany3d">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>tany3d.web.app</span></div>
+          <div class="rz-view"><img src="./assets/shots/tany3d.jpg" alt="Page d'accueil du site Tany 3D" width="900" height="519" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img src="./assets/tany3d-light.png" alt="" width="193" height="150" loading="lazy" decoding="async"></span>
+          <span class="chip">Logiciel maison</span>
+          <h3 class="rz-name">Tany 3D</h3>
+          <p class="rz-result">Vos plans 2D deviennent des visites 3D immersives en 48&nbsp;h, pour vendre un projet avant le premier coup de pelle.</p>
+          <a class="yx-link rz-link" href="https://tany3d.web.app" target="_blank" rel="noopener">Découvrir Tany 3D <span aria-hidden="true">&#8599;</span><span class="rz-sr"> (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+    <li class="rz-item" data-cat="logiciels" data-slug="mahay-ia">
+      <article class="rz-card">
+        <div class="rz-shot">
+          <div class="rz-bar" aria-hidden="true"><i></i><i></i><i></i><span>mahay-ia.app</span></div>
+          <div class="rz-view"><img src="./assets/shots/mahay-ia.jpg" alt="Page d'accueil du site Mahay IA" width="900" height="519" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="rz-body">
+          <span class="rz-logo"><img src="./assets/offres-mahay-ia.png" alt="" width="480" height="129" loading="lazy" decoding="async"></span>
+          <span class="chip">Logiciel maison</span>
+          <h3 class="rz-name">Mahay IA</h3>
+          <p class="rz-result">La formation à l'IA en français&nbsp;: 123 leçons en 15 modules, sans jargon, pour l'utiliser au quotidien.</p>
+          <a class="yx-link rz-link" href="https://mahay-ia--mahay-ia.us-central1.hosted.app" target="_blank" rel="noopener">Découvrir Mahay IA <span aria-hidden="true">&#8599;</span><span class="rz-sr"> (nouvel onglet)</span></a>
+        </div>
+      </article>
+    </li>
+  </ul>
+
+  <div class="rz-quotes" aria-labelledby="rz-quotes-title" hidden>
+    <h3 class="rz-quotes-title" id="rz-quotes-title">Ce qu'ils en disent</h3>
+    <ul class="rz-quotes-list" role="list"></ul>
+  </div>
+
+  <div class="rz-more">
+    <div class="rz-more-text">
+      <h3 class="rz-more-title">Votre secteur n'est pas dans la liste&nbsp;?</h3>
+      <p class="rz-more-lead">Nous accompagnons aussi&nbsp;:</p>
+      <ul class="rz-sectors" role="list">
+        <li>Restauration</li>
+        <li>Artisans</li>
+        <li>Professions libérales</li>
+        <li>Coachs et formateurs</li>
+        <li>Immobilier</li>
+        <li>Bien-être et beauté</li>
+        <li>Auto-entrepreneurs</li>
+      </ul>
+    </div>
+    <a class="yx-btn rz-btn" href="#projet" data-go data-rz-cta>Lancer mon projet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+<section class="yx-sec calc-sec" id="calculateur" aria-labelledby="calc-title">
+  <div class="yx-head">
+    <p class="yx-eyebrow"><span class="eyebrow-dot"></span>Calculateur de temps gagné</p>
+    <h2 class="yx-title" id="calc-title">Combien de temps l'IA <br class="calc-br">peut vous rendre&nbsp;?</h2>
+    <p class="yx-lead">Trois réglages suffisent. Voyez en direct ce que vos tâches répétitives vous coûtent chaque mois, en heures comme en argent.</p>
+  </div>
+
+  <div class="calc-grid">
+    <div class="calc-panel" id="calc-panel" role="group" aria-label="Vos réglages">
+      <a class="calc-mini" href="#calc-result" data-go>
+        <span class="calc-mini-txt"><span class="calc-live" aria-hidden="true"></span><span class="calc-mini-val">&asymp;&nbsp;<b data-calc="mini">10</b>&nbsp;h par mois rendues</span></span>
+        <span class="calc-mini-go"><span class="calc-mini-go-txt">Voir le détail</span> <span aria-hidden="true">&#8595;</span></span>
+      </a>
+
+      <div class="calc-step">
+        <h3 class="calc-step-title"><span class="calc-num" aria-hidden="true">1</span>Vos tâches répétitives</h3>
+        <fieldset class="calc-tasks">
+          <legend class="calc-label">Cochez ce qui vous prend du temps chaque semaine</legend>
+          <div class="calc-chips">
+            <label class="calc-chip"><input type="checkbox" value="e-mails" data-h="3" checked><span>E-mails<small>+3&nbsp;h</small></span></label>
+            <label class="calc-chip"><input type="checkbox" value="relances clients" data-h="2" checked><span>Relances clients<small>+2&nbsp;h</small></span></label>
+            <label class="calc-chip"><input type="checkbox" value="factures" data-h="3" checked><span>Factures<small>+3&nbsp;h</small></span></label>
+            <label class="calc-chip"><input type="checkbox" value="réservations" data-h="3"><span>Réservations<small>+3&nbsp;h</small></span></label>
+            <label class="calc-chip"><input type="checkbox" value="saisie de stock" data-h="2"><span>Saisie de stock<small>+2&nbsp;h</small></span></label>
+          </div>
+        </fieldset>
+        <div class="calc-field">
+          <div class="calc-field-head">
+            <label class="calc-label" for="calc-hours">Heures par semaine sur ces tâches</label>
+            <span class="calc-val" aria-hidden="true"><b data-calc="hours-val">8</b>&nbsp;h</span>
+          </div>
+          <input class="calc-range" type="range" id="calc-hours" min="1" max="40" step="1" value="8" aria-valuetext="8 heures par semaine" aria-describedby="calc-hours-help" style="--calc-p: 0.1795">
+          <div class="calc-scale" aria-hidden="true"><span>1&nbsp;h</span><span>40&nbsp;h</span></div>
+          <p class="calc-help" id="calc-hours-help">Pensez aux petites tâches&nbsp;: quelques minutes par jour font vite plusieurs heures par semaine.</p>
+        </div>
+      </div>
+
+      <div class="calc-step">
+        <h3 class="calc-step-title"><span class="calc-num" aria-hidden="true">2</span>La part confiée à l'IA</h3>
+        <div class="calc-field">
+          <div class="calc-field-head">
+            <label class="calc-label" for="calc-share">Part automatisable</label>
+            <span class="calc-val" aria-hidden="true"><b data-calc="share-val">30</b>&nbsp;%</span>
+          </div>
+          <input class="calc-range" type="range" id="calc-share" min="20" max="80" step="5" value="30" aria-valuetext="30 % automatisable" aria-describedby="calc-share-help" style="--calc-p: 0.1667">
+          <div class="calc-scale" aria-hidden="true"><span>20&nbsp;%</span><span>80&nbsp;%</span></div>
+          <p class="calc-help" id="calc-share-help">Valeur de départ&nbsp;: ajustez-la selon vos tâches.</p>
+        </div>
+      </div>
+
+      <div class="calc-step">
+        <h3 class="calc-step-title"><span class="calc-num" aria-hidden="true">3</span>La valeur de votre temps</h3>
+        <div class="calc-field">
+          <label class="calc-label" for="calc-cost">Coût d'une heure de travail</label>
+          <div class="calc-cost-row">
+            <div class="calc-stepper">
+              <button type="button" class="calc-step-btn" data-dir="-1" aria-label="Diminuer le coût d'une heure" aria-controls="calc-cost">&minus;</button>
+              <input class="calc-cost" id="calc-cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="20" aria-describedby="calc-cost-cur calc-cost-help">
+              <span class="calc-unit" data-calc="unit" aria-hidden="true">€/h</span>
+              <button type="button" class="calc-step-btn" data-dir="1" aria-label="Augmenter le coût d'une heure" aria-controls="calc-cost">+</button>
+            </div>
+            <fieldset class="calc-seg">
+              <legend class="calc-sr">Devise</legend>
+              <label><input type="radio" name="calc-cur" value="EUR" checked><span><span aria-hidden="true">€</span><span class="calc-sr">Euro</span></span></label>
+              <label><input type="radio" name="calc-cur" value="USD"><span><span aria-hidden="true">$</span><span class="calc-sr">Dollar</span></span></label>
+              <label><input type="radio" name="calc-cur" value="MGA"><span><span aria-hidden="true">Ar</span><span class="calc-sr">Ariary</span></span></label>
+            </fieldset>
+          </div>
+          <span class="calc-sr" id="calc-cost-cur" data-calc="unit-sr">en euros par heure</span>
+          <p class="calc-help" id="calc-cost-help">Votre temps, ou celui d'un collaborateur, charges comprises.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-card" id="calc-result" tabindex="-1">
+      <h3 class="calc-kicker"><span class="calc-live" aria-hidden="true"></span>Votre estimation</h3>
+
+      <p class="calc-hero" aria-hidden="true">
+        <span class="calc-hero-num"><span class="calc-approx">&asymp;</span><b data-calc="month">10</b><span class="calc-hero-unit">h</span></span>
+        <span class="calc-hero-text">par mois rendues à votre métier</span>
+      </p>
+
+      <div class="calc-split" aria-hidden="true">
+        <p class="calc-split-cap">Chaque semaine, <b data-calc="weekly">2,4</b>&nbsp;h sur <b data-calc="hours">8</b>&nbsp;h passent à&nbsp;l'IA.</p>
+        <div class="calc-bar"><span class="calc-bar-fill" style="width: 30%"></span></div>
+      </div>
+
+      <dl class="calc-rows" aria-hidden="true">
+        <div class="calc-row"><dt>Valeur rendue par&nbsp;mois</dt><dd data-calc="vmonth">208&nbsp;€</dd></div>
+        <div class="calc-row calc-row-hl"><dt>Valeur rendue par&nbsp;an</dt><dd data-calc="vyear">2&#8239;496&nbsp;€</dd></div>
+        <div class="calc-row"><dt>Jours de travail rendus par&nbsp;an<small>journées de 7&nbsp;h</small></dt><dd><span data-calc="days">18</span>&nbsp;<span data-calc="days-unit">jours</span></dd></div>
+      </dl>
+
+      <p class="calc-sr" id="calc-summary" aria-live="polite">Estimation&nbsp;: environ 10 heures par mois rendues à votre métier, soit environ 208 € par mois, 2 496 € par an et 18 jours de travail par an.</p>
+
+      <p class="calc-note">Estimation indicative, à affiner ensemble lors du premier échange.<span class="calc-formula" aria-hidden="true">Le calcul&nbsp;: <span data-calc="formula">8&nbsp;h × 30&nbsp;% × 52 semaines ÷ 12 mois &asymp; 10&nbsp;h</span></span></p>
+
+      <div class="calc-cta">
+        <p class="calc-cta-q">Prêt à récupérer ces heures&nbsp;?</p>
+        <p class="calc-cta-sub">Jarvis, notre employé IA, prend en charge vos e-mails et vos relances. Pour le reste, nous automatisons vos tâches sur mesure.</p>
+        <div class="calc-actions">
+          <a class="yx-btn yx-btn-wa calc-wa" id="calc-wa" data-from="calculateur" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20j'ai%20fait%20le%20calcul%20sur%20votre%20site%20%3A%20environ%208%20h%20par%20semaine%20de%20t%C3%A2ches%20r%C3%A9p%C3%A9titives%20(e-mails%2C%20relances%20clients%2C%20factures)%2C%20dont%2030%20%25%20automatisables.%20Cela%20repr%C3%A9sente%20environ%2010%20h%20par%20mois%2C%20soit%20environ%20208%20%E2%82%AC%20par%20mois.%20J'aimerais%20automatiser%20ces%20t%C3%A2ches%20%3A%20par%20o%C3%B9%20commencer%20%3F" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Automatiser ces tâches</a>
+          <button type="button" class="yx-btn yx-btn-ghost calc-jarvis" data-sol="jarvis">Découvrir Jarvis</button>
+        </div>
+        <button type="button" class="yx-link calc-more" data-sol="automatisation">Voir tout ce que nous automatisons <span aria-hidden="true">&#8594;</span></button>
+      </div>
+
+      <div class="calc-toggle-wrap">
+        <button type="button" class="yx-btn calc-toggle" aria-expanded="false" aria-controls="calc-panel">Faire mon estimation</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="yx-sec mt" id="methode" aria-labelledby="mt-title">
+  <div class="yx-head mt-head">
+    <p class="yx-eyebrow"><span class="eyebrow-dot"></span>Méthode</p>
+    <h2 class="yx-title" id="mt-title">De l'idée au lancement,<br>étape par étape.</h2>
+    <p class="yx-lead">Un parcours cadré, chaque étape validée avec vous et un calendrier clair dès le départ&nbsp;: vous avancez sans mauvaise surprise.</p>
+  </div>
+
+  <div class="mt-body">
+    <div class="mt-panel" aria-hidden="true">
+      <div class="mt-panel-card">
+        <p class="mt-panel-kicker">Votre projet</p>
+        <p class="mt-count"><span class="mt-count-label">Étape</span><span class="mt-count-num" data-mt-num>1</span><span class="mt-count-total">sur 5</span></p>
+        <p class="mt-panel-step" data-mt-name>Du premier échange à la mise en ligne</p>
+        <div class="mt-days"><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="mt-days-legend"><span>Échange</span><span>En ligne</span></p>
+        <p class="mt-live"><span class="mt-live-dot"></span><span class="mt-live-txt" data-mt-live>En ligne à l’étape 5</span></p>
+      </div>
+    </div>
+
+    <div class="mt-main">
+      <div class="mt-track">
+        <div class="mt-rail" aria-hidden="true"><span class="mt-rail-line"></span><span class="mt-rail-fill"></span><span class="mt-rail-head"></span></div>
+        <ol class="mt-steps">
+          <li class="mt-step" data-start="1" data-end="1" data-name="Échange découverte">
+            <span class="mt-dot" aria-hidden="true"></span>
+            <div class="mt-card">
+              <h3 class="mt-h"><span class="mt-day" aria-hidden="true">01</span><span class="mt-sr">Étape 1&nbsp;: </span><span class="mt-name">Échange découverte</span></h3>
+              <p class="mt-txt">Vous nous présentez votre activité, vos objectifs et votre budget&nbsp;: nous en tirons un plan d'action à la mesure de vos moyens.</p>
+              <p class="mt-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><span class="mt-sr">Notre engagement&nbsp;: </span>Communication claire, sans jargon</span></p>
+            </div>
+          </li>
+          <li class="mt-step" data-start="2" data-end="2" data-name="Cadrage et maquette">
+            <span class="mt-dot" aria-hidden="true"></span>
+            <div class="mt-card">
+              <h3 class="mt-h"><span class="mt-day" aria-hidden="true">02</span><span class="mt-sr">Étape 2&nbsp;: </span><span class="mt-name">Cadrage et maquette</span></h3>
+              <p class="mt-txt">Pages, contenus et design prennent forme sur une maquette, que vous validez avant tout développement.</p>
+              <p class="mt-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><span class="mt-sr">Notre engagement&nbsp;: </span>Design sur mesure</span></p>
+            </div>
+          </li>
+          <li class="mt-step" data-start="3" data-end="3" data-name="Développement">
+            <span class="mt-dot" aria-hidden="true"></span>
+            <div class="mt-card">
+              <h3 class="mt-h"><span class="mt-day" aria-hidden="true">03</span><span class="mt-sr">Étape 3&nbsp;: </span><span class="mt-name">Développement</span></h3>
+              <p class="mt-txt">Votre maquette validée prend vie, avec les fonctions utiles à votre activité.</p>
+              <p class="mt-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><span class="mt-sr">Notre engagement&nbsp;: </span>Évolutif dans le temps</span></p>
+            </div>
+          </li>
+          <li class="mt-step" data-start="4" data-end="4" data-name="Tests et réglages">
+            <span class="mt-dot" aria-hidden="true"></span>
+            <div class="mt-card">
+              <h3 class="mt-h"><span class="mt-day" aria-hidden="true">04</span><span class="mt-sr">Étape 4&nbsp;: </span><span class="mt-name">Tests et réglages</span></h3>
+              <p class="mt-txt">Chaque page est vérifiée sur téléphone et sur ordinateur&nbsp;: affichage, vitesse de chargement et référencement sur Google.</p>
+              <p class="mt-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><span class="mt-sr">Notre engagement&nbsp;: </span>Rapide sur mobile</span></p>
+            </div>
+          </li>
+          <li class="mt-step mt-step--launch" data-start="5" data-end="5" data-name="Mise en ligne">
+            <span class="mt-dot" aria-hidden="true"></span>
+            <div class="mt-card">
+              <h3 class="mt-h"><span class="mt-day" aria-hidden="true">05</span><span class="mt-sr">Étape 5&nbsp;: </span><span class="mt-name">Mise en ligne</span></h3>
+              <p class="mt-txt">Le grand moment&nbsp;: votre site est en ligne, prêt à accueillir vos clients.</p>
+            </div>
+          </li>
+          <li class="mt-step mt-step--after" data-start="5" data-end="5" data-after data-name="Accompagnement">
+            <span class="mt-dot" aria-hidden="true"></span>
+            <div class="mt-card">
+              <h3 class="mt-h"><span class="mt-day" aria-hidden="true">Après</span><span class="mt-sr">Après le lancement&nbsp;: </span><span class="mt-name">Accompagnement et évolutions</span></h3>
+              <p class="mt-txt">Une question, un ajustement, une nouvelle fonction&nbsp;: nous restons à vos côtés, au rythme de votre activité.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="mt-end">
+        <p class="mt-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Pour un logiciel ou une automatisation sur mesure, nous fixons le calendrier ensemble au moment du cadrage.</span></p>
+        <a class="yx-btn mt-cta" href="#projet" data-go>Lancer mon projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="yx-sec ap" id="apropos" aria-labelledby="apTitle">
+  <div class="yx-head">
+    <p class="yx-eyebrow"><span class="eyebrow-dot"></span>À propos</p>
+    <h2 class="yx-title" id="apTitle">Qui est derrière<br>YAN AGENCY&nbsp;?</h2>
+  </div>
+
+  <div class="ap-intro">
+    <figure class="ap-portrait ap-reveal">
+      <div class="ap-frame" data-ap-tilt>
+        <img src="./assets/apropos-yan.jpg" alt="Yan, fondateur de YAN AGENCY" width="800" height="1000" loading="lazy" decoding="async">
+        <span class="ap-shine" aria-hidden="true"></span>
+      </div>
+    </figure>
+
+    <div class="ap-word ap-reveal">
+      <h3 class="ap-name">Yan</h3>
+      <p class="ap-role">Fondateur de YAN AGENCY</p>
+      <blockquote class="ap-quote">
+        <p>J'ai créé YAN AGENCY avec une conviction&nbsp;: un hôtel, un commerce ou un entrepreneur mérite des outils dignes des grandes entreprises. Des outils puissants, mais simples à utiliser au quotidien, pour vous comme pour vos équipes.</p>
+        <p>Avec moi, vous avez <strong>un seul interlocuteur, du premier échange au lancement</strong>&nbsp;: vous savez toujours à qui parler. Ma promesse est simple&nbsp;: de la clarté à chaque étape, et rien ne se fait sans votre validation. Vous gardez la main, je m'occupe du reste.</p>
+      </blockquote>
+      <p class="ap-sign" aria-hidden="true">Yan</p>
+    </div>
+  </div>
+
+  <div class="ap-more">
+    <ul class="ap-values" aria-label="Nos valeurs">
+      <li class="ap-value ap-reveal">
+        <span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.5.4.9 1 1 1.7l.1.5h5l.1-.5c.1-.7.5-1.3 1-1.7A6 6 0 0 0 12 3z"/></svg></span>
+        <div>
+          <h3>Clarté</h3>
+          <p>Des mots simples et des choix expliqués, pour décider en connaissance de cause.</p>
+        </div>
+      </li>
+      <li class="ap-value ap-reveal">
+        <span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-4-3h-3"/></svg></span>
+        <div>
+          <h3>Proximité</h3>
+          <p>Un échange direct et humain, à l'écoute de votre métier et de vos contraintes.</p>
+        </div>
+      </li>
+      <li class="ap-value ap-reveal">
+        <span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6z"/></svg></span>
+        <div>
+          <h3>Exigence</h3>
+          <p>Un design soigné, des outils fiables&nbsp;: chaque détail compte.</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="ap-video ap-reveal">
+      <div class="ap-video-head">
+        <h3 id="apVideoTitle">YAN AGENCY en images</h3>
+        <p>16 secondes pour découvrir l'agence et ses projets.</p>
+      </div>
+      <div class="ap-player">
+        <video id="apVideo" controls preload="none" playsinline width="1280" height="720" poster="./assets/apropos-video.jpg" aria-labelledby="apVideoTitle">
+          <source src="./assets/presentation.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="ap-play" id="apPlay" hidden aria-label="Lancer la vidéo YAN AGENCY en images, 16 secondes, avec le son">
+          <span class="ap-play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          <span class="ap-play-label" aria-hidden="true"><span class="ap-play-text">Lancer la vidéo</span><span class="ap-play-time">0:16 · avec le son</span></span>
+        </button>
+      </div>
+      <details class="ap-video-txt">
+        <summary>Ce que montre la vidéo</summary>
+        <p>Sur fond noir, les logos de projets conçus par l'agence s'allument un à un en néon&nbsp;: Nosy Mitsio, Akomba Kite, Hôtel Fleur d'Ylang, Immersion Evasion, Lemon, Mahay IA et Maxi Market. Le logo YAN AGENCY apparaît ensuite, et Yan, dessiné en illustration, vous salue de la main.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="ap-end ap-reveal">
+    <p class="ap-end-text">Une idée, un besoin&nbsp;? Commencez par décrire votre projet.</p>
+    <a class="yx-btn ap-cta" href="#projet" data-go>Lancer mon projet <span class="ap-arrow" aria-hidden="true">&#8594;</span></a>
+  </div>
+</section>
+<section class="yx-sec cf" id="projet" aria-labelledby="cf-title">
+  <div class="yx-head cf-head">
+    <p class="yx-eyebrow"><span class="eyebrow-dot"></span>Votre projet en 3 clics</p>
+    <h2 class="yx-title" id="cf-title">Trois questions,<br>une recommandation claire.</h2>
+    <p class="yx-lead">Répondez en moins d'une minute. Vous découvrez la solution adaptée à votre activité, et votre demande est déjà rédigée.</p>
+  </div>
+
+  <div class="cf-app" id="cf-app">
+    <div class="cf-top">
+      <button type="button" class="cf-back" id="cf-back" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Retour</span>
+      </button>
+      <div class="cf-bar" id="cf-bar" role="progressbar" aria-label="Progression du questionnaire" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-valuetext="Question 1 sur 3">
+        <span class="cf-seg is-current"><i></i></span>
+        <span class="cf-seg"><i></i></span>
+        <span class="cf-seg"><i></i></span>
+      </div>
+      <p class="cf-count" id="cf-count" aria-hidden="true"><span class="cf-count-n" id="cf-count-n">1</span><span class="cf-count-of">/3</span></p>
+    </div>
+    <p class="cf-sr" id="cf-live" role="status" aria-live="polite"></p>
+
+    <div class="cf-stage" id="cf-stage" data-dir="next">
+
+      <div class="cf-panel cf-step" id="cf-step-1" data-step="1" data-key="activite">
+        <h3 class="cf-q" id="cf-q-1">Quelle est votre activité&nbsp;?</h3>
+        <p class="cf-hint" id="cf-h-1">Choisissez ce qui vous ressemble le plus.</p>
+        <div class="cf-cards cf-cards--6" role="radiogroup" aria-labelledby="cf-q-1" aria-describedby="cf-h-1">
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="0" data-value="hotel" data-label="Hôtel / hébergement" data-letter="a" style="--i:0">
+            <span class="cf-key" aria-hidden="true"><b>A</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 19v-7.5A2.5 2.5 0 0 1 5.5 9h13a2.5 2.5 0 0 1 2.5 2.5V19"/><path d="M3 15h18M3 19v1.5M21 19v1.5"/><path d="M6.5 9V7.5A1.5 1.5 0 0 1 8 6h2.5A1.5 1.5 0 0 1 12 7.5V9"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Hôtel / hébergement</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="restaurant" data-label="Restaurant" data-letter="b" style="--i:1">
+            <span class="cf-key" aria-hidden="true"><b>B</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v7.5M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10.5V21"/><path d="M18 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V14H18"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Restaurant</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="commerce" data-label="Commerce / boutique" data-letter="c" style="--i:2">
+            <span class="cf-key" aria-hidden="true"><b>C</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.5H6.2L5 8z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Commerce / boutique</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="tourisme" data-label="Tourisme / loisirs" data-letter="d" style="--i:3">
+            <span class="cf-key" aria-hidden="true"><b>D</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3z"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Tourisme / loisirs</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="services" data-label="Services / indépendant" data-letter="e" style="--i:4">
+            <span class="cf-key" aria-hidden="true"><b>E</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Services / indépendant</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="autre" data-label="Autre activité" data-letter="f" style="--i:5">
+            <span class="cf-key" aria-hidden="true"><b>F</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1L19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9L12 3.5z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Autre activité</span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cf-panel cf-step" id="cf-step-2" data-step="2" data-key="priorite" hidden>
+        <h3 class="cf-q" id="cf-q-2">Quelle est votre priorité&nbsp;?</h3>
+        <p class="cf-hint" id="cf-h-2">Une seule&nbsp;: celle qui compte le plus aujourd'hui.</p>
+        <div class="cf-cards cf-cards--6" role="radiogroup" aria-labelledby="cf-q-2" aria-describedby="cf-h-2">
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="0" data-value="visible" data-label="Être trouvé et inspirer confiance" data-letter="a" style="--i:0">
+            <span class="cf-key" aria-hidden="true"><b>A</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Être trouvé et inspirer confiance</span><span class="cf-card-sub">Une image professionnelle, sur Google et sur mobile</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="vendre" data-label="Vendre ou réserver en ligne" data-letter="b" style="--i:1">
+            <span class="cf-key" aria-hidden="true"><b>B</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 3.5h3l2.4 11.3a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Vendre ou réserver en ligne</span><span class="cf-card-sub">Des commandes ou des réservations, à toute heure</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="connaitre" data-label="Me faire connaître (réseaux sociaux, publicité, e-mails)" data-letter="c" style="--i:2">
+            <span class="cf-key" aria-hidden="true"><b>C</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Me faire connaître</span><span class="cf-card-sub">Réseaux sociaux, publicité, e-mails</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="gerer" data-label="Mieux gérer (caisse, stock, réservations, factures)" data-letter="d" style="--i:3">
+            <span class="cf-key" aria-hidden="true"><b>D</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="8.5" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15" width="7" height="5.5" rx="1.5"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Mieux gérer</span><span class="cf-card-sub">Caisse, stock, réservations, factures</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="temps" data-label="Gagner du temps (IA, automatisations)" data-letter="e" style="--i:4">
+            <span class="cf-key" aria-hidden="true"><b>E</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Gagner du temps</span><span class="cf-card-sub">Grâce à l'IA et aux automatisations</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="former" data-label="Former mon équipe à l'IA" data-letter="f" style="--i:5">
+            <span class="cf-key" aria-hidden="true"><b>F</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9.5l10-5 10 5-10 5-10-5z"/><path d="M6 11.5v4.5c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9.5v5.5"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Former mon équipe à l'IA</span><span class="cf-card-sub">Des outils concrets, sans jargon</span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cf-panel cf-step" id="cf-step-3" data-step="3" data-key="echeance" hidden>
+        <h3 class="cf-q" id="cf-q-3">Quand souhaitez-vous démarrer&nbsp;?</h3>
+        <p class="cf-hint" id="cf-h-3">Aucune mauvaise réponse&nbsp;: cela nous aide à bien vous orienter.</p>
+        <div class="cf-cards cf-cards--3" role="radiogroup" aria-labelledby="cf-q-3" aria-describedby="cf-h-3">
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="0" data-value="asap" data-label="Dès que possible" data-letter="a" style="--i:0">
+            <span class="cf-key" aria-hidden="true"><b>A</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12l1-8z"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Dès que possible</span><span class="cf-card-sub">Mon projet est prêt à démarrer</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="mois" data-label="Dans 1 à 3 mois" data-letter="b" style="--i:1">
+            <span class="cf-key" aria-hidden="true"><b>B</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 14.5h3"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Dans 1 à 3 mois</span><span class="cf-card-sub">Je prépare la suite</span></span>
+          </button>
+          <button type="button" class="cf-card" role="radio" aria-checked="false" tabindex="-1" data-value="veille" data-label="Je me renseigne" data-letter="c" style="--i:2">
+            <span class="cf-key" aria-hidden="true"><b>C</b><svg class="cf-tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+            <span class="cf-card-txt"><span class="cf-card-label">Je me renseigne</span><span class="cf-card-sub">Je compare les options</span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cf-panel cf-thinking" id="cf-thinking" hidden>
+        <span class="cf-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <p>Nous préparons votre recommandation</p>
+      </div>
+
+      <div class="cf-panel cf-result" id="cf-result" hidden>
+        <div class="cf-res-main">
+          <div class="cf-res-head cf-rv" style="--d:0">
+            <span class="cf-badge" aria-hidden="true">
+              <svg viewBox="0 0 52 52"><circle class="cf-badge-ring" pathLength="1" cx="26" cy="26" r="24"/><path class="cf-badge-check" pathLength="1" d="M16 27l6.5 6.5L36.5 19"/></svg>
+              <span class="cf-burst"><i style="--a:0deg;--d:44px"></i><i style="--a:30deg;--d:52px"></i><i style="--a:60deg;--d:42px"></i><i style="--a:90deg;--d:54px"></i><i style="--a:120deg;--d:44px"></i><i style="--a:150deg;--d:50px"></i><i style="--a:180deg;--d:42px"></i><i style="--a:210deg;--d:54px"></i><i style="--a:240deg;--d:44px"></i><i style="--a:270deg;--d:50px"></i><i style="--a:300deg;--d:42px"></i><i style="--a:330deg;--d:52px"></i></span>
+            </span>
+            <div class="cf-res-titles">
+              <p class="cf-res-kicker">Notre recommandation pour vous</p>
+              <h3 class="cf-res-title" id="cf-res-title" tabindex="-1"></h3>
+            </div>
+          </div>
+          <p class="cf-why cf-rv" id="cf-why" style="--d:1"></p>
+          <ul class="cf-sols" id="cf-sols"></ul>
+          <p class="cf-also cf-rv" id="cf-also" style="--d:4" hidden></p>
+        </div>
+        <div class="cf-res-side cf-rv" style="--d:3">
+          <div class="cf-case" id="cf-case" hidden></div>
+          <div class="cf-recap">
+            <p class="cf-recap-label">Vos réponses, modifiables d'un clic</p>
+            <ul class="cf-recap-list" id="cf-recap"></ul>
+          </div>
+        </div>
+        <div class="cf-res-foot cf-rv" style="--d:5">
+          <p class="cf-tip" id="cf-tip"></p>
+          <div class="cf-who">
+            <img class="cf-who-img" src="./assets/configurateur-yan.jpg" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <p class="cf-who-txt"><span class="cf-who-name">Yan, fondateur de YAN AGENCY</span><a class="cf-who-link" href="#apropos" data-go>Faire connaissance<span class="cf-sr"> avec Yan</span></a></p>
+          </div>
+          <div class="cf-actions">
+            <a class="yx-btn yx-btn-wa cf-wa" id="cf-wa" href="https://wa.me/261321926659" target="_blank" rel="noopener" data-from="projet"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.83-.55-5.41-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.770 9.770 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.27-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.170 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Envoyer ma demande sur WhatsApp<span class="cf-sr"> (nouvel onglet)</span></a>
+            <button type="button" class="yx-btn yx-btn-ghost cf-write" id="cf-write">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Préciser par écrit
+            </button>
+            <button type="button" class="cf-restart" id="cf-restart">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 3.5V8H8"/></svg>Recommencer
+            </button>
+          </div>
+          <p class="cf-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Sans engagement&nbsp;: vous décidez après le premier échange. <a class="cf-note-link" href="#faq-1">Combien coûte un projet&nbsp;?</a></span></p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <noscript><p class="cf-noscript">Le configurateur a besoin de JavaScript. Décrivez-nous simplement votre projet&nbsp;: <a href="#contact">écrire à YAN AGENCY</a>.</p></noscript>
+</section>
+<section class="yx-sec fq" id="faq" aria-labelledby="fq-title">
+  <div class="fq-grid">
+    <div class="yx-head fq-head">
+      <p class="yx-eyebrow"><span class="eyebrow-dot"></span>FAQ</p>
+      <h2 class="yx-title" id="fq-title">Vos questions,<br>nos réponses franches.</h2>
+      <p class="yx-lead">Budget, délais, propriété, suivi&nbsp;: l'essentiel à savoir avant de vous lancer.</p>
+      <nav class="fq-index" aria-label="Accès direct aux questions">
+        <p class="fq-index-label" aria-hidden="true">Aller droit au but</p>
+        <ul class="fq-index-list">
+          <li><a class="fq-tag" href="#faq-1"><span class="fq-tag-num" aria-hidden="true">01</span>Budget</a></li>
+          <li><a class="fq-tag" href="#faq-2"><span class="fq-tag-num" aria-hidden="true">02</span>Délais</a></li>
+          <li><a class="fq-tag" href="#faq-3"><span class="fq-tag-num" aria-hidden="true">03</span>Textes et photos</a></li>
+          <li><a class="fq-tag" href="#faq-4"><span class="fq-tag-num" aria-hidden="true">04</span>Propriété</a></li>
+          <li><a class="fq-tag" href="#faq-5"><span class="fq-tag-num" aria-hidden="true">05</span>Après le lancement</a></li>
+          <li><a class="fq-tag" href="#faq-6"><span class="fq-tag-num" aria-hidden="true">06</span>À distance</a></li>
+          <li><a class="fq-tag" href="#faq-7"><span class="fq-tag-num" aria-hidden="true">07</span>Modifications</a></li>
+          <li><a class="fq-tag" href="#faq-8"><span class="fq-tag-num" aria-hidden="true">08</span>Démarrer</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="fq-list">
+      <div class="fq-item" id="faq-1">
+        <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q1" aria-expanded="false" aria-controls="fq-a1"><span class="fq-num" aria-hidden="true">01</span><span class="fq-label">Combien coûte un projet&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
+        <div class="fq-panel" id="fq-a1" role="region" aria-labelledby="fq-q1"><div class="fq-panel-inner"><p>Chaque projet est chiffré sur mesure, selon ce dont votre activité a réellement besoin. Après un premier échange, vous recevez un devis détaillé qui explique chaque poste. Le montant est clair dès le départ, sans frais cachés.</p></div></div>
+      </div>
+      <div class="fq-item" id="faq-2">
+        <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q2" aria-expanded="false" aria-controls="fq-a2"><span class="fq-num" aria-hidden="true">02</span><span class="fq-label">Quels sont les délais&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
+        <div class="fq-panel" id="fq-a2" role="region" aria-labelledby="fq-q2"><div class="fq-panel-inner"><p>Votre site est livré en 14 jours maximum. Pour un logiciel de gestion ou une automatisation, le calendrier dépend de l'ampleur du projet&nbsp;: nous le fixons ensemble au cadrage, quand les fonctionnalités sont définies. Vous connaissez donc la date de livraison avant le début du travail.</p></div></div>
+      </div>
+      <div class="fq-item" id="faq-3">
+        <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q3" aria-expanded="false" aria-controls="fq-a3"><span class="fq-num" aria-hidden="true">03</span><span class="fq-label">Je n'ai ni textes ni photos, est-ce un problème&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
+        <div class="fq-panel" id="fq-a3" role="region" aria-labelledby="fq-q3"><div class="fq-panel-inner"><p>Non, vous n'avez pas besoin d'arriver avec un dossier complet. À partir d'un échange sur votre activité, nous vous aidons à rédiger des textes clairs et nous vous conseillons sur les visuels. En attendant vos propres photos, le site peut démarrer avec des images libres de droits, faciles à remplacer ensuite.</p></div></div>
+      </div>
+      <div class="fq-item" id="faq-4">
+        <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q4" aria-expanded="false" aria-controls="fq-a4"><span class="fq-num" aria-hidden="true">04</span><span class="fq-label">Le site m'appartient-il&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
+        <div class="fq-panel" id="fq-a4" role="region" aria-labelledby="fq-q4"><div class="fq-panel-inner"><p>Oui. Une fois le projet réglé, votre site, votre nom de domaine et vos contenus sont à vous. Vous restez libre de changer de prestataire à tout moment, sans rien perdre.</p></div></div>
+      </div>
+      <div class="fq-item" id="faq-5">
+        <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q5" aria-expanded="false" aria-controls="fq-a5"><span class="fq-num" aria-hidden="true">05</span><span class="fq-label">Que se passe-t-il après la mise en ligne&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
+        <div class="fq-panel" id="fq-a5" role="region" aria-labelledby="fq-q5"><div class="fq-panel-inner"><p>Vous n'êtes pas seul une fois le site en ligne&nbsp;: un accompagnement après le lancement vous aide à prendre vos marques. Pour toute demande, écrivez-nous sur WhatsApp ou par e-mail, comme pendant le projet.</p></div></div>
+      </div>
+      <div class="fq-item" id="faq-6">
+        <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q6" aria-expanded="false" aria-controls="fq-a6"><span class="fq-num" aria-hidden="true">06</span><span class="fq-label">Pouvez-vous travailler avec moi à distance&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
+        <div class="fq-panel" id="fq-a6" role="region" aria-labelledby="fq-q6"><div class="fq-panel-inner"><p>Oui, où que vous soyez. Nous accompagnons des clients à l'international et tout le projet se mène à distance, par WhatsApp ou par e-mail. Les échanges se font en français ou en anglais, selon votre préférence.</p></div></div>
+      </div>
+      <div class="fq-item" id="faq-7">
+        <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q7" aria-expanded="false" aria-controls="fq-a7"><span class="fq-num" aria-hidden="true">07</span><span class="fq-label">Pourrai-je modifier mon site moi-même&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
+        <div class="fq-panel" id="fq-a7" role="region" aria-labelledby="fq-q7"><div class="fq-panel-inner"><p>Oui, si vous le souhaitez&nbsp;: nous pouvons prévoir un espace de gestion simple pour mettre à jour vos textes, vos photos ou vos prix, et nous vous montrons comment l'utiliser. Vous préférez ne pas y toucher&nbsp;? Envoyez-nous vos changements, nous nous en chargeons.</p></div></div>
+      </div>
+      <div class="fq-item" id="faq-8">
+        <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q8" aria-expanded="false" aria-controls="fq-a8"><span class="fq-num" aria-hidden="true">08</span><span class="fq-label">Comment démarrer&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
+        <div class="fq-panel" id="fq-a8" role="region" aria-labelledby="fq-q8"><div class="fq-panel-inner"><p>Le plus simple&nbsp;: répondez à quelques questions dans notre <a class="fq-a-link" href="#projet" data-go>configurateur de projet</a>, il vous oriente vers la bonne solution et prépare votre demande. Vous préférez échanger directement&nbsp;? <a class="fq-a-link" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20d%C3%A9marrer%20un%20projet." target="_blank" rel="noopener" data-from="faq">Écrivez-nous sur WhatsApp</a>&nbsp;: quelques mots sur votre activité suffisent pour commencer.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fq-more">
+    <div class="fq-more-text">
+      <h3 class="fq-more-title">Une autre question&nbsp;?</h3>
+      <p>Posez-la-nous directement sur WhatsApp&nbsp;: pas de formulaire, juste une conversation.</p>
+    </div>
+    <a class="yx-btn yx-btn-wa fq-more-btn" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20j%27ai%20une%20question%20apr%C3%A8s%20avoir%20lu%20votre%20FAQ%20%3A%20" target="_blank" rel="noopener" data-from="faq"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Poser ma question</a>
+  </div>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Combien coûte un projet\u00a0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Chaque projet est chiffré sur mesure, selon ce dont votre activité a réellement besoin. Après un premier échange, vous recevez un devis détaillé qui explique chaque poste. Le montant est clair dès le départ, sans frais cachés."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quels sont les délais\u00a0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Votre site est livré en 14 jours maximum. Pour un logiciel de gestion ou une automatisation, le calendrier dépend de l'ampleur du projet\u00a0: nous le fixons ensemble au cadrage, quand les fonctionnalités sont définies. Vous connaissez donc la date de livraison avant le début du travail."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Je n'ai ni textes ni photos, est-ce un problème\u00a0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Non, vous n'avez pas besoin d'arriver avec un dossier complet. À partir d'un échange sur votre activité, nous vous aidons à rédiger des textes clairs et nous vous conseillons sur les visuels. En attendant vos propres photos, le site peut démarrer avec des images libres de droits, faciles à remplacer ensuite."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Le site m'appartient-il\u00a0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui. Une fois le projet réglé, votre site, votre nom de domaine et vos contenus sont à vous. Vous restez libre de changer de prestataire à tout moment, sans rien perdre."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Que se passe-t-il après la mise en ligne\u00a0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Vous n'êtes pas seul une fois le site en ligne\u00a0: un accompagnement après le lancement vous aide à prendre vos marques. Pour toute demande, écrivez-nous sur WhatsApp ou par e-mail, comme pendant le projet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Pouvez-vous travailler avec moi à distance\u00a0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui, où que vous soyez. Nous accompagnons des clients à l'international et tout le projet se mène à distance, par WhatsApp ou par e-mail. Les échanges se font en français ou en anglais, selon votre préférence."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Pourrai-je modifier mon site moi-même\u00a0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui, si vous le souhaitez\u00a0: nous pouvons prévoir un espace de gestion simple pour mettre à jour vos textes, vos photos ou vos prix, et nous vous montrons comment l'utiliser. Vous préférez ne pas y toucher\u00a0? Envoyez-nous vos changements, nous nous en chargeons."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comment démarrer\u00a0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Le plus simple\u00a0: répondez à quelques questions dans notre configurateur de projet, il vous oriente vers la bonne solution et prépare votre demande. Vous préférez échanger directement\u00a0? Écrivez-nous sur WhatsApp\u00a0: quelques mots sur votre activité suffisent pour commencer."
+          }
+        }
+      ]
+    }
+  </script>
+</section>
+</div>
+<section class="contact ct" id="contact" aria-labelledby="contact-title">
+  <div class="contact-inner ct-inner">
+    <div class="contact-intro ct-intro">
+      <p class="contact-eyebrow"><span class="eyebrow-dot"></span>Contact</p>
+      <h2 class="contact-title" id="contact-title"><span class="line"><span class="line-inner">Parlons de</span></span><span class="line muted"><span class="line-inner">votre projet.</span></span></h2>
+      <p class="contact-lead ct-lead">Décrivez votre besoin en quelques lignes&nbsp;: le premier échange est gratuit et sans engagement.</p>
+      <div class="ct-direct">
+        <a class="yx-btn yx-btn-wa contact-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener" data-from="contact-intro"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Écrire sur WhatsApp</a>
+        <a class="contact-mail ct-mail" href="mailto:ia.management.clover@gmail.com" data-ct-track="contact-email">ia.management.clover@gmail.com <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      </div>
+      <dl class="contact-facts ct-facts">
+        <div><dt>Intervention</dt><dd>International, à distance</dd></div>
+        <div><dt>Réponse</dt><dd>Sous 2&nbsp;h en semaine</dd></div>
+        <div><dt>Langues</dt><dd>Français · English</dd></div>
+      </dl>
+    </div>
+    <form class="contact-card ct-card" id="contact-form" data-email="ia.management.clover@gmail.com" novalidate aria-labelledby="ct-form-title">
+      <span class="ct-pulse" aria-hidden="true"></span>
+      <div class="ct-body" id="ct-body">
+        <div class="ct-head">
+          <div class="ct-head-txt">
+            <h3 class="ct-card-title" id="ct-form-title">Votre demande</h3>
+            <p class="ct-card-sub">Les champs marqués <span class="ct-req" aria-hidden="true">*</span><span class="ct-sr">d'un astérisque</span> sont obligatoires.</p>
+          </div>
+          <div class="ct-meter" aria-hidden="true"><span class="ct-meter-bar" id="ct-meter-bar"><i></i></span><span class="ct-meter-txt" id="ct-meter-txt">2 champs requis</span></div>
+        </div>
+        <p class="ct-prefill" id="ct-prefill" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1L19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9L12 3.5z"/></svg><span>Prérempli avec vos réponses&nbsp;: vérifiez, complétez, envoyez.</span></p>
+        <div class="ct-grid">
+          <div class="ct-field">
+            <label class="ct-label" for="ct-name">Nom <span class="ct-req" aria-hidden="true">*</span><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+            <input class="ct-input" id="ct-name" type="text" name="name" placeholder="Prénom et nom" autocomplete="name" maxlength="80" required aria-describedby="ct-name-err">
+            <p class="ct-error" id="ct-name-err"></p>
+          </div>
+          <div class="ct-field">
+            <label class="ct-label" for="ct-email">E-mail <span class="ct-opt">obligatoire pour l'envoi par e-mail</span><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+            <input class="ct-input" id="ct-email" type="email" name="email" placeholder="vous@exemple.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" aria-describedby="ct-email-err">
+            <p class="ct-error" id="ct-email-err"></p>
+          </div>
+          <div class="ct-field">
+            <label class="ct-label" for="ct-phone">Téléphone WhatsApp <span class="ct-opt">optionnel</span></label>
+            <input class="ct-input" id="ct-phone" type="tel" name="phone" placeholder="+261 34 00 000 00" autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="ct-phone-err">
+            <p class="ct-error" id="ct-phone-err"></p>
+          </div>
+          <div class="ct-field">
+            <label class="ct-label" for="ct-company">Entreprise <span class="ct-opt">optionnel</span></label>
+            <input class="ct-input" id="ct-company" type="text" name="company" placeholder="Nom de votre activité" autocomplete="organization" maxlength="80">
+            <p class="ct-error" aria-hidden="true"></p>
+          </div>
+        </div>
+        <fieldset class="ct-group">
+          <legend class="ct-legend">Votre besoin <span class="ct-opt">plusieurs choix possibles</span></legend>
+          <div class="ct-pills">
+            <label class="ct-pill"><input type="checkbox" name="besoin" value="site" data-label="Site web"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Site web</span></span></label>
+            <label class="ct-pill"><input type="checkbox" name="besoin" value="boutique" data-label="Boutique / réservation"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Boutique / réservation</span></span></label>
+            <label class="ct-pill"><input type="checkbox" name="besoin" value="logiciel" data-label="Logiciel de gestion"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Logiciel de gestion</span></span></label>
+            <label class="ct-pill"><input type="checkbox" name="besoin" value="marketing" data-label="Réseaux sociaux &amp; publicité"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Réseaux sociaux &amp; publicité</span></span></label>
+            <label class="ct-pill"><input type="checkbox" name="besoin" value="ia" data-label="IA &amp; automatisation"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>IA &amp; automatisation</span></span></label>
+            <label class="ct-pill"><input type="checkbox" name="besoin" value="formation" data-label="Formation IA"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Formation IA</span></span></label>
+            <label class="ct-pill"><input type="checkbox" name="besoin" value="autre" data-label="Autre"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Autre</span></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="ct-group">
+          <legend class="ct-legend">Échéance <span class="ct-opt">optionnel</span></legend>
+          <div class="ct-pills">
+            <label class="ct-pill"><input type="radio" name="echeance" value="asap" data-label="Dès que possible"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Dès que possible</span></span></label>
+            <label class="ct-pill"><input type="radio" name="echeance" value="mois" data-label="Dans 1 à 3 mois"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Dans 1 à 3 mois</span></span></label>
+            <label class="ct-pill"><input type="radio" name="echeance" value="veille" data-label="Je me renseigne"><span class="ct-pill-box"><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Je me renseigne</span></span></label>
+          </div>
+        </fieldset>
+        <div class="ct-field ct-field-msg">
+          <div class="ct-label-row">
+            <label class="ct-label" for="ct-msg">Votre projet en quelques mots <span class="ct-req" aria-hidden="true">*</span><svg class="ct-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+            <span class="ct-count" id="ct-count" aria-hidden="true">0 / 1500</span>
+          </div>
+          <textarea class="ct-input ct-textarea" id="ct-msg" name="project" rows="4" maxlength="1500" placeholder="Votre activité, ce que vous voulez obtenir, un site que vous aimez…" required aria-describedby="ct-msg-err"></textarea>
+          <p class="ct-error" id="ct-msg-err"></p>
+        </div>
+        <div class="ct-actions" id="ct-actions">
+          <button type="submit" class="ct-btn ct-btn-wa" data-channel="whatsapp"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg><span>Envoyer sur WhatsApp</span></button>
+          <button type="submit" class="ct-btn ct-btn-mail" data-channel="email"><svg class="ct-i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg><span>Envoyer par e-mail</span></button>
+        </div>
+        <p class="ct-note">Votre demande s'ouvre déjà rédigée dans WhatsApp ou votre messagerie&nbsp;: il ne reste qu'à l'envoyer. <button type="button" class="ct-textlink" data-ct-privacy aria-haspopup="dialog">Confidentialité</button></p>
+      </div>
+      <div class="ct-done" id="ct-done" role="group" tabindex="-1" aria-labelledby="ct-done-title" aria-describedby="ct-done-lead ct-done-step" hidden>
+        <span class="ct-done-badge" aria-hidden="true"><svg viewBox="0 0 52 52"><path class="ct-done-tick" d="M15 27.5l7.5 7.5L38 18.5"/></svg></span>
+        <h3 class="ct-done-title" id="ct-done-title">Plus qu'une étape<span id="ct-done-name"></span>.</h3>
+        <p class="ct-done-lead" id="ct-done-lead">Dès réception de votre message, nous vous répondons sous 2&nbsp;h en semaine.</p>
+        <p class="ct-done-step" id="ct-done-step"></p>
+        <p class="ct-done-recap" id="ct-done-recap" hidden></p>
+        <div class="ct-done-help">
+          <span class="ct-done-q" id="ct-done-q">WhatsApp ne s'est pas ouvert&nbsp;?</span>
+          <a class="ct-textlink" id="ct-done-open" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener" data-from="contact-confirmation">Ouvrir WhatsApp</a>
+          <button type="button" class="ct-textlink" id="ct-done-copy" data-ct-copy>Copier mon message</button>
+          <span class="ct-done-mailto" id="ct-done-mailto" hidden>puis envoyez-le à <strong>ia.management.clover@gmail.com</strong></span>
+        </div>
+        <div class="ct-done-actions">
+          <button type="button" class="ct-btn ct-btn-ghost" id="ct-done-alt" data-ct-alt data-alt="email"><svg class="ct-i-wa" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg><svg class="ct-i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg><span id="ct-done-alt-txt">Envoyer par e-mail</span></button>
+          <button type="button" class="ct-btn ct-btn-plain" data-ct-edit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>Modifier ma demande</span></button>
+        </div>
+      </div>
+      <p class="ct-sr" id="ct-status" role="status" aria-live="polite"></p>
     </form>
   </div>
-  <footer class="contact-footer">
-    <span>&copy; {{YEAR}} &mdash; {{BRAND}}</span>
-    <span class="footer-spec">{{FOOTER_SPEC}}</span>
-    <a href="#slide-1" class="footer-top">{{FOOTER_TOP}} <span aria-hidden="true">&uarr;</span></a>
+  <footer class="ct-footer" role="contentinfo">
+    <div class="ct-foot-main">
+      <div class="ct-foot-brand">
+        <p class="ct-foot-logo"><span class="ct-foot-mark" aria-hidden="true"></span>YAN AGENCY</p>
+        <p class="ct-foot-tag">Sites web, marketing digital, logiciels de gestion et automatisations IA, conçus pour faire avancer votre activité.</p>
+      </div>
+      <nav class="ct-foot-col" aria-label="Plan du site">
+        <p class="ct-foot-title">Explorer</p>
+        <ul class="ct-foot-list">
+          <li><a class="ct-foot-link" href="#offres" data-go>Offres</a></li>
+          <li><a class="ct-foot-link" href="#realisations" data-go>Réalisations</a></li>
+          <li><a class="ct-foot-link" href="#methode" data-go>Méthode</a></li>
+          <li><a class="ct-foot-link" href="#apropos" data-go>À propos</a></li>
+          <li><a class="ct-foot-link" href="#faq" data-go>FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="ct-foot-col">
+        <p class="ct-foot-title">Nous écrire</p>
+        <ul class="ct-foot-list">
+          <li><a class="ct-foot-link ct-foot-contact ct-foot-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener" data-from="footer"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg><span>WhatsApp<small>+261 32 19 266 59</small></span></a></li>
+          <li><a class="ct-foot-link ct-foot-contact" href="mailto:ia.management.clover@gmail.com" data-ct-track="footer-email"><svg class="ct-i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg><span>E-mail<small>ia.management.clover@gmail.com</small></span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ct-foot-bottom">
+      <p class="ct-foot-copy">&copy; <span id="ct-year">{{YEAR}}</span> {{BRAND}}</p>
+      <button type="button" class="ct-foot-btn" data-ct-privacy aria-haspopup="dialog">Confidentialité</button>
+      <a href="#slide-1" class="footer-top ct-top">Haut de page <span class="ct-top-arrow" aria-hidden="true">&uarr;</span></a>
+    </div>
   </footer>
 </section>
 <div class="grid-horizontal-line"></div>
@@ -174,7 +1328,51 @@
 <canvas id="webgl"></canvas>
 <a class="wa-float" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener" aria-label="Contacter YAN AGENCY sur WhatsApp"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg></a>
 <div class="sol-modal" id="solModal" hidden><div class="sol-modal-backdrop" data-close></div><div class="sol-modal-card" role="dialog" aria-modal="true" aria-labelledby="smTitle"><button type="button" class="sol-modal-close" data-close aria-label="Fermer">&times;</button><p class="yx-eyebrow"><span class="eyebrow-dot"></span><span id="smCat"></span></p><h3 id="smTitle"></h3><p class="sm-lead" id="smLead"></p><div class="sm-feats" id="smFeats"></div><div class="sm-cases" id="smCases"></div><div class="sm-cta" id="smCta"></div></div></div>
+<div class="ct-modal" id="ctPrivacy" hidden>
+  <div class="ct-modal-backdrop" data-ct-close></div>
+  <div class="ct-modal-card" role="dialog" aria-modal="true" aria-labelledby="ctPrivacyTitle" aria-describedby="ctPrivacyLead" tabindex="-1">
+    <button type="button" class="ct-modal-close" data-ct-close aria-label="Fermer la fenêtre Confidentialité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p class="ct-modal-eyebrow"><span class="eyebrow-dot"></span>Confidentialité</p>
+    <h2 class="ct-modal-title" id="ctPrivacyTitle">Vos données restent les vôtres.</h2>
+    <p class="ct-modal-lead" id="ctPrivacyLead">Ce que deviennent les informations que vous nous confiez par le formulaire de contact.</p>
+    <ul class="ct-modal-list">
+      <li><strong>Un seul usage.</strong> Elles servent uniquement à répondre à votre demande et à échanger avec vous sur votre projet.</li>
+      <li><strong>Jamais revendues.</strong> Elles ne sont ni revendues, ni partagées avec des tiers.</li>
+      <li><strong>Rien n'est enregistré sur ce site.</strong> Votre message part depuis votre propre WhatsApp ou votre messagerie, au moment où vous l'envoyez.</li>
+      <li><strong>Suppression sur simple demande.</strong> Écrivez-nous à <a class="ct-modal-mail" href="mailto:ia.management.clover@gmail.com">ia.management.clover@gmail.com</a> et nous effaçons vos données.</li>
+    </ul>
+    <button type="button" class="ct-btn ct-btn-ghost ct-modal-ok" data-ct-close>J'ai compris</button>
+  </div>
+</div>
+<div class="hd-menu" id="hdMenu" hidden>
+  <div class="hd-menu-backdrop" data-hd-close></div>
+  <div class="hd-menu-panel" role="dialog" aria-modal="true" aria-labelledby="hdMenuTitle">
+    <div class="hd-menu-top">
+      <p class="hd-menu-title" id="hdMenuTitle"><span class="hd-dot" aria-hidden="true"></span>Menu</p>
+      <button type="button" class="hd-close" data-hd-close aria-label="Fermer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <nav class="hd-menu-nav" aria-label="Sections du site">
+      <ol class="hd-menu-list">
+        <li><a class="hd-menu-link" data-go href="#offres"><span class="hd-menu-txt"><span class="hd-menu-name">Offres</span><span class="hd-menu-hint">Ce que nous pouvons créer pour vous</span></span><svg class="hd-menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li><a class="hd-menu-link" data-go href="#realisations"><span class="hd-menu-txt"><span class="hd-menu-name">Réalisations</span><span class="hd-menu-hint">Des projets déjà en ligne</span></span><svg class="hd-menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li><a class="hd-menu-link" data-go href="#methode"><span class="hd-menu-txt"><span class="hd-menu-name">Méthode</span><span class="hd-menu-hint">Comment avance votre projet</span></span><svg class="hd-menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li><a class="hd-menu-link" data-go href="#apropos"><span class="hd-menu-txt"><span class="hd-menu-name">À propos</span><span class="hd-menu-hint">Qui vous accompagne</span></span><svg class="hd-menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li><a class="hd-menu-link" data-go href="#faq"><span class="hd-menu-txt"><span class="hd-menu-name">FAQ</span><span class="hd-menu-hint">Vos questions, nos réponses</span></span><svg class="hd-menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      </ol>
+    </nav>
+    <div class="hd-menu-actions">
+      <a class="hd-btn hd-btn-cta" data-go href="#projet" data-hd-cta="header-menu">Lancer mon projet<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="hd-btn hd-btn-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener" data-from="header-menu"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Écrire sur WhatsApp</a>
+      <a class="hd-menu-mail" href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+    </div>
+  </div>
+</div>
+<div class="hd-bar" id="hdBar" role="region" aria-label="Actions rapides">
+  <a class="hd-bar-btn hd-bar-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener" data-from="header-bar"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>WhatsApp</a>
+  <a class="hd-bar-btn hd-bar-cta" data-go href="#projet" data-hd-cta="header-bar">Lancer mon projet<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
 <script src="./js/yan.js?v={{VERSION}}" defer></script>
+<script src="./js/sections.js?v={{VERSION}}" defer></script>
 <script type="module" src="./js/app.js?v={{VERSION}}"></script>
 </body>
 </html>

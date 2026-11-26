@@ -3,7 +3,7 @@
 :root {
     --yx-cyan: #17d3f2; --yx-blue: #3b6bfd; --yx-violet: #b95af7;
     --yx-grad: linear-gradient(90deg, var(--yx-cyan), var(--yx-blue) 55%, var(--yx-violet));
-    --yx-ink: #f2f7ff; --yx-muted: #a3adc2; --yx-dim: #6c7690;
+    --yx-ink: #f2f7ff; --yx-muted: #a3adc2; --yx-dim: #8a93ab;   /* 5,2:1 sur une carte en verre */
     --yx-line: rgba(255, 255, 255, 0.12); --yx-line-strong: rgba(255, 255, 255, 0.24);
     --yx-glass: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
     --yx-wa: #25d366;
@@ -302,8 +302,11 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
 html { color-scheme: dark; }
 html[data-theme="light"] {
     color-scheme: light;
-    --yx-cyan: #0a8fb3; --yx-blue: #2f5ee8; --yx-violet: #8a3fd6;
-    --yx-ink: #0c1222; --yx-muted: #4b556a; --yx-dim: #6b7489;
+    /* cyan et gris assez foncés pour les petits textes (4,5:1 minimum sur le fond et le verre) ;
+       le dégradé de marque garde son cyan d'origine */
+    --yx-cyan: #067590; --yx-blue: #2f5ee8; --yx-violet: #8a3fd6;
+    --yx-grad: linear-gradient(90deg, #0a8fb3, var(--yx-blue) 55%, var(--yx-violet));
+    --yx-ink: #0c1222; --yx-muted: #4b556a; --yx-dim: #5d6679;
     --yx-line: rgba(12, 18, 34, 0.11); --yx-line-strong: rgba(12, 18, 34, 0.24);
     --yx-glass: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.55));
     --lt-bg: #f3f5fa; --lt-ink: #0c1222; --lt-text: #3a4356;
@@ -401,3 +404,18 @@ html[data-theme="light"] .sol-modal-card {
 }
 html[data-theme="light"] .sol-modal-close, html[data-theme="light"] .sm-case { color: var(--lt-ink); }
 html[data-theme="light"] .sm-case.cross { color: var(--yx-violet); }
+
+/* Petit écran, canvas atténué à 16 % (body.ch-dim, sections/chapters) : le flou des cartes ne se
+   voit plus mais se recalcule à chaque image du canvas. On le coupe. */
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+    body.ch-dim .yx :is(.of-tabs, .of-card, .of-cta, .rz-pill, .rz-card, .rz-more, .calc-panel, .calc-card, .mt-panel-card, .mt-card, .ap-value, .ap-video, .ap-end, .cf-app, .fq-item, .fq-tag, .fq-more) {
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+    }
+}
+
+/* Mouvement réduit : pas de pulsation infinie, pas d'apparition animée ni de flou d'entrée. */
+@media (prefers-reduced-motion: reduce) {
+    .wa-float::after { animation: none; opacity: 0; }
+    .sol-modal-card { animation: none; }
+    .line-inner { filter: none !important; transition: opacity .2s !important; }
+}

@@ -70,7 +70,8 @@ def head(eyebrow, title, lead=''):
             f'<h2 class="yx-title">{title}</h2>{lead_html}</div>')
 
 
-def extras():
+def extras_legacy():
+    """Ancienne page (avant la refonte conversion), gardée pour référence."""
     out = ['<div class="yx" id="yx">']
     # bandeau secteurs
     out.append('<section class="yx-band" aria-label="Secteurs accompagnés"><p class="yx-band-label">Secteurs accompagnés</p>'
@@ -120,6 +121,89 @@ def extras():
     return '\n'.join(out)
 
 
+# ── Sections de la refonte ─────────────────────────────────────────────────
+# Chaque section vit dans maquette-3d/sections/<nom>/ :
+#   section.html  inséré dans <div class="yx" id="yx">, dans l'ordre ORDER
+#   overlay.html  inséré juste avant les scripts (menus, modales, barres fixes)
+#   style.css     concaténé dans css/sections.css (chargé après yan.css)
+#   script.js     concaténé dans js/sections.js (defer, après yan.js)
+#   patch.py      HTML_REPS / APP_REPS : remplacements (ancien, nouveau) appliqués
+#                 à index.html et app.js après les correctifs de base
+SECTIONS = HERE / 'sections'
+ORDER = ['offres', 'realisations', 'calculateur', 'methode', 'apropos', 'configurateur', 'faq']
+STRICT = True      # False : check_sections.py collecte les erreurs au lieu de s'arrêter
+ERRORS = []
+
+
+def section_dirs():
+    if not SECTIONS.exists():
+        return []
+    dirs = [d for d in SECTIONS.iterdir() if d.is_dir() and not d.name.startswith(('_', '.'))]
+    rank = {name: i for i, name in enumerate(ORDER)}
+    return sorted(dirs, key=lambda d: (rank.get(d.name, len(ORDER)), d.name))
+
+
+def read_part(folder, name):
+    path = folder / name
+    return path.read_text(encoding='utf-8') if path.exists() else ''
+
+
+def extras():
+    body = [read_part(SECTIONS / name, 'section.html').strip() for name in ORDER]
+    return '<div class="yx" id="yx">\n' + '\n'.join(b for b in body if b) + '\n</div>'
+
+
+def overlays():
+    parts = [read_part(d, 'overlay.html').strip() for d in section_dirs()]
+    return ''.join(part + '\n' for part in parts if part)
+
+
+def section_patches():
+    import importlib.util
+    for d in section_dirs():
+        path = d / 'patch.py'
+        if not path.exists():
+            continue
+        spec = importlib.util.spec_from_file_location(f'section_{d.name}', path)
+        module = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(module)
+        except Exception as exc:   # noqa: BLE001 - message clair pour l'agent fautif
+            fail(d.name, f'patch.py ne se charge pas : {exc}')
+            continue
+        yield d.name, module
+
+
+def fail(name, message):
+    if STRICT:
+        raise SystemExit(f'[{name}] {message}')
+    ERRORS.append((name, message))
+
+
+def apply_reps(text, attr, label):
+    for name, module in section_patches():
+        for old, new in getattr(module, attr, []):
+            if old not in text:
+                fail(name, f'motif introuvable dans {label} : {old[:90]!r}')
+                continue
+            text = text.replace(old, new)
+    return text
+
+
+def build_section_assets():
+    # pas de « /*/ » dans ces commentaires : il fermerait le commentaire et casserait tout le fichier
+    css = ['/* Généré par patch_template.py depuis maquette-3d/sections/<nom>/style.css : ne pas éditer ici. */']
+    js = ['/* Généré par patch_template.py depuis maquette-3d/sections/<nom>/script.js : ne pas éditer ici. */']
+    for d in section_dirs():
+        style, script = read_part(d, 'style.css').strip(), read_part(d, 'script.js').strip()
+        if style:
+            css.append(f'/* ── {d.name} ── */\n{style}')
+        if script:
+            js.append(f'/* ── {d.name} ── */\n{script}')
+    (TPL / 'css/sections.css').write_text('\n\n'.join(css) + '\n', encoding='utf-8')
+    (TPL / 'js/sections.js').write_text('\n\n'.join(js) + '\n', encoding='utf-8')
+
+
 def patch_html():
     orig = TPL / 'index.html.orig'
     if not orig.exists():
@@ -129,6 +213,7 @@ def patch_html():
                         THEME_BOOT +
                         '<link rel="stylesheet" href="./css/styles.css?v={{VERSION}}">\n'
                         '<link rel="stylesheet" href="./css/yan.css?v={{VERSION}}">\n'
+                        '<link rel="stylesheet" href="./css/sections.css?v={{VERSION}}">\n'
                         '<link rel="icon" href="./assets/brand/mark.svg">')
     html = html.replace('<span class="brand-mark" aria-hidden="true">{{BRAND_MARK}}</span>\n    <span class="brand-text">{{BRAND}}</span>',
                         '<img class="brand-logo" src="./assets/yan/logo-neon-header.png" alt="{{BRAND}}" width="371" height="120">')
@@ -157,7 +242,21 @@ def patch_html():
                         '<h3 id="smTitle"></h3><p class="sm-lead" id="smLead"></p><div class="sm-feats" id="smFeats"></div>'
                         '<div class="sm-cases" id="smCases"></div><div class="sm-cta" id="smCta"></div></div></div>\n'
                         '<script src="./js/yan.js?v={{VERSION}}" defer></script>')
-    (TPL / 'index.html').write_text(html, encoding='utf-8')
+    html = html.replace('<script src="./js/yan.js?v={{VERSION}}" defer></script>',
+                        overlays() + '<script src="./js/yan.js?v={{VERSION}}" defer></script>\n'
+                        '<script src="./js/sections.js?v={{VERSION}}" defer></script>')
+    return apply_reps(html, 'HTML_REPS', 'index.html')
+
+
+def base_html():
+    """index.html après les correctifs de base, avant ceux des sections (référence des agents)."""
+    global apply_reps
+    keep = apply_reps
+    apply_reps = lambda text, attr, label: text   # noqa: E731
+    try:
+        return patch_html()
+    finally:
+        apply_reps = keep
 
 
 THEME_APP_REPS = [('    uScroll: { value: 0 },\n    uVelocity: { value: 0 }\n};', "    uScroll: { value: 0 },\n    uVelocity: { value: 0 },\n    uLight: { value: 0 }   // 1 = light page background (set per pass, see createBackgroundShader)\n};\n// Theme: 1 = light, 0 = dark. Only the page background follows it: the glass object keeps\n// its original look because its refraction pass always sees the dark stage.\nlet themeLight = document.documentElement.getAttribute('data-theme') === 'dark' ? 0 : 1;\nlet lightTarget = themeLight;\nwindow.addEventListener('yan:theme', (event) => { lightTarget = event.detail === 'dark' ? 0 : 1; });"), ('        uniform float uVelocity;\n\n        mat2 rotate2d', '        uniform float uVelocity;\n        uniform float uLight;\n\n        mat2 rotate2d'), ('            color += secondary * exp(-dot(lowerUv, lowerUv) * 2.0) * 0.04;\n', '            color += secondary * exp(-dot(lowerUv, lowerUv) * 2.0) * 0.04;\n            // Light theme: the same composition, inked onto a pale paper.\n            vec3 paper = vec3(0.953, 0.961, 0.980);\n            vec3 lc = mix(paper, mix(paper, primary, 0.55), halo * 0.30);\n            lc = mix(lc, mix(paper, secondary, 0.5), exp(-dot(lowerUv, lowerUv) * 2.0) * 0.22);\n'), ('                color += mix(tint, vec3(0.72, 0.82, 0.94), 0.20)\n                    * fineLine(d, 0.0008) * arc * (0.16 + uVelocity * 0.06);\n', '                color += mix(tint, vec3(0.72, 0.82, 0.94), 0.20)\n                    * fineLine(d, 0.0008) * arc * (0.16 + uVelocity * 0.06);\n                lc = mix(lc, mix(paper, tint, 0.75), (body * 0.30 + shoulder * 0.08) * arc);\n                lc = mix(lc, tint * 0.8, fineLine(d, 0.0008) * arc * (0.30 + uVelocity * 0.10));\n'), ('            color += primary * grid * periphery * 0.025;\n', '            color += primary * grid * periphery * 0.025;\n            lc = mix(lc, primary, grid * periphery * 0.03);\n'), ('            color *= 1.0 - textShade * 0.38;\n            gl_FragColor = vec4(color, 1.0);', '            color *= 1.0 - textShade * 0.38;\n            lc *= mix(0.93, 1.0, vignette);\n            lc = mix(lc, paper, textShade * 0.55);\n            gl_FragColor = vec4(mix(color, lc, uLight), 1.0);'), ('    bgMesh.renderOrder = -10;\n', '    bgMesh.renderOrder = -10;\n    // The glass refracts an offscreen copy of the scene (transmission pass): that copy keeps\n    // the dark stage, so the object looks the same in both themes; only the screen goes light.\n    bgMesh.onBeforeRender = (activeRenderer) => {\n        shaderUniforms.uLight.value = activeRenderer.getRenderTarget() === null ? themeLight : 0;\n        bgMaterial.uniformsNeedUpdate = true;\n    };\n'), ('        shaderUniforms.uScroll.value = currentScroll + currentContact * 0.22;', '        themeLight += (lightTarget - themeLight) * damping(0.08);\n        applySceneTheme(themeLight);\n        shaderUniforms.uScroll.value = currentScroll + currentContact * 0.22;'), ('    glassCard.visible = targetContact > 0.001;\n', '    glassCard.visible = targetContact > 0.001 && themeLight < 0.5;   // light theme: CSS card\n'), ('// Header: active chapter link, chapter counter, progress hairline.', "// Theme: sparks turn to ink on a pale stage (additive white would vanish); the smoked\n// glass contact card gives way to its CSS version, which reads better on light.\nlet appliedLight = -1;\nfunction applySceneTheme(light) {\n    if (Math.abs(light - appliedLight) < 0.002) return;\n    appliedLight = light;\n    if (glassCard) document.body.classList.toggle('has-glass-card', light < 0.5);\n    if (sparkParticles) {\n        const material = sparkParticles.material;\n        const blending = light > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;\n        if (material.blending !== blending) { material.blending = blending; material.needsUpdate = true; }\n        material.color.setRGB(1, 1, 1).lerp(new THREE.Color(0.18, 0.24, 0.42), light);\n        material.opacity = 0.40 + light * 0.15;\n    }\n}\n\n// Header: active chapter link, chapter counter, progress hairline.")]
@@ -193,7 +292,33 @@ def patch_app():
         if old not in app:
             raise SystemExit(f'motif introuvable dans app.js : {old[:60]}')
         app = app.replace(old, new)
-    (TPL / 'js/app.js').write_text(app, encoding='utf-8')
+    return apply_reps(app, 'APP_REPS', 'app.js')
+
+
+LANDMARKS = [
+    ('<div class="main-header">', '<div class="main-header" role="banner">'),
+    ('<div class="yx" id="yx">', '<div class="yx" id="yx" role="main">'),
+    ('<footer class="ct-footer">', '<footer class="ct-footer" role="contentinfo">'),
+]
+# Texte visible seulement : commentaires, scripts, styles et balises (donc attributs et URL) intacts.
+MARKUP = re.compile(r'(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<[^>]*>)', re.S | re.I)
+
+
+def nbsp_punct(html):
+    """Espace insécable avant ? : ! ; dans le texte visible (aussi appelé par apply_to_site.py)."""
+    parts = MARKUP.split(html)
+    for i in range(0, len(parts), 2):   # indices pairs : texte entre les balises
+        parts[i] = re.sub(r' ([?:!;])', '\u00a0\\1', parts[i])
+    return ''.join(parts)
+
+
+def finalize_html(html):
+    """Après les HTML_REPS des sections : repères ARIA, puis typographie."""
+    for old, new in LANDMARKS:
+        if html.count(old) != 1:
+            raise SystemExit(f'repère introuvable ou en double : {old}')
+        html = html.replace(old, new)
+    return nbsp_punct(html)
 
 
 def sync_assets():
@@ -211,6 +336,7 @@ def sync_assets():
 
 if __name__ == '__main__':
     sync_assets()
-    patch_html()
-    patch_app()
-    print('template patché')
+    (TPL / 'index.html').write_text(finalize_html(patch_html()), encoding='utf-8')
+    (TPL / 'js/app.js').write_text(patch_app(), encoding='utf-8')
+    build_section_assets()
+    print('template patché, sections :', ', '.join(d.name for d in section_dirs()) or 'aucune')

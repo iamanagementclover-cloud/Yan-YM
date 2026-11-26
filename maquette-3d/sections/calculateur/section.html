@@ -1,0 +1,113 @@
+<section class="yx-sec calc-sec" id="calculateur" aria-labelledby="calc-title">
+  <div class="yx-head">
+    <p class="yx-eyebrow"><span class="eyebrow-dot"></span>Calculateur de temps gagné</p>
+    <h2 class="yx-title" id="calc-title">Combien de temps l'IA <br class="calc-br">peut vous rendre&nbsp;?</h2>
+    <p class="yx-lead">Trois réglages suffisent. Voyez en direct ce que vos tâches répétitives vous coûtent chaque mois, en heures comme en argent.</p>
+  </div>
+
+  <div class="calc-grid">
+    <div class="calc-panel" id="calc-panel" role="group" aria-label="Vos réglages">
+      <a class="calc-mini" href="#calc-result" data-go>
+        <span class="calc-mini-txt"><span class="calc-live" aria-hidden="true"></span><span class="calc-mini-val">&asymp;&nbsp;<b data-calc="mini">10</b>&nbsp;h par mois rendues</span></span>
+        <span class="calc-mini-go"><span class="calc-mini-go-txt">Voir le détail</span> <span aria-hidden="true">&#8595;</span></span>
+      </a>
+
+      <div class="calc-step">
+        <h3 class="calc-step-title"><span class="calc-num" aria-hidden="true">1</span>Vos tâches répétitives</h3>
+        <fieldset class="calc-tasks">
+          <legend class="calc-label">Cochez ce qui vous prend du temps chaque semaine</legend>
+          <div class="calc-chips">
+            <label class="calc-chip"><input type="checkbox" value="e-mails" data-h="3" checked><span>E-mails<small>+3&nbsp;h</small></span></label>
+            <label class="calc-chip"><input type="checkbox" value="relances clients" data-h="2" checked><span>Relances clients<small>+2&nbsp;h</small></span></label>
+            <label class="calc-chip"><input type="checkbox" value="factures" data-h="3" checked><span>Factures<small>+3&nbsp;h</small></span></label>
+            <label class="calc-chip"><input type="checkbox" value="réservations" data-h="3"><span>Réservations<small>+3&nbsp;h</small></span></label>
+            <label class="calc-chip"><input type="checkbox" value="saisie de stock" data-h="2"><span>Saisie de stock<small>+2&nbsp;h</small></span></label>
+          </div>
+        </fieldset>
+        <div class="calc-field">
+          <div class="calc-field-head">
+            <label class="calc-label" for="calc-hours">Heures par semaine sur ces tâches</label>
+            <span class="calc-val" aria-hidden="true"><b data-calc="hours-val">8</b>&nbsp;h</span>
+          </div>
+          <input class="calc-range" type="range" id="calc-hours" min="1" max="40" step="1" value="8" aria-valuetext="8 heures par semaine" aria-describedby="calc-hours-help" style="--calc-p: 0.1795">
+          <div class="calc-scale" aria-hidden="true"><span>1&nbsp;h</span><span>40&nbsp;h</span></div>
+          <p class="calc-help" id="calc-hours-help">Pensez aux petites tâches&nbsp;: quelques minutes par jour font vite plusieurs heures par semaine.</p>
+        </div>
+      </div>
+
+      <div class="calc-step">
+        <h3 class="calc-step-title"><span class="calc-num" aria-hidden="true">2</span>La part confiée à l'IA</h3>
+        <div class="calc-field">
+          <div class="calc-field-head">
+            <label class="calc-label" for="calc-share">Part automatisable</label>
+            <span class="calc-val" aria-hidden="true"><b data-calc="share-val">30</b>&nbsp;%</span>
+          </div>
+          <input class="calc-range" type="range" id="calc-share" min="20" max="80" step="5" value="30" aria-valuetext="30 % automatisable" aria-describedby="calc-share-help" style="--calc-p: 0.1667">
+          <div class="calc-scale" aria-hidden="true"><span>20&nbsp;%</span><span>80&nbsp;%</span></div>
+          <p class="calc-help" id="calc-share-help">Valeur de départ&nbsp;: ajustez-la selon vos tâches.</p>
+        </div>
+      </div>
+
+      <div class="calc-step">
+        <h3 class="calc-step-title"><span class="calc-num" aria-hidden="true">3</span>La valeur de votre temps</h3>
+        <div class="calc-field">
+          <label class="calc-label" for="calc-cost">Coût d'une heure de travail</label>
+          <div class="calc-cost-row">
+            <div class="calc-stepper">
+              <button type="button" class="calc-step-btn" data-dir="-1" aria-label="Diminuer le coût d'une heure" aria-controls="calc-cost">&minus;</button>
+              <input class="calc-cost" id="calc-cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="20" aria-describedby="calc-cost-cur calc-cost-help">
+              <span class="calc-unit" data-calc="unit" aria-hidden="true">€/h</span>
+              <button type="button" class="calc-step-btn" data-dir="1" aria-label="Augmenter le coût d'une heure" aria-controls="calc-cost">+</button>
+            </div>
+            <fieldset class="calc-seg">
+              <legend class="calc-sr">Devise</legend>
+              <label><input type="radio" name="calc-cur" value="EUR" checked><span><span aria-hidden="true">€</span><span class="calc-sr">Euro</span></span></label>
+              <label><input type="radio" name="calc-cur" value="USD"><span><span aria-hidden="true">$</span><span class="calc-sr">Dollar</span></span></label>
+              <label><input type="radio" name="calc-cur" value="MGA"><span><span aria-hidden="true">Ar</span><span class="calc-sr">Ariary</span></span></label>
+            </fieldset>
+          </div>
+          <span class="calc-sr" id="calc-cost-cur" data-calc="unit-sr">en euros par heure</span>
+          <p class="calc-help" id="calc-cost-help">Votre temps, ou celui d'un collaborateur, charges comprises.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-card" id="calc-result" tabindex="-1">
+      <h3 class="calc-kicker"><span class="calc-live" aria-hidden="true"></span>Votre estimation</h3>
+
+      <p class="calc-hero" aria-hidden="true">
+        <span class="calc-hero-num"><span class="calc-approx">&asymp;</span><b data-calc="month">10</b><span class="calc-hero-unit">h</span></span>
+        <span class="calc-hero-text">par mois rendues à votre métier</span>
+      </p>
+
+      <div class="calc-split" aria-hidden="true">
+        <p class="calc-split-cap">Chaque semaine, <b data-calc="weekly">2,4</b>&nbsp;h sur <b data-calc="hours">8</b>&nbsp;h passent à&nbsp;l'IA.</p>
+        <div class="calc-bar"><span class="calc-bar-fill" style="width: 30%"></span></div>
+      </div>
+
+      <dl class="calc-rows" aria-hidden="true">
+        <div class="calc-row"><dt>Valeur rendue par&nbsp;mois</dt><dd data-calc="vmonth">208&nbsp;€</dd></div>
+        <div class="calc-row calc-row-hl"><dt>Valeur rendue par&nbsp;an</dt><dd data-calc="vyear">2&#8239;496&nbsp;€</dd></div>
+        <div class="calc-row"><dt>Jours de travail rendus par&nbsp;an<small>journées de 7&nbsp;h</small></dt><dd><span data-calc="days">18</span>&nbsp;<span data-calc="days-unit">jours</span></dd></div>
+      </dl>
+
+      <p class="calc-sr" id="calc-summary" aria-live="polite">Estimation&nbsp;: environ 10 heures par mois rendues à votre métier, soit environ 208 € par mois, 2 496 € par an et 18 jours de travail par an.</p>
+
+      <p class="calc-note">Estimation indicative, à affiner ensemble lors du premier échange.<span class="calc-formula" aria-hidden="true">Le calcul&nbsp;: <span data-calc="formula">8&nbsp;h × 30&nbsp;% × 52 semaines ÷ 12 mois &asymp; 10&nbsp;h</span></span></p>
+
+      <div class="calc-cta">
+        <p class="calc-cta-q">Prêt à récupérer ces heures&nbsp;?</p>
+        <p class="calc-cta-sub">Jarvis, notre employé IA, prend en charge vos e-mails et vos relances. Pour le reste, nous automatisons vos tâches sur mesure.</p>
+        <div class="calc-actions">
+          <a class="yx-btn yx-btn-wa calc-wa" id="calc-wa" data-from="calculateur" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20j'ai%20fait%20le%20calcul%20sur%20votre%20site%20%3A%20environ%208%20h%20par%20semaine%20de%20t%C3%A2ches%20r%C3%A9p%C3%A9titives%20(e-mails%2C%20relances%20clients%2C%20factures)%2C%20dont%2030%20%25%20automatisables.%20Cela%20repr%C3%A9sente%20environ%2010%20h%20par%20mois%2C%20soit%20environ%20208%20%E2%82%AC%20par%20mois.%20J'aimerais%20automatiser%20ces%20t%C3%A2ches%20%3A%20par%20o%C3%B9%20commencer%20%3F" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>Automatiser ces tâches</a>
+          <button type="button" class="yx-btn yx-btn-ghost calc-jarvis" data-sol="jarvis">Découvrir Jarvis</button>
+        </div>
+        <button type="button" class="yx-link calc-more" data-sol="automatisation">Voir tout ce que nous automatisons <span aria-hidden="true">&#8594;</span></button>
+      </div>
+
+      <div class="calc-toggle-wrap">
+        <button type="button" class="yx-btn calc-toggle" aria-expanded="false" aria-controls="calc-panel">Faire mon estimation</button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,317 @@
+/* Chapitres 3D de l'accueil (préfixe ch-). Les éléments du moteur que les chapitres possèdent
+   (.scroll-stage, .slide, #slide-1 à #slide-4 et leur contenu) sont stylés ici sans préfixe.
+   Règle sombre par défaut, surcharge claire sous html[data-theme="light"]. */
+
+/* ── 1. Scène raccourcie : ~5 écrans de défilement au lieu de 9 ─────────────────────────── */
+.scroll-stage { height: 560vh; }
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+    .scroll-stage { height: 500vh; }
+}
+
+/* ── Jetons ────────────────────────────────────────────────────────────────────────────── */
+.slide, .ch-dock {
+    --ch-ease: cubic-bezier(.2, .8, .2, 1);
+    --ch-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+    --ch-veil: 4, 7, 18;
+    --ch-veil-a: 0.66;
+    --ch-on-ink: #04101a;
+    --ch-text: #d1d5db;
+    --ch-soft: rgba(255, 255, 255, 0.05);
+}
+html[data-theme="light"] .slide, html[data-theme="light"] .ch-dock {
+    --ch-veil: 243, 245, 250;
+    --ch-veil-a: 0.86;
+    --ch-on-ink: #ffffff;
+    --ch-text: #3a4356;
+    --ch-soft: rgba(255, 255, 255, 0.72);
+}
+
+/* ── 2. Voile de lecture : le verre passe derrière un halo doux, plus jamais sous le texte nu ── */
+.slide { isolation: isolate; }
+.slide::before {
+    content: ''; position: absolute; z-index: -1; pointer-events: none;
+    inset: -22% -16% -20% -14%;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%,
+        rgba(var(--ch-veil), var(--ch-veil-a)) 0%,
+        rgba(var(--ch-veil), calc(var(--ch-veil-a) * 0.9)) 52%,
+        rgba(var(--ch-veil), calc(var(--ch-veil-a) * 0.4)) 78%,
+        rgba(var(--ch-veil), 0) 100%);
+    opacity: 0; transition: opacity 0.4s var(--ch-ease);
+}
+.slide.active::before { opacity: 1; transition: opacity 0.7s var(--ch-ease); }
+/* Chapitre 1 : la diapositive occupe toute la largeur, le voile ne couvre que la colonne de texte. */
+#slide-1::before { left: -6vw; right: auto; width: min(76vw, 1120px); }
+
+/* Sortie rapide : le texte s'efface avant que les fragments de verre ne le traversent. */
+.slide:not(.active) .slide-desc, .slide:not(.active) .line-inner,
+.slide:not(.active) .benefit, .slide:not(.active) .figure {
+    transition-duration: 0.35s; transition-delay: 0s;
+}
+
+/* ── 3. Chapitre 1 : surtitre, boutons, preuve ─────────────────────────────────────────── */
+/* Hors du chapitre actif : transparents et non cliquables (.slide { pointer-events: none }), mais
+   toujours dans l'arbre d'accessibilité. Le focus clavier amène leur chapitre à l'écran (script.js). */
+.ch-eyebrow, .ch-actions, .ch-proof, .ch-more {
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 0.35s var(--ch-ease), transform 0.35s var(--ch-ease);
+}
+.slide.active .ch-eyebrow, .slide.active .ch-actions, .slide.active .ch-proof, .slide.active .ch-more {
+    opacity: 1; transform: none;
+    transition: opacity 1s var(--ch-reveal) var(--ch-delay, 0.4s), transform 1s var(--ch-reveal) var(--ch-delay, 0.4s);
+}
+/* Chapitre 1 : révélation courte, la promesse et les boutons arrivent vite après le préchargeur. */
+.ch-eyebrow { --ch-delay: 0.05s; }
+.ch-actions { --ch-delay: 0.15s; }
+.ch-proof { --ch-delay: 0.25s; }
+.ch-more { --ch-delay: 0.72s; }
+#slide-1.active .ch-eyebrow, #slide-1.active .ch-actions, #slide-1.active .ch-proof { transition-duration: 0.6s; }
+#slide-1.active .slide-desc { transition-duration: 0.6s; transition-delay: 0.1s; }
+.slide.active .ch-cta, .slide.active .ch-door, .slide.active .ch-more { pointer-events: auto; }
+
+.ch-eyebrow {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 22px;
+    font: 500 11px/1.4 'Space Grotesk', sans-serif; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #cfd6e6;
+}
+.ch-eyebrow-dot {
+    flex: none; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--yx-cyan); box-shadow: 0 0 10px var(--yx-cyan);
+}
+html[data-theme="light"] .ch-eyebrow { color: #4b556a; }
+#slide-1 .ch-eyebrow, #slide-1 .ch-actions, #slide-1 .ch-proof { margin-left: 60px; }
+/* Titres tenus dans leur colonne : fitTitles() les réduit au lieu de les laisser filer sous le verre. */
+#slide-1 .slide-title { max-width: calc(54vw - 60px); }
+#slide-4 { max-width: min(600px, 44vw); }
+
+.ch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 30px; }
+.ch-cta {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 52px; padding: 0 26px; border-radius: 999px;
+    font: 500 15px/1 'Space Grotesk', sans-serif; letter-spacing: 0.01em; white-space: nowrap;
+    text-decoration: none; border: 1px solid transparent;
+    transition: transform 0.3s var(--ch-ease), background-color 0.3s var(--ch-ease), border-color 0.3s var(--ch-ease),
+                box-shadow 0.3s var(--ch-ease), color 0.3s var(--ch-ease);
+}
+.ch-cta-main {
+    background: var(--yx-ink); color: var(--ch-on-ink);
+    box-shadow: 0 14px 34px -16px rgba(59, 107, 253, 0.7);
+}
+/* Liseré dégradé de la marque, révélé au survol */
+.ch-cta-main::before {
+    content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: inherit;
+    background: var(--yx-grad); opacity: 0; filter: blur(8px);
+    transition: opacity 0.3s var(--ch-ease);
+}
+.ch-cta-alt { color: var(--yx-ink); border-color: var(--yx-line-strong); background: var(--ch-soft); }
+.ch-arrow {
+    flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform 0.3s var(--ch-ease);
+}
+@media (hover: hover) {
+    .ch-cta:hover { transform: translateY(-2px); }
+    .ch-cta-main:hover { box-shadow: 0 18px 40px -14px rgba(59, 107, 253, 0.85); }
+    .ch-cta-main:hover::before { opacity: 0.75; }
+    .ch-cta-alt:hover { border-color: var(--yx-ink); }
+    .ch-cta:hover .ch-arrow, .ch-more:hover .ch-arrow { transform: translateX(3px); }
+}
+.ch-cta:active { transform: scale(0.98); }
+
+.ch-proof {
+    display: flex; align-items: center; gap: 10px; margin-top: 18px;
+    font-size: 13px; line-height: 1.4; letter-spacing: 0.01em; color: var(--yx-muted);
+}
+.ch-pulse { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--yx-wa); }
+.ch-pulse::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--yx-wa);
+    animation: ch-ping 2.4s ease-out infinite;
+}
+@keyframes ch-ping { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.8); opacity: 0; } }
+
+/* ── 4. Chapitre 3 : quatre portes cliquables ──────────────────────────────────────────── */
+.benefits.ch-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 600px; margin-top: 6px; }
+.ch-doors .benefit { display: block; transition-duration: 0.9s; }
+.slide.active .ch-doors .benefit:nth-child(1) { transition-delay: 0.24s; }
+.slide.active .ch-doors .benefit:nth-child(2) { transition-delay: 0.32s; }
+.slide.active .ch-doors .benefit:nth-child(3) { transition-delay: 0.40s; }
+.slide.active .ch-doors .benefit:nth-child(4) { transition-delay: 0.48s; }
+.ch-door {
+    position: relative; display: flex; align-items: flex-start; gap: 14px; height: 100%; min-height: 44px;
+    padding: 16px 40px 16px 16px; border-radius: 22px;
+    border: 1px solid var(--yx-line); background: var(--yx-glass); color: inherit; text-decoration: none;
+    transition: transform 0.3s var(--ch-ease), border-color 0.3s var(--ch-ease), box-shadow 0.3s var(--ch-ease);
+}
+.ch-door-help { border-style: dashed; background: var(--ch-soft); }
+.ch-door .benefit-icon { transition: background-color 0.3s var(--ch-ease), color 0.3s var(--ch-ease), border-color 0.3s var(--ch-ease); }
+.ch-door-txt { display: block; font-size: 13.5px; line-height: 1.45; font-weight: 300; color: var(--ch-text); }
+.ch-door-txt strong { display: block; margin-bottom: 4px; font-size: 15px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; color: var(--yx-ink); }
+.ch-door .ch-arrow { position: absolute; top: 18px; right: 15px; width: 16px; height: 16px; opacity: 0.45; transition: transform 0.3s var(--ch-ease), opacity 0.3s var(--ch-ease); }
+@media (hover: hover) {
+    .ch-door:hover { transform: translateY(-3px); border-color: var(--yx-line-strong); box-shadow: 0 18px 40px -26px rgba(59, 107, 253, 0.7); }
+    .ch-door:hover .ch-arrow { opacity: 1; transform: translateX(3px); }
+    .ch-door:hover .benefit-icon { background: var(--yx-ink); color: var(--ch-on-ink); border-color: var(--yx-ink); }
+}
+.ch-door:active { transform: scale(0.98); }
+html[data-theme="light"] .ch-door { box-shadow: 0 14px 30px -26px rgba(20, 30, 60, 0.45); }
+
+/* ── 5. Chapitre 4 : lien vers les réalisations, chiffres lisibles par les lecteurs d'écran ── */
+.ch-more {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 22px;
+    font: 500 15px/1 'Space Grotesk', sans-serif; letter-spacing: 0.01em; color: var(--yx-ink); text-decoration: none;
+}
+.ch-more span { padding-bottom: 5px; border-bottom: 1px solid var(--yx-line-strong); transition: border-color 0.3s var(--ch-ease); }
+@media (hover: hover) { .ch-more:hover span { border-bottom-color: var(--yx-ink); } }
+.ch-sr {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ── 6. « Faites défiler » + « Passer l'intro » : fixes en bas au centre, pendant la scène ── */
+.ch-dock {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 35;
+    transform: translate(-50%, 0); pointer-events: none;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.35s var(--ch-ease), transform 0.4s var(--ch-ease), visibility 0s linear 0.35s;
+}
+.ch-dock.is-on { opacity: 1; visibility: visible; transition: opacity 0.35s var(--ch-ease), transform 0.4s var(--ch-ease), visibility 0s linear 0s; }
+.ch-skip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+    border-radius: 999px; border: 1px solid var(--yx-line); background: rgba(4, 7, 18, 0.42);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    font: 500 12.5px/1 'Space Grotesk', sans-serif; letter-spacing: 0.04em; white-space: nowrap;
+    color: var(--yx-muted); text-decoration: none; pointer-events: auto;
+    transition: color 0.3s var(--ch-ease), border-color 0.3s var(--ch-ease), background-color 0.3s var(--ch-ease);
+}
+.ch-dock:not(.is-on) .ch-skip { pointer-events: none; }
+html[data-theme="light"] .ch-skip { background: rgba(255, 255, 255, 0.66); }
+.ch-skip-arrow { display: inline-block; font-size: 13px; transition: transform 0.3s var(--ch-ease); }
+@media (hover: hover) {
+    .ch-skip:hover { color: var(--yx-ink); border-color: var(--yx-line-strong); }
+    .ch-skip:hover .ch-skip-arrow { transform: translateY(2px); }
+}
+.ch-hint {
+    position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 6px);
+    display: flex; flex-direction: column-reverse; align-items: center; gap: 10px;
+    font: 500 10px/1 'Space Grotesk', sans-serif; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap;
+    color: var(--yx-dim); opacity: 0; transition: opacity 0.4s var(--ch-ease), transform 0.4s var(--ch-ease);
+    text-shadow: 0 0 6px rgb(var(--ch-veil)), 0 0 14px rgb(var(--ch-veil));   /* lisible même sur le verre */
+}
+.ch-dock.is-top .ch-hint { opacity: 1; transform: translate(-50%, 0); }
+.ch-hint-track { position: relative; display: block; width: 1px; height: 28px; overflow: hidden; background: var(--yx-line-strong); }
+.ch-hint-dot {
+    position: absolute; left: -1.5px; top: 0; width: 4px; height: 10px; border-radius: 2px;
+    background: var(--yx-cyan); animation: ch-scroll 1.8s var(--ch-ease) infinite;
+}
+@keyframes ch-scroll { 0% { transform: translateY(-12px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+
+/* Focus clavier */
+.ch-cta:focus-visible, .ch-door:focus-visible, .ch-more:focus-visible, .ch-skip:focus-visible {
+    outline: 2px solid var(--yx-blue); outline-offset: 3px;
+}
+
+/* ── 7. Écrans peu hauts en paysage : le titre se réduit pour garder le chapitre 1 sous l'en-tête ── */
+@media (min-width: 901px) and (min-aspect-ratio: 4/5) and (max-height: 760px) {
+    .slide-title { font-size: min(clamp(44px, 5.4vw, 80px), 9.6vh); margin-bottom: 18px; }
+    #slide-1 { bottom: 11%; }
+    .ch-eyebrow { margin-bottom: 16px; }
+    .ch-actions { margin-top: 22px; }
+}
+
+/* ── 8. Portrait et petits écrans ─────────────────────────────────────────────────────── */
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+    #slide-1 .ch-eyebrow, #slide-1 .ch-actions, #slide-1 .ch-proof { margin-left: 0; }
+    #slide-1 .slide-title { max-width: none; }
+    #slide-4 { max-width: none; }
+    #slide-1::before { left: -14%; right: -16%; width: auto; }
+    /* chapitres 2 et 4 posés en bas : au-dessus du bouton « Passer l'intro » */
+    #slide-2 { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+    #slide-4 { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+    .ch-eyebrow { margin-bottom: 14px; font-size: 10px; letter-spacing: 0.16em; }
+    .ch-actions { margin-top: 20px; gap: 10px; }
+    .ch-cta { min-height: 48px; padding: 0 20px; font-size: 14.5px; }
+    .ch-proof { margin-top: 14px; font-size: 12.5px; }
+    .benefits.ch-doors { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ch-door { flex-direction: column; gap: 10px; padding: 12px 12px 14px; border-radius: 18px; }
+    .ch-door .ch-arrow { top: 14px; right: 12px; }
+    .ch-door-txt { font-size: 12.5px; line-height: 1.4; }
+    .ch-door-txt strong { font-size: 14px; margin-bottom: 3px; }
+    .ch-more { margin-top: 14px; }
+}
+/* <= 768 px : la barre d'action de l'en-tête occupe le bas de l'écran pendant la scène */
+@media (max-width: 768px) {
+    .ch-dock.is-raised { transform: translate(-50%, -66px); }
+    #slide-2 { bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+    #slide-4 { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 440px) {
+    .ch-actions .ch-cta { flex: 1 1 100%; }
+    .ch-eyebrow-pre { display: none; }
+}
+/* Téléphones : les portes gardent leur intitulé (le détail est dans #offres), le verre reste dégagé */
+@media (max-width: 440px), (max-height: 680px) and (max-aspect-ratio: 4/5) {
+    .ch-door-txt { font-size: 0; }
+    .ch-door-txt strong { margin-bottom: 0; }
+    .ch-door { gap: 8px; }
+}
+/* Téléphones peu hauts : on garde l'essentiel (titres, boutons, chiffres) */
+@media (max-height: 680px) and (max-aspect-ratio: 4/5) {
+    #slide-4 .slide-desc { display: none; }
+}
+
+/* ── 8 bis. Téléphone en paysage (peu haut) ────────────────────────────────────────────────
+   Le moteur pousse le verre sur le côté dès que l'écran est plus large que haut (cameraFrame) : le
+   texte passe en colonne à côté de lui, sous l'en-tête, et tout tient dans l'écran (les chapitres sont
+   fixes, aucun défilement ne rattraperait un bouton coupé). Chapitre 2 : verre à gauche, texte à droite. */
+@media (max-width: 900px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
+    #slide-1, #slide-3, #slide-4 { top: 76px; bottom: auto; left: 24px; right: auto; width: 58vw; }
+    #slide-1 { width: 62vw; }   /* les deux boutons restent sur une ligne dès 667 px */
+    #slide-2 { top: 76px; bottom: auto; left: auto; right: 24px; width: 58vw; }
+    #slide-1 .slide-title, #slide-2 .slide-title, .slide-title {
+        font-size: min(clamp(30px, 10vw, 64px), 11vh); margin-bottom: 8px;
+    }
+    .slide-desc, #slide-1 .col-1, #slide-2 .slide-desc { max-width: none; font-size: 13.5px; line-height: 1.45; }
+    .ch-eyebrow { display: none; }
+    .ch-actions { margin-top: 12px; gap: 8px; }
+    .ch-cta { min-height: 44px; padding: 0 18px; font-size: 14px; }
+    .ch-proof { margin-top: 8px; }
+    .benefits.ch-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: none; }
+    .ch-door { padding: 10px 10px 12px; }
+    .ch-door .ch-arrow { top: 12px; right: 10px; }
+    .ch-door-txt { font-size: 0; }
+    .ch-door-txt strong { margin-bottom: 0; font-size: 13.5px; }
+    #slide-4 .slide-desc { display: none; }
+    .figures { margin-top: 10px; }
+    .figure dt { font-size: 30px; }
+    .figure dd { margin-top: 6px; }
+    .ch-more { margin-top: 4px; }
+    /* « Passer l'intro » en bas à droite, hors de la colonne de texte ; sans « Faites défiler ». */
+    .ch-dock { left: auto; right: 16px; transform: none; }
+    .ch-hint { display: none; }
+}
+/* <= 768 px : la barre d'action de l'en-tête occupe le bas de l'écran dès le chapitre 2. Il ne reste
+   pas de place pour le dock à côté du texte : « Passer l'intro » reste au premier écran seulement. */
+@media (max-width: 768px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
+    .ch-dock.is-raised { opacity: 0; visibility: hidden; transform: none; transition: opacity 0.2s var(--ch-ease), visibility 0s linear 0.2s; }
+    .ch-dock.is-raised .ch-skip { pointer-events: none; }
+}
+
+/* ── 9. Mouvement réduit ──────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .ch-pulse::after, .ch-hint-dot { animation: none; }
+    .ch-hint-dot { top: 9px; }
+    .ch-eyebrow, .ch-actions, .ch-proof, .ch-more,
+    .slide.active .ch-eyebrow, .slide.active .ch-actions, .slide.active .ch-proof, .slide.active .ch-more,
+    #slide-1.active .ch-eyebrow, #slide-1.active .ch-actions, #slide-1.active .ch-proof {
+        transform: none; transition-property: opacity; transition-duration: 0.2s; transition-delay: 0s;
+    }
+    .ch-cta, .ch-door, .ch-arrow, .ch-skip-arrow, .ch-dock, .ch-dock.is-on, .ch-hint { transition-duration: 0.01ms; }
+    .ch-cta:hover, .ch-door:hover, .ch-cta:active, .ch-door:active { transform: none; }
+}
+
+/* Petit écran, hors scène 3D : objet en verre atténué derrière les sections (voir script.js). */
+#webgl { transition: opacity 0.5s cubic-bezier(.2, .8, .2, 1); }
+body.ch-dim #webgl { opacity: 0.16; }
+
+/* Passée la scène 3D, le moteur écrit « CONTACT » à côté du curseur sur tout le reste de la page :
+   le libellé n'a plus de sens hors de l'intro, on le masque. */
+body.contact-open .cursor-label { opacity: 0 !important; }
