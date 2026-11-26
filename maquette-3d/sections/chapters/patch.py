@@ -46,6 +46,7 @@ SLIDE1_NEW = DOCK + f'''<div class="slide" id="slide-1">
     <a class="ch-cta ch-cta-alt" data-go href="#realisations" data-ch-cta="accueil-realisations"><span>Voir les réalisations</span></a>
   </div>
   <p class="ch-proof"><span class="ch-pulse" aria-hidden="true"></span>Réponse sous 2&nbsp;h en semaine</p>
+  <ul class="ch-services" aria-label="Nos services"><li><a class="ch-svc" data-go href="#offres" data-ch-door="attirer">Sites web</a></li><li><a class="ch-svc ch-svc-hot" data-go href="#offres" data-ch-door="connaitre">Réseaux sociaux</a></li><li><a class="ch-svc ch-svc-hot" data-go href="#offres" data-ch-door="connaitre">Publicité</a></li><li><a class="ch-svc ch-svc-hot" data-go href="#offres" data-ch-door="connaitre">E-mails marketing</a></li><li><a class="ch-svc" data-go href="#offres" data-ch-door="gerer">Logiciels de gestion</a></li><li><a class="ch-svc" data-go href="#offres" data-ch-door="temps">IA &amp; automatisations</a></li></ul>
 </div>'''
 
 BENEFITS_OLD = '''  <ul class="benefits">
@@ -65,9 +66,9 @@ def door(n, href, key, extra=''):
 BENEFITS_NEW = '\n'.join([
     '  <ul class="benefits ch-doors">',
     door(1, '#offres', 'attirer'),
-    door(2, '#offres', 'gerer'),
-    door(3, '#offres', 'temps'),
-    door(4, '#projet', 'guide', ' ch-door-help'),
+    door(2, '#offres', 'connaitre'),
+    door(3, '#offres', 'gerer'),
+    door(4, '#offres', 'temps'),
     '  </ul>',
 ])
 

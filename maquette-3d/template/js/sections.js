@@ -1944,7 +1944,7 @@
     });
 
     // ── Chapitre 3 : chaque porte ouvre l'onglet correspondant de #offres ────────────────────
-    Array.prototype.forEach.call(document.querySelectorAll('.ch-door'), function (door) {
+    Array.prototype.forEach.call(document.querySelectorAll('.ch-door, .ch-svc'), function (door) {
         door.addEventListener('click', function (e) {
             var key = door.getAttribute('data-ch-door') || '';
             track('chapitre-' + key);

@@ -42,7 +42,11 @@
     "items": [
       {
         "icon": "globe",
-        "text": "<strong>Attirer des clients</strong> Site, réseaux sociaux et publicité : vos visiteurs deviennent des demandes et des commandes."
+        "text": "<strong>Attirer des clients</strong> Site vitrine ou boutique : vos visiteurs deviennent des demandes et des commandes."
+      },
+      {
+        "icon": "people",
+        "text": "<strong>Se faire connaître</strong> Réseaux sociaux, publicité et e-mails marketing : on parle de vous là où sont vos clients."
       },
       {
         "icon": "chart",
@@ -51,10 +55,6 @@
       {
         "icon": "clock",
         "text": "<strong>Gagner du temps</strong> Les tâches qui reviennent chaque jour avancent sans vous."
-      },
-      {
-        "icon": "target",
-        "text": "<strong>Vous hésitez encore ?</strong> Laissez-vous guider vers la solution faite pour vous."
       }
     ]
   },
