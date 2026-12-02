@@ -10,6 +10,7 @@
     --of-on-ink: #1a1204;
     --of-chip: rgba(255, 255, 255, 0.05);
 }
+.of[data-door="community"] { --of-accent: 230, 170, 70; }
 .of[data-door="gerer"] { --of-accent: 214, 150, 40; }
 .of[data-door="temps"] { --of-accent: 201, 206, 214; }
 .of :focus-visible { outline: 2px solid var(--yx-blue); outline-offset: 3px; }
@@ -25,7 +26,7 @@
 
 /* ── Onglets : 3 portes ─────────────────────────────────────────────────── */
 .of-tabs {
-    position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
     padding: 6px; margin-bottom: 40px; border-radius: 26px;
     border: 1px solid var(--yx-line); background: var(--yx-glass);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
@@ -43,8 +44,8 @@
 .of-tabs.is-ready .of-glider { width: var(--of-gw, 0); opacity: 1; }
 .of-tabs.is-instant .of-glider, .of-tabs.is-instant .of-tab, .of-tabs.is-instant .of-tab-ico { transition: none; }
 .of-tab {
-    position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 68px;
-    padding: 12px 18px; border: 1px solid transparent; border-radius: 20px; background: transparent;
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 68px;
+    padding: 12px 14px; border: 1px solid transparent; border-radius: 20px; background: transparent;
     font: inherit; text-align: left; color: var(--yx-muted); cursor: pointer;
     transition: color 0.3s var(--of-ease), background-color 0.3s var(--of-ease);
 }
@@ -191,6 +192,9 @@ html.of-modal-open, html.of-modal-open body { overflow: hidden; }
     .of-grid-3 > .of-item:last-child .of-card { flex-direction: row; }
     .of-grid-3 > .of-item:last-child .of-media { flex: 0 0 42%; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--yx-line); }
 }
+@media (max-width: 1280px) {
+    .of-tab-hint { display: none; }
+}
 @media (max-width: 900px) {
     .of-tab { gap: 10px; padding: 10px 12px; }
     .of-tab-ico { width: 38px; height: 38px; }
@@ -263,9 +267,11 @@ html[data-theme="light"] .of-cta {
     .of-grid > .of-item { flex: 0 0 86%; scroll-snap-align: start; }
 }
 
-/* 4 portes : grille 2 x 2 sur téléphone et petite tablette (l'indicateur glissant suit une seule ligne). */
+/* 5 portes : grille 2 colonnes sur téléphone et petite tablette, la dernière sur toute la ligne
+   (l'indicateur glissant suit une seule ligne). */
 @media (max-width: 760px) {
     .of-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .of-tabs > .of-tab:last-of-type { grid-column: 1 / -1; }
     .of-glider { display: none; }
     .of-tab[aria-selected="true"] { background: var(--yx-glass); box-shadow: inset 0 0 0 1px var(--yx-line-strong); }
 }

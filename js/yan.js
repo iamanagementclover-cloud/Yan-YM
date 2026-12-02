@@ -182,6 +182,30 @@
             crossSell: { text: 'Un site prêt à convertir vos visiteurs', slug: 'site-web-madagascar' }
         },
         {
+            slug: 'community-management', cat: 'Community management', title: 'Gestion de vos réseaux sociaux',
+            summary: "Votre page Facebook animée chaque semaine, vos messages traités et vos résultats suivis.",
+            lead: "Une page qui ne publie plus donne l'impression d'une activité à l'arrêt. Nous prenons en charge votre page Facebook (et Instagram si vous le souhaitez) : publications régulières, réponses aux messages et suivi des résultats, pour que vos clients vous voient vivant et disponible.",
+            features: [
+                { h: '3 à 5 publications par semaine', p: "Sujets prévus avec vous, visuels et textes préparés à votre image, publiés aux bons horaires." },
+                { h: 'Des messages qui ne restent pas sans réponse', p: "Messages et commentaires traités rapidement : chaque question peut devenir une réservation ou une vente." },
+                { h: 'Audiences et performances suivies', p: "Abonnés, portée, interactions : un point régulier vous montre ce qui fonctionne, et nous ajustons." },
+                { h: 'Une image cohérente', p: "Ton, couleurs et rythme restent les mêmes d'une publication à l'autre, sur toutes vos pages." }
+            ],
+            crossSell: { text: 'Toucher plus de monde : Facebook Ads et Google Ads', slug: 'publicite' }
+        },
+        {
+            slug: 'plateformes-ota', cat: 'Community management', title: 'Booking, Airbnb, Tripadvisor et OTA',
+            summary: "Vos comptes créés et tenus sur les plateformes de réservation, pour remplir vos chambres et vos activités.",
+            lead: "Les voyageurs réservent sur Booking.com, Airbnb ou Expedia et choisissent après avoir lu Tripadvisor. Nous créons vos comptes sur ces plateformes (OTA), soignons vos annonces et les tenons à jour, pour que vous soyez trouvé et choisi.",
+            features: [
+                { h: 'Création de vos comptes', p: "Booking.com, Airbnb, Tripadvisor, Expedia, Agoda, Google Hôtels : nous ouvrons et configurons les comptes utiles à votre activité." },
+                { h: 'Des annonces qui donnent envie', p: "Photos, descriptions, équipements et conditions rédigés pour rassurer et déclencher la réservation." },
+                { h: 'Tarifs et calendriers à jour', p: "Disponibilités et prix suivis pour éviter les doubles réservations et les nuits vides." },
+                { h: 'Avis et messages suivis', p: "Réponses aux voyageurs et aux avis, pour une note qui inspire confiance." }
+            ],
+            crossSell: { text: 'Tout gérer au même endroit : Lemon, synchronisé avec Booking.com', slug: 'lemon' }
+        },
+        {
             slug: 'emailing', cat: 'Se faire connaître', title: 'E-mails marketing',
             summary: "Newsletters, offres et relances envoyées au bon moment pour faire revenir vos clients.",
             lead: "Vos anciens clients sont vos meilleurs futurs clients. Avec des e-mails bien pensés, vous leur rappelez votre existence, partagez vos nouveautés et déclenchez de nouvelles ventes, sans y passer vos soirées.",
@@ -310,7 +334,8 @@
     var SOL_DOOR = {
         'site-web-madagascar': 'attirer', 'site-hotel': 'attirer', 'boutique-en-ligne': 'attirer', 'tany3d': 'attirer',
         'lemon': 'gerer', 'orbit': 'gerer',
-        'jarvis': 'temps', 'automatisation': 'temps'
+        'jarvis': 'temps', 'automatisation': 'temps',
+        'community-management': 'community', 'plateformes-ota': 'community'
     };
     var WA_SVG = '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C9.38 3 4 8.37 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16 27c6.63 0 12-5.37 12-12S22.63 3 16 3zm0 21.8c-1.98 0-3.83-.55-5.41-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15C5.2 9.04 10.05 4.2 16 4.2S26.8 9.04 26.8 15 21.96 24.8 16 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.27-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>';
     function openSolution(slug) {

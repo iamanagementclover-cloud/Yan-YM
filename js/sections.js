@@ -15,9 +15,9 @@
     var glider = tablist.querySelector('.of-glider');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var doors = tabs.map(function (t) { return t.getAttribute('data-door'); });
-    var HASH = { '#offres-attirer': 'attirer', '#offres-connaitre': 'connaitre', '#offres-gerer': 'gerer', '#offres-temps': 'temps' };
+    var HASH = { '#offres-attirer': 'attirer', '#offres-connaitre': 'connaitre', '#offres-community': 'community', '#offres-gerer': 'gerer', '#offres-temps': 'temps' };
     // Correspondance avec la question « priorité » du configurateur (#projet).
-    var PRIORITE = { attirer: 'visible', connaitre: 'connaitre', gerer: 'gerer', temps: 'temps' };
+    var PRIORITE = { attirer: 'visible', connaitre: 'connaitre', community: 'connaitre', gerer: 'gerer', temps: 'temps' };
     var selected = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
     var current = selected.getAttribute('data-door');
 
@@ -1593,7 +1593,7 @@
 
     // Indice doux depuis les offres : <a href="#projet" data-door="gerer">. Appliqué seulement si le
     // visiteur n'a encore rien répondu, pour ne jamais effacer un parcours en cours.
-    var DOOR = { attirer: 'visible', connaitre: 'connaitre', gerer: 'gerer', temps: 'temps' };
+    var DOOR = { attirer: 'visible', connaitre: 'connaitre', community: 'connaitre', gerer: 'gerer', temps: 'temps' };
     document.addEventListener('click', function (e) {
         var link = e.target.closest && e.target.closest('a[href="#projet"][data-door]');
         if (!link || root.contains(link) || link.hasAttribute('data-cf-priorite')) return;
@@ -2376,7 +2376,8 @@
     var SLUG_NEED = {
         'site-web-madagascar': 'site', 'site-hotel': 'site', 'boutique-en-ligne': 'boutique',
         'lemon': 'logiciel', 'orbit': 'logiciel', 'jarvis': 'ia', 'automatisation': 'ia', 'mahay-ia': 'formation',
-        'reseaux-sociaux': 'marketing', 'publicite': 'marketing', 'emailing': 'marketing'
+        'reseaux-sociaux': 'marketing', 'publicite': 'marketing', 'emailing': 'marketing',
+        'community-management': 'marketing', 'plateformes-ota': 'marketing'
     };
     var PRIORITY_NEED = { visible: 'site', vendre: 'boutique', connaitre: 'marketing', gerer: 'logiciel', temps: 'ia', former: 'formation' };
     var TIMING_CODES = ['asap', 'mois', 'veille'];
@@ -2384,7 +2385,7 @@
         var t = String(text || '').toLowerCase();
         if (/réserv|reserv|vend|boutique|commande/.test(t)) return 'boutique';
         if (/gér|ger\b|gestion|caisse|stock|factur/.test(t)) return 'logiciel';
-        if (/réseau|reseau|publicit|marketing|newsletter|connaître|connaitre/.test(t)) return 'marketing';
+        if (/réseau|reseau|publicit|marketing|newsletter|connaître|connaitre|community|booking|airbnb|tripadvisor/.test(t)) return 'marketing';
         if (/form/.test(t)) return 'formation';
         if (/\bia\b|automat|temps/.test(t)) return 'ia';
         if (/site|trouv|visib|confiance/.test(t)) return 'site';
