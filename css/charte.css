@@ -31,6 +31,11 @@ html[data-theme="light"] {
 html[data-theme="light"] .brand-logo { filter: drop-shadow(0 1px 5px rgba(138, 90, 10, 0.18)); }
 @media (max-width: 1240px) { .brand-logo { height: 36px; } }
 @media (max-width: 640px) { .brand-logo { height: 28px; } }
+@media (max-width: 380px) {
+    /* petits téléphones (320 px) : en-tête sur une ligne, listes du pied de page sans débord */
+    .brand-logo { height: 23px; }
+    nav.ct-foot-col .ct-foot-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+}
 
 /* Boutons principaux : or métallique, texte nuit */
 .ch-cta-main, .hd-cta, .hd-btn-cta, .hd-bar-cta {

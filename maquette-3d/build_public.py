@@ -2,7 +2,8 @@
 
     python -X utf8 maquette-3d/build_public.py
 
-Copie index.html, 404.html, le moteur (css, js, vendor, licences) et uniquement les
+Copie les pages (accueil, À propos, blog, sitemap, robots), 404.html, le moteur (css, js,
+vendor, licences) et uniquement les
 fichiers d'assets réellement référencés, pour ne pas publier les fichiers bruts.
 """
 import pathlib
@@ -19,16 +20,19 @@ PUBLIC.mkdir()
 if keep_404:
     (PUBLIC / '404.html').write_text(keep_404, encoding='utf-8')
 
-PAGES = ['index.html', 'a-propos.html']   # pages publiées à la racine du site
+PAGES = ['index.html', 'a-propos.html', 'sitemap.xml', 'robots.txt']   # fichiers publiés à la racine
 for page in PAGES:
     if (ROOT / page).exists():
         shutil.copyfile(ROOT / page, PUBLIC / page)
-for rel in ['css', 'js', 'vendor', 'licenses', 'assets/fonts', 'assets/brand', 'assets/shapes']:
-    shutil.copytree(ROOT / rel, PUBLIC / rel)
+for rel in ['css', 'js', 'vendor', 'licenses', 'assets/fonts', 'assets/brand', 'assets/shapes', 'blog']:
+    if (ROOT / rel).exists():
+        shutil.copytree(ROOT / rel, PUBLIC / rel)
 
-sources = ''.join((ROOT / page).read_text(encoding='utf-8') for page in PAGES if (ROOT / page).exists())
+# Pages du site (accueil, À propos, blog) : on y cherche les images et vidéos référencées.
+html_pages = [ROOT / 'index.html', ROOT / 'a-propos.html', *sorted((ROOT / 'blog').rglob('*.html'))]
+sources = ''.join(p.read_text(encoding='utf-8') for p in html_pages if p.exists())
 sources += (ROOT / 'js/yan.js').read_text(encoding='utf-8')
-for extra in ['js/sections.js', 'css/sections.css', 'css/charte.css', 'css/page.css']:
+for extra in ['js/sections.js', 'js/blog.js', 'css/sections.css', 'css/charte.css', 'css/page.css', 'css/blog.css']:
     if (ROOT / extra).exists():
         sources += (ROOT / extra).read_text(encoding='utf-8')
 if keep_404:
