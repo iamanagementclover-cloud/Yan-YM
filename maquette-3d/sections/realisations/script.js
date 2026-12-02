@@ -108,6 +108,34 @@
             : projects(n) + ' ' + label + '.';
     }
 
+    // Titre propre à un filtre (data-title, lignes séparées par « | ») ; sinon le titre d'origine.
+    var title = document.getElementById('rz-title');
+    var titleDefault = title ? title.innerHTML : '';
+    var titleTimer = 0;
+    function titleFor(filter) {
+        var pill = pillFor(filter);
+        var t = pill ? pill.getAttribute('data-title') : '';
+        if (!t) return titleDefault;
+        var tmp = document.createElement('div');
+        t.split('|').forEach(function (line, i) {
+            if (i) tmp.appendChild(document.createElement('br'));
+            tmp.appendChild(document.createTextNode(line.trim()));
+        });
+        return tmp.innerHTML;
+    }
+    function setTitle(filter) {
+        if (!title) return;
+        var html = titleFor(filter);
+        clearTimeout(titleTimer);
+        if (title.innerHTML === html) { title.classList.remove('is-swapping'); return; }
+        if (reduced()) { title.innerHTML = html; return; }
+        title.classList.add('is-swapping');
+        titleTimer = setTimeout(function () {
+            title.innerHTML = html;
+            title.classList.remove('is-swapping');
+        }, 200);
+    }
+
     function endResize() {
         clearTimeout(sizeTimer);
         grid.style.height = '';
@@ -121,6 +149,7 @@
             p.setAttribute('aria-pressed', p.getAttribute('data-filter') === filter ? 'true' : 'false');
         });
         track('filter_change', { filter: filter });
+        setTitle(filter);
         clearTimeout(switchTimer);
 
         if (reduced()) {

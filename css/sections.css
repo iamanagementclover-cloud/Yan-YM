@@ -500,10 +500,14 @@ html[data-theme="light"] .rz-btn { background: var(--lt-ink, #0c1222); color: #f
     .rz-grid.is-resizing { overflow-x: auto; }
 }
 
-/* Logiciels maison (filtre « Nos logiciels ») */
+/* Logiciels maison (filtre « Nos projets internes ») */
 .rz-pill[data-filter="logiciels"] { --rz-c: var(--rz-soft); }
 .rz-item[data-cat="logiciels"] { --rz-c: var(--rz-soft); }
 .rz-item[data-cat="logiciels"] .rz-logo img { max-height: 40px; width: auto; }
+/* Titre qui change selon le filtre : fondu court */
+#rz-title { transition: opacity .2s ease, transform .2s ease; }
+#rz-title.is-swapping { opacity: 0; transform: translateY(6px); }
+@media (prefers-reduced-motion: reduce) { #rz-title { transition: none; } }
 
 /* ── calculateur ── */
 /* Calculateur : réglages à gauche, carte de résultat en verre à droite (collante sur grand écran).
