@@ -1,7 +1,7 @@
 /* YAN AGENCY — sections ajoutées au moteur Premium 3D Glass.
    Elles défilent dans le flux entre la scène cinématique et le contact, au-dessus du canvas. */
 :root {
-    --yx-cyan: #17d3f2; --yx-blue: #3b6bfd; --yx-violet: #b95af7;
+    --yx-cyan: #f2c14e; --yx-blue: #d69628; --yx-violet: #c9ced6;
     --yx-grad: linear-gradient(90deg, var(--yx-cyan), var(--yx-blue) 55%, var(--yx-violet));
     --yx-ink: #f2f7ff; --yx-muted: #a3adc2; --yx-dim: #8a93ab;   /* 5,2:1 sur une carte en verre */
     --yx-line: rgba(255, 255, 255, 0.12); --yx-line-strong: rgba(255, 255, 255, 0.24);
@@ -143,15 +143,15 @@ body.contact-open .main-header::before { opacity: 1; }
     display: flex; align-items: center; gap: 14px; padding: 20px 22px; border-radius: 16px;
     border: 1px solid var(--yx-line); background: var(--yx-glass); font-size: 15px;
 }
-.eng svg { flex: 0 0 26px; width: 26px; height: 26px; padding: 5px; border-radius: 50%; color: #04101a; background: var(--yx-grad); }
+.eng svg { flex: 0 0 26px; width: 26px; height: 26px; padding: 5px; border-radius: 50%; color: #1a1204; background: var(--yx-grad); }
 
 /* Méthode */
 .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: none; }
 .step { padding: 30px 28px; border-radius: 22px; border: 1px solid var(--yx-line); background: var(--yx-glass); }
 .step-num {
     display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%;
-    margin-bottom: 24px; font-size: 14px; font-weight: 600; color: #04101a; background: var(--yx-grad);
-    box-shadow: 0 10px 30px -8px rgba(23, 211, 242, 0.55);
+    margin-bottom: 24px; font-size: 14px; font-weight: 600; color: #1a1204; background: var(--yx-grad);
+    box-shadow: 0 10px 30px -8px rgba(242, 193, 78, 0.55);
 }
 .step h3 { font-size: 20px; font-weight: 500; margin-bottom: 10px; }
 .step p { font-size: 14.5px; line-height: 1.65; color: var(--yx-muted); }
@@ -161,7 +161,7 @@ body.contact-open .main-header::before { opacity: 1; }
 .yx-cta-inner {
     display: flex; align-items: center; justify-content: space-between; gap: 40px; flex-wrap: wrap;
     padding: 54px 56px; border-radius: 30px; border: 1px solid var(--yx-line-strong);
-    background: radial-gradient(120% 140% at 0% 0%, rgba(23, 211, 242, 0.16), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(185, 90, 247, 0.18), transparent 55%), rgba(8, 12, 28, 0.7);
+    background: radial-gradient(120% 140% at 0% 0%, rgba(242, 193, 78, 0.16), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(201, 206, 214, 0.18), transparent 55%), rgba(8, 12, 28, 0.7);
 }
 .yx-cta h2 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 400; }
 .yx-cta-actions { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -220,7 +220,7 @@ body.is-loading .wa-float { opacity: 0; }
 .sm-cases:empty { display: none; }
 .sm-case { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--yx-line-strong); color: #fff; text-decoration: none; font-size: 13px; background: none; font-family: inherit; }
 .sm-case img { width: 22px; height: 22px; object-fit: contain; }
-.sm-case.cross { color: var(--yx-violet); border-color: rgba(185, 90, 247, 0.4); }
+.sm-case.cross { color: var(--yx-violet); border-color: rgba(201, 206, 214, 0.4); }
 .sm-cta { display: flex; gap: 12px; flex-wrap: wrap; }
 
 /* Responsive */
@@ -258,7 +258,7 @@ body.contact-open .slide { opacity: 0 !important; visibility: hidden; transition
 }
 
 /* Logo néon dans le header, à la place de la marque texte */
-.brand-logo { display: block; height: 48px; width: auto; filter: drop-shadow(0 0 14px rgba(59, 107, 253, 0.35)); }
+.brand-logo { display: block; height: 48px; width: auto; filter: drop-shadow(0 0 14px rgba(214, 150, 40, 0.35)); }
 @media (max-width: 640px) { .brand-logo { height: 38px; } }
 
 /* Barre de progression sur tout le site : un tiret par chapitre 3D puis par section */
@@ -304,12 +304,12 @@ html[data-theme="light"] {
     color-scheme: light;
     /* cyan et gris assez foncés pour les petits textes (4,5:1 minimum sur le fond et le verre) ;
        le dégradé de marque garde son cyan d'origine */
-    --yx-cyan: #067590; --yx-blue: #2f5ee8; --yx-violet: #8a3fd6;
-    --yx-grad: linear-gradient(90deg, #0a8fb3, var(--yx-blue) 55%, var(--yx-violet));
+    --yx-cyan: #8a5a0a; --yx-blue: #9a6a12; --yx-violet: #6f7682;
+    --yx-grad: linear-gradient(90deg, #b07a16, var(--yx-blue) 55%, var(--yx-violet));
     --yx-ink: #0c1222; --yx-muted: #4b556a; --yx-dim: #5d6679;
     --yx-line: rgba(12, 18, 34, 0.11); --yx-line-strong: rgba(12, 18, 34, 0.24);
     --yx-glass: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.55));
-    --lt-bg: #f3f5fa; --lt-ink: #0c1222; --lt-text: #3a4356;
+    --lt-bg: #f7f3ea; --lt-ink: #0c1222; --lt-text: #3a4356;
 }
 html[data-theme="light"], html[data-theme="light"] body { background-color: var(--lt-bg); }
 html[data-theme="light"] body { color: var(--lt-ink); }
@@ -322,7 +322,7 @@ html[data-theme="light"] .loader-bar { background: rgba(12, 18, 34, 0.12); }
 html[data-theme="light"] .loader-bar span { background: var(--lt-ink); }
 
 /* Header */
-html[data-theme="light"] .brand-logo { filter: drop-shadow(0 2px 10px rgba(47, 94, 232, 0.22)); }
+html[data-theme="light"] .brand-logo { filter: drop-shadow(0 2px 10px rgba(154, 106, 18, 0.22)); }
 html[data-theme="light"] .nav-link, html[data-theme="light"] .nav-x { color: rgba(12, 18, 34, 0.58); }
 html[data-theme="light"] .nav-link:hover, html[data-theme="light"] .nav-link.is-active, html[data-theme="light"] .nav-x:hover { color: var(--lt-ink); }
 html[data-theme="light"] .nav-link::after { background: var(--lt-ink); }
@@ -347,7 +347,7 @@ html[data-theme="light"] .figure dd { color: #59627a; }
 
 /* Sections */
 html[data-theme="light"] .yx-eyebrow, html[data-theme="light"] .contact-eyebrow { color: #4b556a; }
-html[data-theme="light"] .eyebrow-dot { background: var(--yx-blue); box-shadow: 0 0 10px rgba(47, 94, 232, 0.45); }
+html[data-theme="light"] .eyebrow-dot { background: var(--yx-blue); box-shadow: 0 0 10px rgba(154, 106, 18, 0.45); }
 html[data-theme="light"] .yx-link { color: var(--lt-ink); border-bottom-color: rgba(12, 18, 34, 0.3); }
 html[data-theme="light"] .yx-link:hover { border-color: var(--lt-ink); }
 html[data-theme="light"] .yx-band { background: rgba(255, 255, 255, 0.55); }
@@ -371,7 +371,7 @@ html[data-theme="light"] .prod { background: rgba(255, 255, 255, 0.86); box-shad
 
 /* Bandeau d'appel et boutons */
 html[data-theme="light"] .yx-cta-inner {
-    background: radial-gradient(120% 140% at 0% 0%, rgba(23, 211, 242, 0.16), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(185, 90, 247, 0.16), transparent 55%), rgba(255, 255, 255, 0.85);
+    background: radial-gradient(120% 140% at 0% 0%, rgba(242, 193, 78, 0.16), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(201, 206, 214, 0.16), transparent 55%), rgba(255, 255, 255, 0.85);
     box-shadow: 0 30px 70px -40px rgba(20, 30, 60, 0.45);
 }
 html[data-theme="light"] .yx-btn-ghost { color: var(--lt-ink); border-color: rgba(12, 18, 34, 0.3); }

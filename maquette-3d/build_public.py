@@ -19,12 +19,16 @@ PUBLIC.mkdir()
 if keep_404:
     (PUBLIC / '404.html').write_text(keep_404, encoding='utf-8')
 
-shutil.copyfile(ROOT / 'index.html', PUBLIC / 'index.html')
+PAGES = ['index.html', 'a-propos.html']   # pages publiées à la racine du site
+for page in PAGES:
+    if (ROOT / page).exists():
+        shutil.copyfile(ROOT / page, PUBLIC / page)
 for rel in ['css', 'js', 'vendor', 'licenses', 'assets/fonts', 'assets/brand', 'assets/shapes']:
     shutil.copytree(ROOT / rel, PUBLIC / rel)
 
-sources = (ROOT / 'index.html').read_text(encoding='utf-8') + (ROOT / 'js/yan.js').read_text(encoding='utf-8')
-for extra in ['js/sections.js', 'css/sections.css']:
+sources = ''.join((ROOT / page).read_text(encoding='utf-8') for page in PAGES if (ROOT / page).exists())
+sources += (ROOT / 'js/yan.js').read_text(encoding='utf-8')
+for extra in ['js/sections.js', 'css/sections.css', 'css/charte.css', 'css/page.css']:
     if (ROOT / extra).exists():
         sources += (ROOT / extra).read_text(encoding='utf-8')
 if keep_404:

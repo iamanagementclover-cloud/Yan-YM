@@ -511,7 +511,7 @@
             clearTimeout(animTimer);
             animTimer = setTimeout(function () { root.classList.remove('theme-anim'); }, 600);
             root.setAttribute('data-theme', next);
-            try { localStorage.setItem('yan-theme', next); } catch (e) {}
+            try { localStorage.setItem('yan-theme-or', next); } catch (e) {}
             syncThemeBtn();
             window.dispatchEvent(new CustomEvent('yan:theme', { detail: next }));
         });

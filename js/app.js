@@ -10,8 +10,8 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 // or a real logo. `palette` colours the five chapters of the background, from the hero
 // to the contact section.
 const SITE = {
-    shapes: ['./assets/shapes/shape.svg'],
-    palette: ['#19c4f5', '#8f52f5', '#fa579e', '#ff9438', '#99123a'],
+    shapes: ['./assets/shapes/ya.svg'],
+    palette: ['#f2b632', '#1f5fbf', '#ff9a2e', '#c9ced6', '#8a5a12'],
     fragments: 5
 };
 
@@ -32,25 +32,17 @@ const openingSource = shapeSources[0];
 const finalSource = SINGLE_SHAPE ? shapeSources[0] : shapeSources[1];
 
 // ---- Tunables ---------------------------------------------------------------
-const LOGO_HEIGHT = 3.1;                              // opening shape, world units
-const LOGO_DEPTH = 0.44;
-const LOGO_BEVEL = { size: 0.042, thickness: 0.052 };
-// With a single shape the recomposed prism must match the one that broke apart, down to
-// the bevel: any difference would read as the object quietly resizing mid-scroll.
-const ICON_SIZE = SINGLE_SHAPE ? LOGO_HEIGHT : 2.9;   // final shape
-const ICON_DEPTH = SINGLE_SHAPE ? LOGO_DEPTH : 0.50;
-const ICON_BEVEL = SINGLE_SHAPE ? LOGO_BEVEL : { size: 0.028, thickness: 0.038 };
-const SEAM_BEVEL = 0.006;                             // bevel while fragments merge
+// The YA monogram: one extruded metal piece per <path> of the SVG (data-metal="gold|silver").
+// The pieces drift apart along the scroll and come back together, like the logo assembling.
+const LOGO_WIDTH = 3.7;                               // monogram width, world units
+const LOGO_DEPTH = 0.30;
+const LOGO_BEVEL = { size: 0.016, thickness: 0.03 };  // kept inside the outline (bevelOffset)
+const FRONT_PIECES = { 'y-bras': 0.05, 'arc': 0.08 };   // layering of the logo: arm and swoosh in front
 
 const canvas = document.querySelector('#webgl');
 let scene, camera, renderer;
 let modelPivot;    // pivot group for perfect center-rotation
 const logoPieces = [];
-let wholeBody;     // the opening shape, whole, while it is still assembled
-let glassIcon;     // single final prism: the whole final shape
-let iconOutline = [];                    // final outline, world units, centred
-let iconHoles = [];                      // its holes, punched once the fragments merge
-let lastLogoMorph = -1;
 const clock = new THREE.Clock();
 let currentScroll = 0;   // smoothed accumulated scroll for lerping
 let currentContact = 0, targetContact = 0;   // 0..1 progress into the contact chapter
@@ -91,7 +83,7 @@ const shaderUniforms = {
     uAquaFacets: { value: AQUA.facets },
     uAquaLines: { value: AQUA.lines }
 };
-let logoGlass;   // the object's glass, tuned per chapter (aqua crystal at the opening)
+let logoGlass = null;   // no glass object any more: the monogram is metal (see METALS)
 // Theme: 1 = light, 0 = dark. Only the page background follows it: the glass object keeps
 // its original look because its refraction pass always sees the dark stage.
 let themeLight = document.documentElement.getAttribute('data-theme') === 'dark' ? 0 : 1;
@@ -137,15 +129,15 @@ function createSparks() {
         positions[i * 3 + 2] = z;
 
         if (Math.random() < 0.6) {
-            // cold white glass dust
-            colors[i * 3] = 0.82 + Math.random() * 0.18;
-            colors[i * 3 + 1] = 0.90 + Math.random() * 0.10;
-            colors[i * 3 + 2] = 1.0;
+            // warm white dust
+            colors[i * 3] = 1.0;
+            colors[i * 3 + 1] = 0.92 + Math.random() * 0.08;
+            colors[i * 3 + 2] = 0.78 + Math.random() * 0.12;
         } else {
-            // soft violet-pink accents (matches the background palette)
-            colors[i * 3] = 0.78 + Math.random() * 0.12;
-            colors[i * 3 + 1] = 0.50 + Math.random() * 0.15;
-            colors[i * 3 + 2] = 1.0;
+            // gold flecks (matches the monogram)
+            colors[i * 3] = 1.0;
+            colors[i * 3 + 1] = 0.70 + Math.random() * 0.12;
+            colors[i * 3 + 2] = 0.22 + Math.random() * 0.12;
         }
 
         sparkData.push({
@@ -179,16 +171,19 @@ function createSparks() {
 // It lights the glass without replacing the scrolling background.
 function createGlassEnvironment() {
     const studio = new THREE.Scene();
-    studio.background = new THREE.Color('#080b10');
+    studio.background = new THREE.Color('#1c1610');
     const panels = [
-        [2.8, 8, -4, 2, 3, '#ffffff', 2.6],
-        [0.65, 7, 3, 1, 2, '#dceeff', 4.0],
-        [5, 0.7, 0, 5, -1, '#ffffff', 3.5],
-        [0.5, 6, -2, 0, -4, '#a78bfa', 3.0],
-        [1.0, 5, 3, -1, -3, '#ffc2e0', 2.4],
-        [4, 0.35, 0, -3, 3, '#92bbff', 3.0],
+        [2.8, 8, -4, 2, 3, '#fff8ec', 2.8],
+        [0.65, 7, 3, 1, 2, '#ffe7b8', 4.2],
+        [5, 0.7, 0, 5, -1, '#ffffff', 3.6],
+        [0.5, 6, -2, 0, -4, '#ffcf70', 3.0],
+        [1.0, 5, 3, -1, -3, '#ffd9a0', 2.4],
+        [4, 0.35, 0, -3, 3, '#cfdcff', 2.6],
         [0.16, 5, -3, 0, 2, '#ffffff', 5.0],
-        [0.35, 4, 4, 0, -2, '#ffb36b', 2.0]
+        [0.35, 4, 4, 0, -2, '#ff9a2e', 2.2],
+        // Broad warm softbox in front: polished faces facing the visitor read as gold, not black.
+        [7, 5, 0, 1.5, 6, '#ffe9c2', 1.15],
+        [3, 3, -3, -2, 5, '#ffffff', 0.9]
     ];
     for (const [w, h, x, y, z, color, intensity] of panels) {
         const panel = new THREE.Mesh(
@@ -281,30 +276,6 @@ function cleanContour(points, epsilon = 1e-4) {
     return result;
 }
 
-// Sutherland-Hodgman clipping against a convex set of half-planes.
-function clipContour(points, halfPlanes) {
-    let polygon = points.map(p => p.clone());
-    for (const { origin, normal } of halfPlanes) {
-        const clipped = [];
-        for (let i = 0; i < polygon.length; i++) {
-            const p = polygon[i], q = polygon[(i + 1) % polygon.length];
-            const dp = p.clone().sub(origin).dot(normal), dq = q.clone().sub(origin).dot(normal);
-            if (dp >= 0) clipped.push(p);
-            if ((dp >= 0) !== (dq >= 0)) clipped.push(p.clone().lerp(q, dp / (dp - dq)));
-        }
-        polygon = clipped;
-        if (!polygon.length) break;
-    }
-    return cleanContour(polygon);
-}
-
-// Convex sector between two rays (counter-clockwise, less than 180 degrees apart).
-function wedgeHalfPlanes(center, startDeg, endDeg) {
-    const dir = deg => V2(Math.cos(THREE.MathUtils.degToRad(deg)), Math.sin(THREE.MathUtils.degToRad(deg)));
-    const a = dir(startDeg), b = dir(endDeg);
-    return [{ origin: center, normal: V2(-a.y, a.x) }, { origin: center, normal: V2(b.y, -b.x) }];
-}
-
 // Local contour around the bounding-box centre, plus that centre as a home position.
 function recentre(points) {
     const centre = new THREE.Box2().setFromPoints(points).getCenter(V2());
@@ -314,294 +285,70 @@ function recentre(points) {
     };
 }
 
-// Final shape: outline plus its holes, each scaled by holeScale (0 = not punched yet).
-function makeIconPrism(bevelSize, bevelThickness, holeScale) {
-    const shape = new THREE.Shape(iconOutline);
-    if (holeScale > 0.02) {
-        for (const hole of iconHoles) {
-            const centre = new THREE.Box2().setFromPoints(hole).getCenter(V2());
-            shape.holes.push(new THREE.Path(hole.map(p =>
-                p.clone().sub(centre).multiplyScalar(holeScale).add(centre))));
-        }
-    }
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth: ICON_DEPTH, steps: 1, bevelEnabled: true, bevelSize, bevelThickness,
-        bevelSegments: 6, curveSegments: 24
-    });
-    geometry.translate(0, 0, -ICON_DEPTH / 2);
-    return geometry;
-}
-
-
 function makePrism(points, depth, bevelSize, bevelThickness) {
     const geometry = new THREE.ExtrudeGeometry(new THREE.Shape(points), {
         depth, steps: 1, bevelEnabled: true, bevelSize, bevelThickness,
-        bevelSegments: 6, curveSegments: 24
+        bevelOffset: -bevelSize, bevelSegments: 4, curveSegments: 24
     });
     geometry.translate(0, 0, -depth / 2);
     return geometry;
 }
 
-// ---- Morph correspondence ----------------------------------------------------
+// ---- The YA monogram in gold and silver -----------------------------------------
+// Polished metals: the studio environment does the work, clearcoat adds the lacquer line.
+const METALS = {
+    gold: () => new THREE.MeshPhysicalMaterial({
+        color: '#f6c34a', metalness: 1.0, roughness: 0.17,
+        clearcoat: 0.6, clearcoatRoughness: 0.06, envMapIntensity: 1.45
+    }),
+    silver: () => new THREE.MeshPhysicalMaterial({
+        color: '#e4e8ee', metalness: 1.0, roughness: 0.13,
+        clearcoat: 0.6, clearcoatRoughness: 0.05, envMapIntensity: 1.30
+    })
+};
 
-// Radial matching around each polygon's visibility kernel: fold-free morphs
-// for star-shaped fragments. Throws when a kernel does not exist.
-function matchRadially(source, target) {
-    const prepare = points => {
-        const contour = points.filter((p, i) => i === 0 || p.distanceToSquared(points[i - 1]) > 1e-12);
-        if (contour[0].distanceToSquared(contour[contour.length - 1]) < 1e-12) contour.pop();
-        if (THREE.ShapeUtils.isClockWise(contour)) contour.reverse();
-        let kernel = [V2(-10, -10), V2(10, -10), V2(10, 10), V2(-10, 10)];
-        for (let i = 0; i < contour.length; i++) {
-            const a = contour[i], edge = contour[(i + 1) % contour.length].clone().sub(a);
-            const clipped = [];
-            for (let j = 0; j < kernel.length; j++) {
-                const p = kernel[j], q = kernel[(j + 1) % kernel.length];
-                const dp = cross2(edge, p.clone().sub(a)), dq = cross2(edge, q.clone().sub(a));
-                if (dp >= -1e-10) clipped.push(p);
-                if ((dp >= 0) !== (dq >= 0)) clipped.push(p.clone().lerp(q, dp / (dp - dq)));
-            }
-            kernel = clipped;
-        }
-        if (!kernel.length) throw new Error('Contour has no visibility kernel.');
-        const center = kernel.reduce((sum, p) => sum.add(p), V2()).multiplyScalar(1 / kernel.length);
-        return { contour, center };
-    };
-    const a = prepare(source), b = prepare(target);
-    const angle = (p, center) => (Math.atan2(p.y - center.y, p.x - center.x) + Math.PI * 2) % (Math.PI * 2);
-    const angles = [...a.contour.map(p => angle(p, a.center)), ...b.contour.map(p => angle(p, b.center)),
-        ...Array.from({ length: 32 }, (_, i) => i / 32 * Math.PI * 2)].sort((x, y) => x - y)
-        .filter((value, i, values) => i === 0 || value - values[i - 1] > 1e-8);
-    const sample = ({ contour, center }, angle) => {
-        const direction = V2(Math.cos(angle), Math.sin(angle));
-        let distance = Infinity;
-        for (let i = 0; i < contour.length; i++) {
-            const p = contour[i], edge = contour[(i + 1) % contour.length].clone().sub(p);
-            const denominator = cross2(direction, edge);
-            if (Math.abs(denominator) < 1e-12) continue;
-            const relative = p.clone().sub(center);
-            const t = cross2(relative, edge) / denominator;
-            const u = cross2(relative, direction) / denominator;
-            if (t >= 0 && u >= -1e-8 && u <= 1 + 1e-8) distance = Math.min(distance, t);
-        }
-        if (!isFinite(distance)) throw new Error('Ray missed the contour.');
-        return center.clone().addScaledVector(direction, distance);
-    };
-    return angles.map(angle => ({ source: sample(a, angle), target: sample(b, angle) }));
-}
-
-// Fallback for arbitrary polygons: equal arc-length resampling with the best
-// rotational alignment. Works for any simple contour, may fold on wild shapes.
-function matchByArcLength(source, target, samples = 160) {
-    const resample = points => {
-        const lengths = [0];
-        for (let i = 0; i < points.length; i++) {
-            lengths.push(lengths[i] + points[i].distanceTo(points[(i + 1) % points.length]));
-        }
-        const total = lengths[points.length];
-        const out = [];
-        let segment = 0;
-        for (let i = 0; i < samples; i++) {
-            const d = i / samples * total;
-            while (segment < points.length - 1 && lengths[segment + 1] < d) segment++;
-            const p = points[segment], q = points[(segment + 1) % points.length];
-            const span = lengths[segment + 1] - lengths[segment];
-            out.push(p.clone().lerp(q, span > 0 ? (d - lengths[segment]) / span : 0));
-        }
-        return out;
-    };
-    const a = resample(source), b = resample(target);
-    let best = 0, bestCost = Infinity;
-    for (let k = 0; k < samples; k++) {
-        let cost = 0;
-        for (let i = 0; i < samples; i++) cost += a[i].distanceToSquared(b[(i + k) % samples]);
-        if (cost < bestCost) { bestCost = cost; best = k; }
-    }
-    return a.map((p, i) => ({ source: p, target: b[(i + best) % samples] }));
-}
-
-function matchMorphContours(source, target, name) {
-    try {
-        return matchRadially(source, target);
-    } catch (error) {
-        console.warn(`[glass] radial morph unavailable for "${name}" (${error.message}); using arc-length matching.`);
-        return matchByArcLength(source, target);
-    }
-}
-
-// ---- Reading a shape ---------------------------------------------------------
-// Any SVG works. The largest contour is the outline; contours inside it are holes;
-// anything else is a separate solid (the leaf of an apple, the dot of an i).
-function pointInPolygon(point, polygon) {
-    let inside = false;
-    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-        const a = polygon[i], b = polygon[j];
-        if ((a.y > point.y) !== (b.y > point.y)
-            && point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
-    }
-    return inside;
-}
-
-function parseShape(svgText) {
-    const svg = new SVGLoader().parse(svgText);
-    const contours = svg.paths
-        .flatMap(path => path.subPaths.map(sub => cleanContour(sub.getPoints(6).map(p => V2(p.x, -p.y)))))
-        .filter(contour => contour.length >= 3 && Math.abs(THREE.ShapeUtils.area(contour)) > 1e-9)
-        .sort((a, b) => Math.abs(THREE.ShapeUtils.area(b)) - Math.abs(THREE.ShapeUtils.area(a)));
-    if (!contours.length) throw new Error('This SVG has no closed contour.');
-    const [outline, ...rest] = contours;
-    const holes = [], extras = [];
-    for (const contour of rest) {
-        const centre = new THREE.Box2().setFromPoints(contour).getCenter(V2());
-        (pointInPolygon(centre, outline) ? holes : extras).push(contour);
-    }
-    return { outline, holes, extras };
-}
-
-// Centre a shape on the origin and scale it to `height` world units.
-function fitShape(shape, height) {
-    const bounds = new THREE.Box2().setFromPoints(
-        [shape.outline, ...shape.holes, ...shape.extras].flat());
-    const centre = bounds.getCenter(V2());
-    const size = bounds.getSize(V2());
-    const scale = height / Math.max(size.x, size.y);
-    const fit = contour => contour.map(p => p.clone().sub(centre).multiplyScalar(scale));
-    return { outline: fit(shape.outline), holes: shape.holes.map(fit), extras: shape.extras.map(fit) };
-}
-
-// Visibility kernel of a polygon: from any point of it the whole contour is visible.
-// A non-empty kernel is what makes the radial morph fold-free.
-function visibilityKernel(points) {
-    const contour = points.slice();
-    if (THREE.ShapeUtils.isClockWise(contour)) contour.reverse();
-    const span = new THREE.Box2().setFromPoints(contour).getSize(V2()).length() * 2 + 1;
-    let kernel = [V2(-span, -span), V2(span, -span), V2(span, span), V2(-span, span)];
-    for (let i = 0; i < contour.length; i++) {
-        const a = contour[i];
-        const edge = contour[(i + 1) % contour.length].clone().sub(a);
-        const clipped = [];
-        for (let j = 0; j < kernel.length; j++) {
-            const p = kernel[j], q = kernel[(j + 1) % kernel.length];
-            const dp = cross2(edge, p.clone().sub(a)), dq = cross2(edge, q.clone().sub(a));
-            if (dp >= -1e-10) clipped.push(p);
-            if ((dp >= 0) !== (dq >= 0)) clipped.push(p.clone().lerp(q, dp / (dp - dq)));
-        }
-        kernel = clipped;
-        if (!kernel.length) return [];
-    }
-    return kernel;
-}
-
-// Cut a contour into `count` radial fragments. The start angle is chosen by scanning:
-// the winner is the split whose worst fragment has the largest visibility kernel, so
-// the morph stays fold-free on shapes this code has never seen.
-function partitionContour(outline, count) {
-    if (count <= 1) return [outline];
-    const centre = new THREE.Box2().setFromPoints(outline).getCenter(V2());
-    const step = 360 / count;
-    let best = null;
-    for (let offset = 0; offset < step - 0.001; offset += 5) {
-        const pieces = [];
-        let worst = Infinity;
-        for (let i = 0; i < count; i++) {
-            const piece = clipContour(outline,
-                wedgeHalfPlanes(centre, offset + i * step, offset + (i + 1) * step));
-            if (piece.length < 3) { worst = -1; break; }
-            const kernel = visibilityKernel(piece);
-            const ratio = kernel.length
-                ? Math.abs(THREE.ShapeUtils.area(kernel)) / Math.abs(THREE.ShapeUtils.area(piece)) : 0;
-            worst = Math.min(worst, ratio);
-            pieces.push(piece);
-        }
-        if (worst >= 0 && (!best || worst > best.worst)) best = { worst, pieces };
-    }
-    if (!best) throw new Error(`Could not split this shape into ${count} fragments.`);
-    if (best.worst === 0) {
-        console.warn('[glass] a fragment has no visibility kernel; using arc-length morphing there.');
-    }
-    return best.pieces;
-}
-
-// Fragments of a fitted shape: radial wedges of the outline plus any separate solids,
-// ordered by angle so both shapes are matched fragment to fragment along short paths.
-function shapeFragments(fit, count) {
-    const wedges = Math.max(1, count - fit.extras.length);
-    // Separate solids are tagged: they stay visible while the outline is assembled.
-    const extras = fit.extras.map(contour => Object.assign(contour.slice(), { isExtra: true }));
-    const pieces = [...partitionContour(fit.outline, wedges), ...extras].slice(0, Math.max(1, count));
-    const angle = contour => {
-        const c = new THREE.Box2().setFromPoints(contour).getCenter(V2());
-        return (Math.atan2(c.y, c.x) + Math.PI * 2) % (Math.PI * 2);
-    };
-    return pieces.sort((a, b) => angle(a) - angle(b));
-}
-
-// ---- Building the two glass shapes -------------------------------------------
 function createGlassLogo() {
     createGlassEnvironment();
     modelPivot = new THREE.Group();
     modelPivot.position.y = -0.3;
     scene.add(modelPivot);
 
-    const glass = createGlassMaterial();
-    logoGlass = glass;
     const logo = new THREE.Group();
-    logo.rotation.set(-0.08, 0.28, -0.08);
+    logo.rotation.set(-0.06, 0.22, -0.03);
     modelPivot.add(logo);
 
-    const opening = fitShape(parseShape(openingSource), LOGO_HEIGHT);
-    const final = fitShape(parseShape(finalSource), ICON_SIZE);
-    iconOutline = final.outline;
-    iconHoles = final.holes;
+    const materials = { gold: METALS.gold(), silver: METALS.silver() };
+    const parts = new SVGLoader().parse(openingSource).paths.map((path, index) => {
+        const node = path.userData && path.userData.node;
+        return {
+            name: (node && node.getAttribute('id')) || `piece-${index}`,
+            metal: (node && node.getAttribute('data-metal')) === 'silver' ? 'silver' : 'gold',
+            contour: cleanContour(path.subPaths[0].getPoints(8).map(p => V2(p.x, -p.y)))
+        };
+    }).filter(part => part.contour.length >= 3);
+    if (!parts.length) throw new Error('The monogram SVG has no closed piece.');
 
-    // Assembled opening shape: one watertight prism, holes included, so the mark is
-    // exact before it breaks apart. Fragments ignore holes while they are separated.
-    const whole = recentre(opening.outline);
-    const wholeShape = new THREE.Shape(whole.contour);
-    const wholeOffset = V2(whole.home.x, whole.home.y);
-    for (const hole of opening.holes) {
-        wholeShape.holes.push(new THREE.Path(hole.map(p => p.clone().sub(wholeOffset))));
-    }
-    const wholeGeometry = new THREE.ExtrudeGeometry(wholeShape, {
-        depth: LOGO_DEPTH, steps: 1, bevelEnabled: true,
-        bevelSize: LOGO_BEVEL.size, bevelThickness: LOGO_BEVEL.thickness,
-        bevelSegments: 6, curveSegments: 24
-    });
-    wholeGeometry.translate(0, 0, -LOGO_DEPTH / 2);
-    wholeBody = new THREE.Mesh(wholeGeometry, glass);
-    wholeBody.position.copy(whole.home);
-    logo.add(wholeBody);
-
-    // Final watertight prism: bevels grow and holes open once the fragments merge.
-    glassIcon = new THREE.Mesh(makeIconPrism(SEAM_BEVEL, SEAM_BEVEL, 0), glass);
-    glassIcon.userData.progress = -1;
-    glassIcon.visible = false;
-    logo.add(glassIcon);
-
-    const sources = shapeFragments(opening, SITE.fragments);
-    const targets = shapeFragments(final, sources.length);
-    sources.forEach((sourceContour, index) => {
-        const isExtra = !!sourceContour.isExtra;
-        const source = recentre(sourceContour);
-        const target = recentre(targets[Math.min(index, targets.length - 1)]);
-        const geometry = makePrism(source.contour, LOGO_DEPTH, LOGO_BEVEL.size, LOGO_BEVEL.thickness);
-        const mesh = new THREE.Mesh(geometry, glass);
-        mesh.position.copy(source.home);
+    const bounds = new THREE.Box2().setFromPoints(parts.flatMap(part => part.contour));
+    const centre = bounds.getCenter(V2());
+    const scale = LOGO_WIDTH / bounds.getSize(V2()).x;
+    parts.forEach((part, index) => {
+        const fitted = recentre(part.contour.map(p => p.clone().sub(centre).multiplyScalar(scale)));
+        fitted.home.z = FRONT_PIECES[part.name] || 0;
+        const mesh = new THREE.Mesh(
+            makePrism(fitted.contour, LOGO_DEPTH, LOGO_BEVEL.size, LOGO_BEVEL.thickness),
+            materials[part.metal]);
+        mesh.position.copy(fitted.home);
+        mesh.name = part.name;
         logo.add(mesh);
-        const radial = V2(source.home.x, source.home.y);
+        // Each stroke leaves along its own direction from the centre, alternating depth.
+        const radial = V2(fitted.home.x, fitted.home.y * 1.8);
         if (radial.lengthSq() < 1e-6) radial.set(Math.cos(index), Math.sin(index));
-        const offset = new THREE.Vector3(radial.x, radial.y, 0).normalize().multiplyScalar(1.15);
-        offset.z = (index % 2 === 0 ? 1 : -1) * 0.55;
+        const offset = new THREE.Vector3(radial.x, radial.y, 0).normalize().multiplyScalar(0.95);
+        offset.z = (index % 2 === 0 ? 1 : -1) * 0.6;
         const side = Math.sign(offset.x) || 1, vertical = Math.sign(offset.y) || 1;
         logoPieces.push({
-            name: `fragment-${index}`, mesh, home: source.home, offset,
-            twist: new THREE.Vector3(vertical * 0.12, side * 0.18, -side * vertical * 0.09),
-            targetHome: target.home,
-            correspondence: matchMorphContours(source.contour, target.contour, `fragment-${index}`),
-            originalGeometry: geometry, morphGeometry: null, isBody: !isExtra,
-            // A separate solid never merges into the outline: it keeps its own final prism.
-            finalGeometry: isExtra ? makePrism(target.contour, ICON_DEPTH, ICON_BEVEL.size, ICON_BEVEL.thickness) : null,
-            targetContour: isExtra ? target.contour : null, extraBevel: -1
+            name: part.name, metal: part.metal, mesh, home: fitted.home, offset,
+            twist: new THREE.Vector3(vertical * 0.16, side * 0.22, -side * vertical * 0.12)
         });
     });
 }
@@ -731,65 +478,12 @@ function getLogoSeparation(scroll) {
     return smoothScrollRange(scroll, 0.12, 0.28) * (1 - smoothScrollRange(scroll, 0.40, 0.54));
 }
 
-function cachedGeometry(owner, key, build) {
-    const cache = owner.geometryCache || (owner.geometryCache = new Map());
-    let geometry = cache.get(key);
-    if (geometry) cache.delete(key);
-    else geometry = build();
-    cache.set(key, geometry);
-    if (cache.size > 24) {
-        const oldest = cache.keys().next().value;
-        cache.get(oldest).dispose();
-        cache.delete(oldest);
-    }
-    return geometry;
-}
-const geometryStep = value => Math.round(value * 96) / 96;
-
 function updateLogoPieces(scroll) {
     const separation = getLogoSeparation(scroll);
-    const morph = smoothScrollRange(scroll, 0.40, 0.54);
-    const geometryMorph = geometryStep(morph);
-    const complete = morph >= 1;
-    const assembled = separation <= 0 && morph <= 0;
-    if (wholeBody) wholeBody.visible = assembled;
-    if (glassIcon) {
-        glassIcon.visible = complete;
-        if (complete) {
-            const bevel = geometryStep(smoothScrollRange(scroll, 0.54, 0.56));
-            const hole = geometryStep(smoothScrollRange(scroll, 0.54, 0.60));
-            const key = `${bevel}:${hole}`;
-            if (key !== glassIcon.userData.progress) {
-                if (!glassIcon.geometryCache) glassIcon.geometry.dispose();
-                glassIcon.geometry = cachedGeometry(glassIcon, key, () => makeIconPrism(
-                    lerp(SEAM_BEVEL, ICON_BEVEL.size, bevel),
-                    lerp(SEAM_BEVEL, ICON_BEVEL.thickness, bevel), hole));
-                glassIcon.userData.progress = key;
-            }
-        }
-    }
     for (const piece of logoPieces) {
-        const { mesh, home, targetHome, offset, twist, correspondence } = piece;
-        mesh.visible = piece.isBody ? !complete && !assembled : true;
-        mesh.position.copy(home).lerp(targetHome, morph).addScaledVector(offset, separation);
+        const { mesh, home, offset, twist } = piece;
+        mesh.position.copy(home).addScaledVector(offset, separation);
         mesh.rotation.set(twist.x * separation, twist.y * separation, twist.z * separation);
-        if (!mesh.visible) continue;
-        if (!piece.isBody && complete) {
-            const bevel = geometryStep(smoothScrollRange(scroll, 0.54, 0.56));
-            mesh.geometry = bevel >= 1 ? piece.finalGeometry : cachedGeometry(piece, `extra:${bevel}`,
-                () => makePrism(piece.targetContour, ICON_DEPTH,
-                    lerp(SEAM_BEVEL, ICON_BEVEL.size, bevel),
-                    lerp(SEAM_BEVEL, ICON_BEVEL.thickness, bevel)));
-        } else if (morph <= 0) {
-            mesh.geometry = piece.originalGeometry;
-        } else {
-            mesh.geometry = cachedGeometry(piece, `morph:${geometryMorph}`, () => {
-                const contour = correspondence.map(({source, target}) => source.clone().lerp(target, geometryMorph));
-                return makePrism(contour, lerp(LOGO_DEPTH, ICON_DEPTH, geometryMorph),
-                    lerp(LOGO_BEVEL.size, SEAM_BEVEL, geometryMorph),
-                    lerp(LOGO_BEVEL.thickness, SEAM_BEVEL, geometryMorph));
-            });
-        }
     }
 }
 
@@ -833,7 +527,7 @@ function createBackgroundShader() {
             float time = uTime * 0.065;
             vec3 primary = chapterColor(s);
             vec3 secondary = chapterColor(min(1.22, s + 0.18));
-            vec3 color = vec3(0.003, 0.005, 0.010);
+            vec3 color = vec3(0.004, 0.007, 0.018);
 
             // Two restrained volumes supply depth without washing out the black stage.
             vec2 haloUv = (uv - vec2(0.16 + 0.16 * sin(s * 4.0), 0.14)) * vec2(1.20, 1.8);
@@ -842,7 +536,7 @@ function createBackgroundShader() {
             color += primary * halo * 0.13;
             color += secondary * exp(-dot(lowerUv, lowerUv) * 2.0) * 0.04;
             // Light theme: the same composition, inked onto a pale paper.
-            vec3 paper = vec3(0.953, 0.961, 0.980);
+            vec3 paper = vec3(0.972, 0.958, 0.925);
             vec3 lc = mix(paper, mix(paper, primary, 0.55), halo * 0.30);
             float streak = 0.0;
             lc = mix(lc, mix(paper, secondary, 0.5), exp(-dot(lowerUv, lowerUv) * 2.0) * 0.22);
@@ -867,7 +561,7 @@ function createBackgroundShader() {
                 float body = exp(-pow(d * 25.0, 2.0));
                 float shoulder = exp(-pow((d + 0.018) * 13.0, 2.0));
                 color += tint * (body * 0.10 + shoulder * 0.025) * arc;
-                color += mix(tint, vec3(0.72, 0.82, 0.94), 0.20)
+                color += mix(tint, vec3(1.00, 0.86, 0.58), 0.25)
                     * fineLine(d, 0.0008) * arc * (0.16 + uVelocity * 0.06);
                 lc = mix(lc, mix(paper, tint, 0.75), (body * 0.30 + shoulder * 0.08) * arc);
                 streak += (body * 0.35 + fineLine(d, 0.0016)) * arc;
@@ -1116,7 +810,6 @@ function animate(now = performance.now()) {
         themeLight += (lightTarget - themeLight) * damping(0.08);
         applySceneTheme(themeLight);
         // Opening: clear aqua crystal, almost no violet iridescence; it returns as the scroll moves on.
-        if (logoGlass) logoGlass.iridescence = THREE.MathUtils.lerp(AQUA.iridescence, 0.60, smoothScrollRange(currentScroll, 0.06, 0.22));
         shaderUniforms.uScroll.value = currentScroll + currentContact * 0.22;   // past 1: crimson
         shaderUniforms.uVelocity.value += (Math.min(1, Math.abs(targetScroll - currentScroll) * 14) - shaderUniforms.uVelocity.value) * damping(0.06);
     }
@@ -1139,7 +832,7 @@ function applySceneTheme(light) {
         const material = sparkParticles.material;
         const blending = light > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;
         if (material.blending !== blending) { material.blending = blending; material.needsUpdate = true; }
-        material.color.setRGB(1, 1, 1).lerp(new THREE.Color(0.18, 0.24, 0.42), light);
+        material.color.setRGB(1, 1, 1).lerp(new THREE.Color(0.55, 0.38, 0.08), light);
         material.opacity = 0.40 + light * 0.15;
     }
 }
@@ -1297,7 +990,7 @@ window.__glassSite = {
     mailto() { const form = document.querySelector('#contact-form'); return form ? buildMailto(form) : null; },
     get scroll() { return currentScroll; },
     get contact() { return currentContact; },
-    get pieces() { return logoPieces.map(p => ({ name: p.name, points: p.correspondence.length })); }
+    get pieces() { return logoPieces.map(p => ({ name: p.name, metal: p.metal })); }
 };
 
 function init() {
@@ -1343,7 +1036,7 @@ function init() {
     scene.add(keyLight);
 
     // Rim light: cool blue from behind-left, defines the silhouette
-    const rimLight = new THREE.DirectionalLight('#e3f2ff', 10.0);
+    const rimLight = new THREE.DirectionalLight('#fff1d6', 10.0);
     rimLight.position.set(-5, 3, -4);
     scene.add(rimLight);
 
