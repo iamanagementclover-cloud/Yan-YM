@@ -71,7 +71,7 @@ SEO = '''<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-
   "description": "Sites web, logiciels de gestion et automatisations IA sur mesure pour hôtels, commerces et entreprises.",
   "areaServed": "Worldwide",
   "availableLanguage": ["fr", "en"],
-  "email": "ia.management.clover@gmail.com"
+  "email": "yanagency-nosybe@proton.me"
 }
 </script>'''.replace('[[TITLE]]', TITLE).replace('[[DESCRIPTION]]', DESCRIPTION)
 

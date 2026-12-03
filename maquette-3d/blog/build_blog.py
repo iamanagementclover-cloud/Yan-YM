@@ -38,7 +38,7 @@ URL = 'https://yanagency.web.app'
 TODAY = dt.date(2026, 12, 2)
 V = '20261202c'
 WA = 'https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet.'
-MAIL = 'ia.management.clover@gmail.com'
+MAIL = 'yanagency-nosybe@proton.me'
 
 CATEGORIES = [
     ('Nosy Be & tourisme', 'Hôtels, villas, excursions et commerces de l\'île : se faire trouver et réserver en direct.'),

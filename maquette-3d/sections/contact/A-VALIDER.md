@@ -19,14 +19,14 @@ Le texte n'est PAS une politique de confidentialité juridique. À relire, et à
 - Rien n'est enregistré sur ce site : le message part depuis le WhatsApp ou la messagerie du visiteur.
   À corriger si un outil de mesure d'audience (Google Analytics, Plausible…) ou un envoi par serveur est ajouté.
   Aujourd'hui, l'événement `form_submit` ne transmet que le canal choisi (`whatsapp` ou `email`), aucune donnée saisie.
-- Suppression sur simple demande par e-mail à `ia.management.clover@gmail.com`.
+- Suppression sur simple demande par e-mail à `yanagency-nosybe@proton.me`.
 
 ## Données affichées
 
 | Donnée | Valeur | Source |
 |---|---|---|
 | WhatsApp | +261 32 19 266 59 (`https://wa.me/261321926659`) | Brief |
-| E-mail | `ia.management.clover@gmail.com` | Brief |
+| E-mail | `yanagency-nosybe@proton.me` | Brief |
 | Langues | Français · English | Brief |
 | Intervention | International, à distance | Brief |
 | Mention | © 2026 YAN AGENCY | Année écrite en dur : à mettre à jour en 2027. |

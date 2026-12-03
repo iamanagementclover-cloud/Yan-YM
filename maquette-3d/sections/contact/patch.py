@@ -47,7 +47,7 @@ OLD_SECTION = '''<section class="contact" id="contact" aria-labelledby="contact-
 _i = OLD_SECTION.index('<svg viewBox="0 0 32 32"')
 WA_ICON = OLD_SECTION[_i:OLD_SECTION.index('</svg>', _i) + len('</svg>')]
 WA_HREF = 'https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet.'
-EMAIL = 'ia.management.clover@gmail.com'
+EMAIL = 'yanagency-nosybe@proton.me'
 MAIL_ICON = ('<svg class="ct-i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
              'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
              '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg>')

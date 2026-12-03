@@ -2036,7 +2036,7 @@
     if (!form) return;
 
     var Y = window.YAN || {};
-    var EMAIL = form.getAttribute('data-email') || 'ia.management.clover@gmail.com';
+    var EMAIL = form.getAttribute('data-email') || 'yanagency-nosybe@proton.me';
     var PHONE = '261321926659';
     var MAX = 1500;
     var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;

@@ -100,7 +100,7 @@ Références (lecture seule) :
 - Français et anglais. Clients à l'international, travail à distance.
 - Accompagnement après le lancement.
 - Secteurs accompagnés : hôtellerie, restauration, artisans, e-commerce, professions libérales, coachs et formateurs, immobilier, bien-être et beauté, tourisme, auto-entrepreneurs.
-- Contact : WhatsApp +261 32 19 266 59 (`https://wa.me/261321926659`), e-mail `ia.management.clover@gmail.com`.
+- Contact : WhatsApp +261 32 19 266 59 (`https://wa.me/261321926659`), e-mail `yanagency-nosybe@proton.me`.
 
 ### Interdit d'inventer
 
