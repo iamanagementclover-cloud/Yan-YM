@@ -3,9 +3,9 @@
    Règle sombre par défaut, surcharge claire sous html[data-theme="light"]. */
 
 /* ── 1. Scène raccourcie : ~5 écrans de défilement au lieu de 9 ─────────────────────────── */
-.scroll-stage { height: 560vh; }
+.scroll-stage { height: 440vh; }
 @media (max-width: 900px), (max-aspect-ratio: 4/5) {
-    .scroll-stage { height: 500vh; }
+    .scroll-stage { height: 400vh; }
 }
 
 /* ── Jetons ────────────────────────────────────────────────────────────────────────────── */
@@ -347,3 +347,65 @@ html[data-theme="light"] .ch-svc-hot { --ch-svc-bg: #ffffff; }
 
 /* Écran bas : « Faites défiler » toucherait la rangée de services, « Passer l intro » suffit. */
 @media (max-height: 760px) { .ch-dock.is-top .ch-hint { opacity: 0; } }
+
+/* ── 10. Arc « Boucle Ouverte & Déclic » : surtitre chapitre, passerelle de scroll, 3 piliers ── */
+.ch-step-tag {
+    margin: 0 0 14px; font: 500 11px/1.2 'Space Grotesk', sans-serif;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--yx-cyan);
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.4s var(--ch-ease), transform 0.4s var(--ch-ease);
+}
+.slide.active .ch-step-tag { opacity: 1; transform: none; transition-delay: 0.05s; }
+
+.ch-bridge {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 8px 0;
+    border: 0; background: none; color: var(--yx-ink); font: 500 14.5px/1.2 'Space Grotesk', sans-serif;
+    cursor: pointer; pointer-events: none; opacity: 0; transform: translateY(12px);
+    transition: opacity 0.6s var(--ch-reveal) 0.45s, transform 0.6s var(--ch-reveal) 0.45s, color 0.25s;
+}
+.slide.active .ch-bridge { opacity: 1; transform: none; pointer-events: auto; }
+.ch-bridge span:first-child { border-bottom: 1px dashed var(--yx-line-strong); padding-bottom: 4px; transition: border-color 0.25s; }
+.ch-bridge:hover span:first-child { border-bottom-color: var(--yx-cyan); color: var(--yx-cyan); }
+.ch-bridge-arr { display: inline-block; color: var(--yx-cyan); transition: transform 0.3s var(--ch-ease); }
+.ch-bridge:hover .ch-bridge-arr { transform: translateY(3px); }
+.ch-bridge:focus-visible { outline: 2px solid var(--yx-blue); outline-offset: 4px; border-radius: 6px; }
+
+#slide-3 { width: min(590px, 46vw); }
+.ch-s3-lead { margin-bottom: 16px; max-width: 48ch; }
+.ch-pillars { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+.ch-pillar {
+    display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border-radius: 18px;
+    border: 1px solid var(--yx-line); background: var(--yx-glass);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 0.7s var(--ch-reveal), transform 0.7s var(--ch-reveal);
+}
+.slide.active .ch-pillar { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 90ms + 240ms); }
+.ch-pillar-num {
+    flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
+    background: var(--yx-grad); color: #1a1204; font: 600 12px/1 'Space Grotesk', sans-serif;
+}
+.ch-pillar-txt { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; line-height: 1.45; color: var(--ch-text); }
+.ch-pillar-txt strong { font-size: 15px; font-weight: 500; color: var(--yx-ink); letter-spacing: -0.01em; }
+html[data-theme="light"] .ch-pillar { box-shadow: 0 14px 30px -26px rgba(20, 30, 60, 0.45); }
+
+.ch-actions-4 { margin-top: 26px; gap: 18px 24px; }
+.ch-actions-4 .ch-more { margin-top: 0; }
+#slide-4 .ch-actions-4 { margin-left: 0; }
+
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+    #slide-3 { width: auto; }
+    .ch-step-tag { margin-bottom: 10px; font-size: 10px; letter-spacing: 0.16em; }
+    .ch-pillar { padding: 11px 13px; border-radius: 14px; gap: 12px; }
+    .ch-pillar-num { width: 28px; height: 28px; font-size: 11px; border-radius: 8px; }
+    .ch-pillar-txt { font-size: 12.5px; line-height: 1.38; }
+    .ch-pillar-txt strong { font-size: 14px; }
+    .ch-bridge { margin-top: 14px; font-size: 13.5px; }
+    .ch-actions-4 { margin-top: 18px; gap: 10px 18px; }
+}
+@media (max-height: 680px) and (max-aspect-ratio: 4/5) {
+    .ch-s3-lead { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ch-step-tag, .ch-bridge, .ch-pillar, .ch-bridge-arr { transition: opacity 0.2s !important; transform: none !important; }
+}

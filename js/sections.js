@@ -2047,9 +2047,10 @@
     var skip = document.getElementById('chSkip');
     var canvas = document.getElementById('webgl');
     var slides = [1, 2, 3, 4].map(function (i) { return document.getElementById('slide-' + i); });
-    // Mêmes fenêtres que le moteur (patch.py, APP_REPS) : servent seulement à l'affichage de secours.
-    var WINDOWS = [[-0.10, 0.16], [0.25, 0.43], [0.54, 0.73], [0.80, 1.05]];
-    var SKIP_UNTIL = 0.78;   // au chapitre 4, les offres arrivent : « Passer l'intro » s'efface
+    // Mêmes fenêtres que le moteur (app.js) : servent à l'affichage de secours et à la navigation entre chapitres.
+    var WINDOWS = [[-0.10, 0.19], [0.24, 0.46], [0.52, 0.74], [0.79, 1.05]];
+    var SLIDE_TARGETS = [0, 0.35, 0.63, 0.90];
+    var SKIP_UNTIL = 0.77;   // au chapitre 4, les offres arrivent : « Passer l'intro » s'efface
 
     function track(id) { if (typeof YAN.track === 'function') YAN.track('cta_click', { id: id }); }
     function stageMax() { return Math.max(1, stage.offsetHeight - window.innerHeight); }
@@ -2140,6 +2141,16 @@
     // ── Boutons et lien des chapitres (le défilement doux est géré par data-go dans yan.js) ──
     Array.prototype.forEach.call(document.querySelectorAll('.slide [data-ch-cta]'), function (link) {
         link.addEventListener('click', function () { track(link.getAttribute('data-ch-cta')); });
+    });
+    // ── Passerelles entre chapitres (Slide 1 -> 2 -> 3 -> 4) ────────────────────────────────
+    Array.prototype.forEach.call(document.querySelectorAll('.slide [data-slide-go]'), function (btn) {
+        btn.addEventListener('click', function (e) {
+            var idx = parseInt(btn.getAttribute('data-slide-go'), 10);
+            if (!(idx >= 0 && idx < SLIDE_TARGETS.length)) return;
+            e.preventDefault();
+            window.scrollTo({ top: Math.round(SLIDE_TARGETS[idx] * stageMax()), behavior: 'smooth' });
+            if (e.detail === 0) afterScroll(function () { focusSoft(slides[idx]); });
+        });
     });
 
     // ── Chapitre 3 : chaque porte ouvre l'onglet correspondant de #offres ────────────────────

@@ -434,7 +434,7 @@
 
     // Barre de progression : 4 tirets pour la scène 3D, puis un par section, jusqu'au contact.
     var stage = document.querySelector('.scroll-stage');
-    var STAGE_CUTS = [0, 0.2, 0.5, 0.78, 1];                      // calés sur les fenêtres des 4 chapitres
+    var STAGE_CUTS = [0, 0.21, 0.49, 0.76, 1];                      // calés sur les fenêtres des 4 chapitres
     var SECTIONS = Array.prototype.map.call(document.querySelectorAll('#yx > section[id]'), function (s) { return '#' + s.id; }).concat('#contact');
     var bar = document.createElement('div');
     bar.className = 'yx-progress';

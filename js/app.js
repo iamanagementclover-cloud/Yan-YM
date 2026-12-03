@@ -859,7 +859,7 @@ function updateHeader(scroll) {
 // Chapter windows (smoothed scroll) and hold times so copy never flashes past on a
 // fast scroll: a slide stays at least MIN_SHOW ms once shown and lingers LEAVE_HOLD ms
 // after the scroll leaves its window, unless the next chapter takes over.
-const SLIDE_WINDOWS = [[-0.10, 0.16], [0.25, 0.43], [0.54, 0.73], [0.80, 1.05]];   // sections/chapters : scène de 560vh
+const SLIDE_WINDOWS = [[-0.10, 0.19], [0.24, 0.46], [0.52, 0.74], [0.79, 1.05]];   // sections/chapters : scène de 440vh
 const SLIDE_MIN_SHOW = 1500, SLIDE_LEAVE_HOLD = 400;
 const slideState = SLIDE_WINDOWS.map(() => ({ active: false, since: 0, left: 0 }));
 
