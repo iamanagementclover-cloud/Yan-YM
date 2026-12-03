@@ -8,7 +8,7 @@
 <script>(function(){var t='dark';try{t=localStorage.getItem('yan-theme-or')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
 <link rel="stylesheet" href="./css/styles.css?v=20261126190346">
 <link rel="stylesheet" href="./css/yan.css?v=20261126190346">
-<link rel="stylesheet" href="./css/sections.css?v=20261126190346">
+<link rel="stylesheet" href="./css/sections.css?v=20261203">
 <link rel="stylesheet" href="./css/charte.css?v=20261202c">
 <meta name="theme-color" content="#05070d">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
@@ -676,6 +676,12 @@
       </article>
     </li>
   </ul>
+
+  <div class="rz-nav" hidden>
+    <button type="button" class="rz-nav-btn" data-rz-step="-1" aria-controls="rz-grid" aria-label="Projets précédents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="rz-nav-btn rz-play" aria-controls="rz-grid" aria-pressed="false" aria-label="Mettre le défilement en pause"><svg class="rz-ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg><svg class="rz-ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+    <button type="button" class="rz-nav-btn" data-rz-step="1" aria-controls="rz-grid" aria-label="Projets suivants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
 
   <div class="rz-quotes" aria-labelledby="rz-quotes-title" hidden>
     <h3 class="rz-quotes-title" id="rz-quotes-title">Ce qu'ils en disent</h3>
@@ -1391,7 +1397,7 @@
   <a class="hd-bar-btn hd-bar-cta" data-go href="#projet" data-hd-cta="header-bar">Lancer mon projet<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 <script src="./js/yan.js?v=20261202" defer></script>
-<script src="./js/sections.js?v=20261202" defer></script>
+<script src="./js/sections.js?v=20261203" defer></script>
 <script type="module" src="./js/app.js?v=20261202"></script>
 </body>
 </html>

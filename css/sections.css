@@ -319,19 +319,46 @@ html[data-theme="light"] .of-cta {
 .rz-pill[aria-pressed="true"] { background: #fff; border-color: #fff; color: #1a1204; }
 .rz-pill[aria-pressed="true"] .rz-count { background: var(--yx-grad); color: #1a1204; transform: scale(1.06); }
 
-/* Grille de projets */
-/* Rangées de 3 (2 sur tablette, 1 sur mobile) ; une rangée incomplète est centrée au lieu de laisser un trou. */
+/* Bandeau de projets */
+/* Une seule rangée qui défile seule de droite à gauche (script : copies .rz-clone pour une boucle sans fin).
+   Le visiteur peut la faire défiler lui-même : glisser à la souris, balayer au doigt, pavé tactile, flèches.
+   La carte suivante dépasse à droite pour inviter au geste. Trop peu de cartes pour boucler : rangée centrée. */
 .rz-grid {
-    --rz-cols: 3; --rz-gap: 24px;
-    list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--rz-gap);
+    --rz-cols: 2.6; --rz-gap: 24px;
+    position: relative; list-style: none; display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: var(--rz-gap);
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: 12px 0 48px; margin: -12px 0 -36px;   /* place pour le soulèvement et l'ombre au survol */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    cursor: grab;
     transition: opacity 0.2s var(--rz-ease), translate 0.2s var(--rz-ease), height 0.35s var(--rz-ease);
 }
+.rz-grid::-webkit-scrollbar { display: none; }
+.rz-grid.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.rz-grid.is-dragging .rz-card { pointer-events: none; }
+.rz-grid.is-static { justify-content: center; cursor: auto; -webkit-mask-image: none; mask-image: none; }
+.rz-grid.is-static .rz-clone { display: none; }
 .rz-grid.is-switching { opacity: 0; translate: 0 8px; }
 .rz-grid.is-resizing { overflow: hidden; }
 .rz-item {
     display: flex; min-width: 0;
     flex: 0 0 calc((100% - (var(--rz-cols) - 1) * var(--rz-gap)) / var(--rz-cols));
 }
+.rz-item img { -webkit-user-drag: none; }
+
+/* Commandes du bandeau : précédent, pause / lecture, suivant */
+.rz-nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.rz-nav-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; padding: 0;
+    border-radius: 50%; border: 1px solid var(--yx-line-strong); background: var(--yx-glass); color: var(--yx-ink);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: pointer;
+    transition: transform 0.3s var(--rz-ease), border-color 0.3s var(--rz-ease);
+}
+.rz-nav-btn:hover { transform: translateY(-2px); border-color: var(--yx-ink); }
+.rz-nav-btn:active { transform: translateY(0) scale(0.95); }
+.rz-nav-btn svg { width: 20px; height: 20px; }
+.rz-play .rz-ico-play, .rz-play[aria-pressed="true"] .rz-ico-pause { display: none; }
+.rz-play[aria-pressed="true"] .rz-ico-play { display: block; }
 .rz.rz-wait .rz-item:not(.is-seen) { opacity: 0; }
 .rz-item.is-entering { animation: rz-in 0.42s var(--rz-ease) both; animation-delay: calc(var(--rz-i, 0) * 60ms); }
 @keyframes rz-in {
@@ -441,19 +468,20 @@ html[data-theme="light"] .of-cta {
 .rz-btn svg { transition: transform 0.3s var(--rz-ease); }
 .rz-btn:hover svg { transform: translateX(4px); }
 
-/* Tablette : 2 colonnes */
+/* Tablette : 1,6 carte visible */
 @media (max-width: 1100px) {
-    .rz-grid { --rz-cols: 2; }
+    .rz-grid { --rz-cols: 1.6; }
 }
 @media (max-width: 860px) {
     .rz-more { flex-direction: column; align-items: flex-start; padding: 30px 26px; }
 }
-/* Mobile : 1 colonne */
+/* Mobile : une carte et le bord de la suivante */
 @media (max-width: 640px) {
     .rz-filters { margin-bottom: 28px; }
     .rz-pills { gap: 8px; }
     .rz-pill { padding-left: 14px; font-size: 13.5px; }
-    .rz-grid { --rz-cols: 1; --rz-gap: 18px; }
+    .rz-grid { --rz-cols: 1.15; --rz-gap: 16px; }
+    .rz-nav { justify-content: center; }
     .rz-body { padding: 20px 20px 24px; }
     .rz-name { font-size: 22px; }
     .rz-quote { padding: 26px 22px 24px; }
@@ -463,7 +491,7 @@ html[data-theme="light"] .of-cta {
 
 /* Mouvement réduit : pas de défilement de capture, pas d'animation de filtre */
 @media (prefers-reduced-motion: reduce) {
-    .rz-pill, .rz-count, .rz-grid, .rz-card, .rz-view img, .rz-link span[aria-hidden], .rz-btn svg { transition: none; }
+    .rz-pill, .rz-count, .rz-grid, .rz-card, .rz-view img, .rz-link span[aria-hidden], .rz-btn svg, .rz-nav-btn { transition: none; }
     .rz-pill:hover, .rz-pill:active, .rz-card:hover, .rz-card:focus-within, .rz-pill[aria-pressed="true"] .rz-count,
     .rz-card:hover .rz-link span[aria-hidden], .rz-btn:hover svg { transform: none; }
     .rz-card:hover .rz-view img, .rz-card:focus-within .rz-view img, .rz-card.is-live .rz-view img { scale: 1; translate: 0 0; }
@@ -474,7 +502,7 @@ html[data-theme="light"] .of-cta {
 
 /* Thème clair */
 html[data-theme="light"] .rz { --rz-hotel: #07708c; --rz-tour: #5d636e; --rz-shop: #8a5a0a; }
-html[data-theme="light"] .rz-pill { box-shadow: 0 10px 24px -20px rgba(20, 30, 60, 0.5); }
+html[data-theme="light"] .rz-pill, html[data-theme="light"] .rz-nav-btn { box-shadow: 0 10px 24px -20px rgba(20, 30, 60, 0.5); }
 html[data-theme="light"] .rz-count { background: rgba(12, 18, 34, 0.06); }
 html[data-theme="light"] .rz-pill[aria-pressed="true"] { background: var(--lt-ink, #0c1222); border-color: var(--lt-ink, #0c1222); color: #fff; }
 html[data-theme="light"] .rz-pill[aria-pressed="true"] .rz-count { color: #fff; }
@@ -493,18 +521,6 @@ html[data-theme="light"] .rz-more { box-shadow: 0 30px 70px -44px rgba(20, 30, 6
 html[data-theme="light"] .rz-sectors li { background: rgba(255, 255, 255, 0.7); }
 html[data-theme="light"] .rz-btn { background: var(--lt-ink, #0c1222); color: #fff; box-shadow: 0 14px 30px -14px rgba(12, 18, 34, 0.6); }
 
-/* Téléphone : carrousel à balayer (la grille empilée faisait plus de 6 écrans).
-   La carte suivante dépasse à droite pour inviter au geste. Écrans tactiles seulement :
-   à la souris ou zoomé à 400 %, la grille à une colonne s'applique. */
-@media (max-width: 640px) and (hover: none) and (pointer: coarse) {
-    .rz-grid {
-        flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory; scroll-padding-inline: 2px; padding: 4px 2px 18px;
-        scrollbar-width: thin; -webkit-overflow-scrolling: touch;
-    }
-    .rz-item { flex: 0 0 86%; scroll-snap-align: start; }
-    .rz-grid.is-resizing { overflow-x: auto; }
-}
 
 /* Logiciels maison (filtre « Nos projets internes ») */
 .rz-pill[data-filter="logiciels"] { --rz-c: var(--rz-soft); }

@@ -178,26 +178,195 @@
 
     var items = Array.prototype.slice.call(grid.querySelectorAll('.rz-item'));
 
-    // 1. Apparition en cascade : chaque carte arrive quand elle entre à l'écran (une rangée à la fois sur
-    //    ordinateur, une carte à la fois sur mobile). Sans JS ou en mouvement réduit : tout est visible d'emblée.
+    // 0. Bandeau en boucle : une copie de chaque carte suit les originales. Copies muettes pour les lecteurs
+    //    d'écran et hors de la tabulation : seules les originales sont annoncées et atteignables au clavier.
+    var clones = items.map(function (it) {
+        var c = it.cloneNode(true);
+        c.classList.add('rz-clone');
+        c.setAttribute('aria-hidden', 'true');
+        c.setAttribute('inert', '');
+        each(c.querySelectorAll('a, button'), function (el) { el.tabIndex = -1; });
+        grid.appendChild(c);
+        return c;
+    });
+    var all = items.concat(clones);
+
+    // 1. Apparition en cascade : les cartes arrivent quand le bandeau entre à l'écran.
+    //    Sans JS ou en mouvement réduit : tout est visible d'emblée.
     var revealer = null;
     if (!reduced() && 'IntersectionObserver' in window) {
         root.classList.add('rz-wait');
         revealer = new IntersectionObserver(function (entries) {
+            if (!entries.some(function (e) { return e.isIntersecting; })) return;
+            revealer.disconnect();
             var n = 0;
-            entries.forEach(function (e) {
-                if (!e.isIntersecting) return;
-                revealer.unobserve(e.target);
-                e.target.style.setProperty('--rz-i', n++);
-                e.target.classList.add('is-seen', 'is-entering');
+            all.forEach(function (it) {
+                if (it.hidden) return;
+                it.style.setProperty('--rz-i', Math.min(n++, 5));
+                it.classList.add('is-seen', 'is-entering');
             });
         }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
-        items.forEach(function (it) { revealer.observe(it); });
+        revealer.observe(grid);
     }
     function stopReveal() {
         if (revealer) { revealer.disconnect(); revealer = null; }
         root.classList.remove('rz-wait');
     }
+
+    // 2 bis. Défilement du bandeau : avance seul de droite à gauche, en boucle.
+    //    Pause au survol, au focus clavier, pendant un geste du visiteur (reprise 2,5 s après), hors écran,
+    //    onglet caché, bouton pause, ou mouvement réduit (le visiteur fait alors défiler lui-même).
+    //    Défilement manuel : glisser à la souris, balayer au doigt, pavé tactile, flèches précédent / suivant.
+    var strip = (function () {
+        var SPEED = 40;          // px par seconde
+        var IDLE = 2500;         // reprise après un geste du visiteur (ms)
+        var nav = root.querySelector('.rz-nav');
+        var playBtn = nav && nav.querySelector('.rz-play');
+        var loop = 0, gap = 24, pos = 0, last = 0, raf = 0, idleUntil = 0, nudge = 0;
+        var hover = false, focus = false, onScreen = false, userPaused = false, isStatic = true, drag = null;
+
+        function now() { return window.performance ? performance.now() : Date.now(); }
+        function visible(list) { return list.filter(function (it) { return !it.hidden; }); }
+        function wrap(p) {
+            if (loop <= 0) return p;
+            while (p >= loop) p -= loop;
+            while (p < 0) p += loop;
+            return p;
+        }
+        function set(p) { pos = p; grid.scrollLeft = p; }
+        function idle(ms) { idleUntil = now() + (ms || IDLE); }
+
+        // Longueur d'un tour = écart entre la première carte et sa copie. Trop court pour remplir
+        // le bandeau et boucler : rangée centrée, sans copies ni défilement.
+        function measure() {
+            grid.classList.remove('is-static');
+            var o = visible(items), c = visible(clones);
+            gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+            loop = o.length && c.length ? c[0].offsetLeft - o[0].offsetLeft : 0;
+            isStatic = loop < grid.clientWidth + gap + 2;
+            grid.classList.toggle('is-static', isStatic);
+            if (nav) nav.hidden = isStatic;
+            if (isStatic) { loop = 0; set(0); }
+            else set(wrap(pos));
+        }
+
+        function running() {
+            return !isStatic && !reduced() && !userPaused && !hover && !focus && !drag && onScreen &&
+                !document.hidden && now() >= idleUntil;
+        }
+        function tick(t) {
+            raf = 0;
+            var dt = Math.min(64, t - (last || t)) / 1000;
+            last = t;
+            if (isStatic || !onScreen) return;
+            raf = requestAnimationFrame(tick);
+            if (drag) return;
+            var cur = grid.scrollLeft;
+            if (Math.abs(cur - pos) > 1.5) pos = cur;   // le visiteur a fait défiler lui-même
+            var p = pos;
+            if (nudge) {
+                var move = Math.abs(nudge) < 0.5 ? nudge : nudge * (1 - Math.exp(-dt * 9));
+                p += move; nudge -= move;
+            }
+            if (running()) p += SPEED * dt;
+            if (p !== pos) set(wrap(p));
+        }
+        function start() {
+            if (!raf && onScreen && !isStatic) { last = 0; raf = requestAnimationFrame(tick); }
+        }
+
+        // Geste natif (doigt, pavé tactile, clavier) : suspend l'avance et garde la boucle sans fin.
+        grid.addEventListener('scroll', function () {
+            var cur = grid.scrollLeft;
+            if (isStatic || drag || Math.abs(cur - pos) <= 1.5) return;
+            idle();
+            if (cur >= loop) set(cur - loop);
+            else if (cur <= 0) set(cur + loop);
+            else pos = cur;
+        }, { passive: true });
+        grid.addEventListener('wheel', function (e) {
+            if (isStatic || !e.deltaX) return;
+            idle();
+            if (e.deltaX < 0 && grid.scrollLeft + e.deltaX <= 0) set(grid.scrollLeft + loop);
+        }, { passive: true });
+        grid.addEventListener('touchstart', function () { idle(); }, { passive: true });
+
+        // Survol (souris) et focus clavier : pause.
+        grid.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
+        grid.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hover = false; });
+        grid.addEventListener('focusin', function () { focus = true; });
+        grid.addEventListener('focusout', function (e) { if (!grid.contains(e.relatedTarget)) focus = false; });
+
+        // Glisser à la souris. Un glisser n'ouvre pas le site de la carte.
+        grid.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        grid.addEventListener('pointerdown', function (e) {
+            if (isStatic || e.pointerType !== 'mouse' || e.button !== 0) return;
+            nudge = 0;
+            drag = { x: e.clientX, from: grid.scrollLeft, moved: false };
+        });
+        window.addEventListener('pointermove', function (e) {
+            if (!drag) return;
+            var dx = e.clientX - drag.x;
+            if (!drag.moved && Math.abs(dx) < 5) return;
+            if (!drag.moved) { drag.moved = true; grid.classList.add('is-dragging'); }
+            var p = drag.from - dx;
+            while (p >= loop) { p -= loop; drag.from -= loop; }
+            while (p < 0) { p += loop; drag.from += loop; }
+            set(p);
+        });
+        function endDrag() {
+            if (!drag) return;
+            if (drag.moved) {
+                var block = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
+                grid.addEventListener('click', block, true);
+                setTimeout(function () { grid.removeEventListener('click', block, true); }, 0);
+                idle(1500);
+            }
+            grid.classList.remove('is-dragging');
+            drag = null;
+        }
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+
+        // Flèches : une carte de plus ou de moins. Bouton pause / lecture.
+        if (nav) {
+            each(nav.querySelectorAll('[data-rz-step]'), function (btn) {
+                btn.addEventListener('click', function () {
+                    var first = visible(items)[0];
+                    var step = (first ? first.offsetWidth : 300) + gap;
+                    var dir = Number(btn.getAttribute('data-rz-step')) || 1;
+                    idle(3500);
+                    if (reduced()) { set(wrap(grid.scrollLeft + dir * step)); return; }
+                    nudge += dir * step;
+                    start();
+                });
+            });
+            nav.hidden = false;
+        }
+        if (playBtn) playBtn.addEventListener('click', function () {
+            userPaused = !userPaused;
+            playBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+            playBtn.setAttribute('aria-label', userPaused ? 'Relancer le défilement' : 'Mettre le défilement en pause');
+            if (!userPaused) idleUntil = 0;
+        });
+        if (reduced() && playBtn) playBtn.hidden = true;   // rien ne défile seul : pas de bouton pause
+
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                onScreen = entries[entries.length - 1].isIntersecting;
+                if (onScreen) start();
+            }, { threshold: 0 }).observe(grid);
+        } else { onScreen = true; }
+        if ('ResizeObserver' in window) new ResizeObserver(function () { measure(); start(); }).observe(grid);
+        else window.addEventListener('resize', function () { measure(); start(); });
+        document.addEventListener('visibilitychange', function () { last = 0; });
+
+        measure();
+        start();
+        return {
+            reset: function () { nudge = 0; pos = 0; measure(); set(0); start(); }
+        };
+    })();
 
     // 2. Filtres : « Montrez-moi des projets comme le mien ».
     var filters = root.querySelector('.rz-filters');
@@ -227,18 +396,19 @@
 
     function show(filter) {
         var n = 0;
-        items.forEach(function (it) {
+        all.forEach(function (it) {
             var on = matches(it, filter);
             it.hidden = !on;
             it.classList.remove('is-entering');
-            if (on) it.style.setProperty('--rz-i', n++);
+            if (on) it.style.setProperty('--rz-i', Math.min(n++, 5));
         });
         stopReveal();   // après un choix de filtre, toutes les cartes retenues entrent ensemble
+        strip.reset();
         if (!reduced()) {
             void grid.offsetWidth;   // relance l'animation d'entrée
-            items.forEach(function (it) { if (!it.hidden) it.classList.add('is-entering'); });
+            all.forEach(function (it) { if (!it.hidden) it.classList.add('is-entering'); });
         }
-        return n;
+        return countFor(filter);
     }
 
     function announce(filter, n) {
@@ -333,8 +503,8 @@
                 var card = e.target.querySelector('.rz-card');
                 if (card) card.classList.toggle('is-live', e.isIntersecting);
             });
-        }, { rootMargin: '-35% 0px -35% 0px', threshold: 0 });
-        items.forEach(function (it) { live.observe(it); });
+        }, { rootMargin: '-30% -30% -30% -30%', threshold: 0 });
+        all.forEach(function (it) { live.observe(it); });
     }
 
     // 4. Témoignages : rien n'apparaît tant que TESTIMONIALS est vide.
