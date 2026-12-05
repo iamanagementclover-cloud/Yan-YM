@@ -154,7 +154,8 @@ def shell(*, base, title, description, canonical, body, schema, og_type='website
     menulinks = '\n        '.join(
         f'<li><a class="hd-menu-link" href="{h}"><span class="hd-menu-txt"><span class="hd-menu-name">{n}</span></span></a></li>'
         for n, h in [('Accueil', f'{base}index.html')] + nav)
-    footlinks = '\n          '.join(f'<li><a class="ct-foot-link" href="{h}">{n}</a></li>' for n, h in nav)
+    footlinks = '\n          '.join(f'<li><a class="ct-foot-link" href="{h}">{n}</a></li>'
+                                   for n, h in nav + [('Tarifs', f'{base}tarifs.html')])   # Tarifs : pied de page seulement
     cats = '\n          '.join(
         f'<li><a class="ct-foot-link" href="{base}blog/categorie/{CAT_SLUG[n]}.html">{esc(n)}</a></li>'
         for n, _ in CATEGORIES[:5])
@@ -438,7 +439,7 @@ rss_items = ''.join(f'''
 </channel></rss>
 ''', encoding='utf-8')
 
-pages = [(f'{URL}/', '1.0'), (f'{URL}/a-propos.html', '0.7'), (f'{URL}/blog/', '0.8')]
+pages = [(f'{URL}/', '1.0'), (f'{URL}/a-propos.html', '0.7'), (f'{URL}/tarifs.html', '0.7'), (f'{URL}/blog/', '0.8')]
 pages += [(f'{URL}/blog/categorie/{CAT_SLUG[n]}.html', '0.6') for n, _ in CATEGORIES]
 pages += [(a['url'], '0.6') for a in articles]
 (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
