@@ -399,3 +399,219 @@ html[data-theme="light"] .tf-offer-badge { color: #8a5a0a; }
     .tf-offer::before, .tf-offer::after, .tf-inf-run, .tf-spark { animation: none; }
     .tf-spark { opacity: 0.6; }
 }
+
+/* ═════════════ Offre façon Hormozi : urgence, rareté, bonus, garantie, rentabilité ═════════════ */
+
+/* ───────────── Bandeau d'urgence (aside entre le héros et l'offre) ───────────── */
+.tf-urgency {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    width: fit-content; max-width: min(1200px, calc(100% - 120px)); margin: 34px auto 0; padding: 12px 22px 12px 16px;
+    border-radius: 999px; font-size: 14px; line-height: 1.45; color: var(--yx-muted);
+    background: linear-gradient(90deg, rgba(242, 182, 50, 0.14), rgba(242, 182, 50, 0.04)), var(--yx-glass);
+    border: 1px solid rgba(242, 182, 50, 0.38);
+}
+.tf-urgency::before {   /* point « en direct » qui pulse */
+    content: ''; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; order: 2;
+    background: var(--ya-or); box-shadow: 0 0 0 0 rgba(242, 182, 50, 0.6);
+    animation: tf-pulse 2.4s ease-out infinite;
+}
+@keyframes tf-pulse { 0% { box-shadow: 0 0 0 0 rgba(242, 182, 50, 0.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(242, 182, 50, 0); } }
+.tf-urgency-ico {
+    order: 1; flex: 0 0 auto; width: 34px; height: 34px; padding: 7px; border-radius: 50%;
+    fill: none; stroke: #1a1204; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    background: var(--ya-metal-or); box-shadow: 0 8px 18px -10px rgba(242, 182, 50, 0.9);
+}
+.tf-urgency-txt { order: 3; margin: 0; }
+.tf-urgency strong { font-weight: 500; color: var(--yx-ink); }
+.tf-urgency b { font-weight: 600; color: var(--ya-or); white-space: nowrap; }
+html[data-theme="light"] .tf-urgency b { color: #8a5a0a; }
+html[data-theme="light"] .tf-urgency::before { background: #b07a16; }
+
+/* ───────────── Pastille de rareté (carte Pro) ───────────── */
+.tf-scarcity {
+    display: inline-flex; align-items: center; gap: 8px; justify-self: start; width: fit-content;
+    padding: 6px 12px 6px 10px; border-radius: 999px; white-space: nowrap;
+    font: 500 11px/1 'Space Grotesk', sans-serif; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--yx-ink); background: rgba(242, 182, 50, 0.08); border: 1px dashed rgba(242, 182, 50, 0.6);
+}
+.tf-scarcity::before {
+    content: ''; width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
+    background: var(--ya-or); animation: tf-pulse 2.4s ease-out infinite;
+}
+html[data-theme="light"] .tf-scarcity { color: #6b4508; }
+html[data-theme="light"] .tf-scarcity::before { background: #b07a16; }
+/* Nom long du pack Pro : « Pro » puis le programme sur sa propre ligne */
+.tf-pack-label { display: block; }
+.tf-pack-prog { display: block; margin-top: 6px; font-size: 14.5px; line-height: 1.35; letter-spacing: 0; color: var(--ya-or); text-wrap: balance; }
+html[data-theme="light"] .tf-pack-prog { color: #8a5a0a; }
+.tf-feat-v a { color: inherit; text-decoration: underline; text-decoration-color: rgba(242, 182, 50, 0.6); text-underline-offset: 3px; transition: color 0.25s, text-decoration-color 0.25s; }
+.tf-feat-v a:hover { color: var(--yx-ink); text-decoration-color: var(--ya-or); }
+.tf-feat-v a:focus-visible { outline: 2px solid var(--ya-or); outline-offset: 2px; border-radius: 3px; }
+/* Posée directement dans la carte, juste après le ruban (centré, top -14px) : centrée dessous, sans chevauchement */
+.tf-pack > .tf-scarcity { display: flex; margin: 30px auto -14px; position: relative; z-index: 2; }
+
+/* ───────────── Pile de valeur (bonus) ───────────── */
+.tf-bonus-box {
+    max-width: 880px; margin: 0 auto; padding: 34px 40px; border-radius: 28px;
+    background: radial-gradient(80% 60% at 50% 0%, rgba(242, 182, 50, 0.10), transparent 70%), var(--yx-glass);
+    border: 1px solid var(--yx-line);
+}
+.tf-bonus-list { list-style: none; display: grid; gap: 12px; max-width: 760px; margin: 0 auto; padding: 0; }
+.tf-pack .tf-bonus-list, .tf-pack-in .tf-bonus-list { max-width: none; margin: 0; gap: 10px; }
+.tf-bonus { display: flex; align-items: baseline; gap: 10px; font-size: 15.5px; line-height: 1.45; }
+.tf-pack .tf-bonus { font-size: 13.5px; gap: 8px; }
+.tf-bonus::before {   /* petit cadeau : losange or */
+    content: ''; order: 0; flex: 0 0 auto; width: 8px; height: 8px; rotate: 45deg; translate: 0 -2px;
+    border-radius: 2px; background: var(--ya-metal-or);
+}
+.tf-bonus::after {    /* pointillés entre le nom et la valeur */
+    content: ''; order: 2; flex: 1 1 18px; min-width: 18px; align-self: flex-end; margin-bottom: 0.38em;
+    border-bottom: 2px dotted var(--yx-line-strong);
+}
+.tf-bonus__name { order: 1; min-width: 0; color: var(--yx-ink); }
+.tf-bonus__value { order: 3; flex: 0 0 auto; white-space: nowrap; text-align: right; color: var(--yx-muted); font-variant-numeric: tabular-nums; }
+.tf-bonus__value :is(s, del) { color: var(--yx-dim); text-decoration-thickness: 1.5px; text-decoration-color: rgba(242, 182, 50, 0.8); }
+.tf-bonus__value :is(b, strong, em) { font-style: normal; font-weight: 500; color: var(--ya-or); }
+html[data-theme="light"] .tf-bonus__value :is(b, strong, em) { color: #8a5a0a; }
+
+.tf-stack-total {
+    display: block; text-align: center;
+    max-width: 760px; margin: 18px auto 0; padding: 16px 18px; border-radius: 16px;
+    font-size: 15px; line-height: 1.45; color: var(--yx-muted);
+    background: rgba(242, 182, 50, 0.08); border: 1px solid rgba(242, 182, 50, 0.4);
+    font-variant-numeric: tabular-nums;
+}
+.tf-pack .tf-stack-total { max-width: none; text-align: left; margin: 4px 0 0; padding: 12px 14px; border-radius: 14px; font-size: 13.5px; }
+.tf-stack-total :is(s, del) { color: var(--yx-dim); text-decoration-color: rgba(242, 182, 50, 0.8); }
+.tf-stack-total :is(strong, b) {
+    display: inline-block; margin: 0 4px; font-size: 1.45em; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em;
+    background: var(--ya-metal-or); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+html[data-theme="light"] .tf-stack-total :is(strong, b) { background: linear-gradient(180deg, #c98a1c, #7a4e0c); -webkit-background-clip: text; background-clip: text; }
+
+/* ───────────── Garantie : section.tf-guarantee > .tf-guarantee-box (sceau en CSS pur) ───────────── */
+.tf-guarantee-box {
+    --tf-seal: 128px;
+    position: relative; isolation: isolate; max-width: 1060px; margin: 0 auto; min-height: calc(var(--tf-seal) + 80px);
+    padding: 40px 44px 38px calc(44px + var(--tf-seal) + 38px); border-radius: 30px;
+    color: var(--yx-muted); font-size: 15.5px; line-height: 1.6;
+    background: radial-gradient(55% 120% at 0% 40%, rgba(242, 182, 50, 0.16), transparent 65%), var(--yx-glass);
+    border: 1.5px solid rgba(242, 182, 50, 0.55);
+    box-shadow: 0 40px 80px -50px rgba(242, 182, 50, 0.55);
+}
+.tf-guarantee-box::before {   /* sceau rond « 90 jours » (décoratif, le titre dit déjà la même chose) */
+    content: "90\A jours"; content: "90\A jours" / ""; white-space: pre;
+    position: absolute; left: 44px; top: 40px;
+    display: grid; place-items: center; width: var(--tf-seal); height: var(--tf-seal); border-radius: 50%;
+    font: 500 17px/1.05 'Space Grotesk', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; text-align: center;
+    color: #1a1204; background: var(--ya-metal-or);
+    box-shadow: inset 0 0 0 6px rgba(255, 245, 200, 0.45), inset 0 0 0 8px rgba(138, 90, 18, 0.45),
+        0 0 0 7px rgba(242, 182, 50, 0.14), 0 18px 36px -16px rgba(242, 182, 50, 0.9);
+}
+.tf-guarantee-ico {   /* bouclier posé sur le bord du sceau */
+    position: absolute; z-index: 1; left: calc(44px + var(--tf-seal) - 38px); top: calc(40px + var(--tf-seal) - 38px);
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--ya-nuit); border: 1.5px solid rgba(242, 182, 50, 0.7);
+}
+html[data-theme="light"] .tf-guarantee-ico { background: var(--ya-ivoire); }
+.tf-guarantee-ico svg { width: 22px; height: 22px; fill: none; stroke: var(--ya-or); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme="light"] .tf-guarantee-ico svg { stroke: #8a5a0a; }
+.tf-guarantee-box .yx-eyebrow { margin-bottom: 14px; }
+.tf-guarantee-title.yx-title { font-size: clamp(28px, 3vw, 42px); line-height: 1.08; margin-bottom: 14px; color: var(--yx-ink); }
+.tf-guarantee-txt { max-width: 66ch; }
+.tf-guarantee-conds { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; }
+.tf-guarantee-conds::before {
+    content: "Conditions"; content: "Conditions" / ""; flex-basis: 100%;
+    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--yx-dim);
+}
+.tf-guarantee-conds li {
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; line-height: 1.4; color: var(--yx-muted);
+    background: rgba(255, 255, 255, 0.03); border: 1px solid var(--yx-line);
+}
+html[data-theme="light"] .tf-guarantee-conds li { background: rgba(255, 255, 255, 0.6); }
+
+/* ───────────── Calculateur de rentabilité ───────────── */
+.tf-roi-box {
+    position: relative; display: grid; gap: 26px; max-width: 980px; margin: 0 auto; padding: 34px 36px;
+    border-radius: 28px; background: var(--yx-glass); border: 1px solid var(--yx-line);
+    transition: border-color 0.4s, box-shadow 0.4s;
+}
+.tf-roi:not(.is-negative) .tf-roi-box { border-color: rgba(242, 182, 50, 0.4); box-shadow: 0 40px 80px -50px rgba(242, 182, 50, 0.5); }
+.tf-roi-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tf-roi-field { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+.tf-roi-label { align-self: end; font-size: 13px; line-height: 1.4; color: var(--yx-muted); }
+.tf-roi-input {
+    width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 14px; -moz-appearance: textfield; appearance: textfield;
+    font: 500 19px/1.2 'Space Grotesk', sans-serif; letter-spacing: -0.01em; color: var(--yx-ink); font-variant-numeric: tabular-nums;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--yx-line-strong);
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+html[data-theme="light"] .tf-roi-input { background: rgba(255, 255, 255, 0.9); }
+.tf-roi-input::-webkit-inner-spin-button, .tf-roi-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tf-roi-input:hover { border-color: rgba(242, 182, 50, 0.5); }
+.tf-roi-input:focus { outline: none; }
+.tf-roi-input:focus-visible { border-color: var(--ya-or); box-shadow: 0 0 0 3px rgba(242, 182, 50, 0.28); }
+
+.tf-roi-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-top: 24px; border-top: 1px solid var(--yx-line); }
+.tf-roi-result { display: grid; align-content: start; gap: 8px; margin: 0; padding: 18px 20px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--yx-line); }
+html[data-theme="light"] .tf-roi-result { background: rgba(255, 255, 255, 0.6); }
+.tf-roi-k { font-size: 11px; line-height: 1.4; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yx-dim); }
+.tf-roi-v, .tf-roi output {
+    display: block; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 500;
+    color: var(--yx-ink); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tf-roi-result-net { border-color: rgba(242, 182, 50, 0.45); background: rgba(242, 182, 50, 0.07); }
+.tf-roi-result-net .tf-roi-v {
+    background: var(--ya-metal-or); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+html[data-theme="light"] .tf-roi-result-net .tf-roi-v { background: linear-gradient(180deg, #c98a1c, #7a4e0c); -webkit-background-clip: text; background-clip: text; }
+.tf-roi-verdict {
+    grid-column: 1 / -1; margin: 0; padding-left: 30px; position: relative;
+    font-size: 16.5px; line-height: 1.55; color: var(--yx-ink);
+}
+.tf-roi-verdict::before {   /* coche (positif) */
+    content: ''; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ya-metal-or);
+}
+.tf-roi-verdict::after {
+    content: ''; position: absolute; left: 7px; top: 6px; width: 5px; height: 9px;
+    border: solid #1a1204; border-width: 0 2px 2px 0; rotate: 45deg;
+}
+.tf-roi-note { grid-column: 1 / -1; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--yx-dim); }
+
+/* État négatif : sobre, argent plutôt qu'or, jamais rouge */
+.tf-roi.is-negative .tf-roi-result-net { border-color: var(--yx-line-strong); background: rgba(255, 255, 255, 0.03); }
+html[data-theme="light"] .tf-roi.is-negative .tf-roi-result-net { background: rgba(255, 255, 255, 0.6); }
+.tf-roi.is-negative .tf-roi-result-net .tf-roi-v { background: var(--ya-metal-argent); -webkit-background-clip: text; background-clip: text; }
+html[data-theme="light"] .tf-roi.is-negative .tf-roi-result-net .tf-roi-v { background: none; color: var(--yx-muted); -webkit-text-fill-color: currentColor; }
+.tf-roi.is-negative .tf-roi-verdict { color: var(--yx-muted); }
+.tf-roi.is-negative .tf-roi-verdict::before { background: var(--ya-metal-argent); }
+.tf-roi.is-negative .tf-roi-verdict::after { left: 6px; top: 11px; width: 8px; height: 0; border-width: 0 0 2px 0; rotate: none; border-color: #3a3f47; }
+
+/* ───────────── Responsive (nouveaux blocs) ───────────── */
+@media (max-width: 900px) {
+    .tf-urgency { max-width: calc(100% - 48px); border-radius: 20px; }
+}
+@media (max-width: 760px) {
+    .tf-roi-form { grid-template-columns: 1fr; gap: 14px; }
+    .tf-roi-field { grid-template-rows: auto; }
+    .tf-roi-results { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .tf-urgency { align-items: flex-start; gap: 12px; padding: 14px 16px; font-size: 13.5px; }
+    .tf-urgency::before { position: absolute; top: 12px; left: 40px; }
+    .tf-guarantee-box { --tf-seal: 96px; min-height: 0; padding: 28px 22px; border-radius: 22px; }
+    .tf-guarantee-box::before { position: static; margin: 0 0 20px; font-size: 14px; }
+    .tf-guarantee-ico { left: calc(22px + var(--tf-seal) - 32px); top: calc(28px + var(--tf-seal) - 32px); width: 36px; height: 36px; }
+    .tf-guarantee-ico svg { width: 19px; height: 19px; }
+    .tf-roi-box { padding: 24px 18px; border-radius: 22px; gap: 22px; }
+    .tf-roi-result { padding: 16px; }
+    .tf-bonus { font-size: 14.5px; }
+    .tf-bonus-box { padding: 24px 18px; border-radius: 22px; }
+    .tf-bonus__value { white-space: normal; max-width: 42%; }
+    .tf-bonus::after { min-width: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tf-urgency::before, .tf-scarcity::before { animation: none; }
+    .tf-roi-box, .tf-roi-input { transition: none; }
+}

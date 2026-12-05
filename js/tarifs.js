@@ -161,4 +161,85 @@
             document.fonts.ready.then(function () { var a = nav.querySelector('.tf-cat.is-active'); if (a) moveInd(a); });
         }
     }
+
+    // 6. Calculateur de rentabilité : gain = nuits × prix × commission / 100 ; net = gain − prix du pack.
+    var roi = document.getElementById('rentabilite');
+    if (roi) {
+        var inNuits = document.getElementById('roi-nuits');
+        var inPrix = document.getElementById('roi-prix');
+        var inCom = document.getElementById('roi-commission');
+        var outGain = document.getElementById('roi-gain');
+        var outNet = document.getElementById('roi-net');
+        var verdict = document.getElementById('roi-verdict');
+        var packPrice = parseFloat(roi.getAttribute('data-pack-price'));
+        if (!isFinite(packPrice)) packPrice = 550000;
+        var nf = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat('fr-FR') : null;
+        var ar = function (x) {
+            var n = Math.round(x);
+            // M\u00eame format que le HTML : espaces ins\u00e9cables (Intl fr-FR renvoie U+202F, ramen\u00e9 \u00e0 U+00A0)
+            return (nf ? nf.format(n) : fmt(n)).replace(/[\s\u202f\u00a0]/g, '\u00a0') + '\u00a0Ar';
+        };
+        var num = function (el) {   // vide, invalide ou négatif → 0
+            var v = el ? parseFloat(String(el.value).replace(',', '.')) : 0;
+            return isFinite(v) && v > 0 ? v : 0;
+        };
+        if (verdict && !verdict.hasAttribute('aria-live')) verdict.setAttribute('aria-live', 'polite');
+
+        // Animation légère des chiffres (désactivée si mouvement réduit)
+        var tween = function (el, to) {
+            if (!el) return;
+            var from = typeof el._roiVal === 'number' ? el._roiVal : to;
+            el._roiVal = to;
+            if (el._roiRaf) cancelAnimationFrame(el._roiRaf);
+            if (reduce || from === to) { el.textContent = ar(to); return; }
+            var dur = 320, t0 = null;
+            var step = function (t) {
+                if (t0 === null) t0 = t;
+                var p = Math.min((t - t0) / dur, 1);
+                var e = 1 - Math.pow(1 - p, 3);
+                el.textContent = ar(from + (to - from) * e);
+                if (p < 1) el._roiRaf = requestAnimationFrame(step);
+                else { el._roiRaf = null; el.textContent = ar(to); }
+            };
+            el._roiRaf = requestAnimationFrame(step);
+        };
+
+        var compute = function () {
+            var gain = num(inNuits) * num(inPrix) * num(inCom) / 100;
+            var net = gain - packPrice;
+            tween(outGain, gain);
+            tween(outNet, net);
+            roi.classList.toggle('is-negative', net < 0);
+            if (verdict) {
+                verdict.textContent = net >= 0
+                    ? 'Le pack Pro est remboursé, et il vous reste ' + ar(net) + ' par mois.'
+                    : 'Il vous manque ' + ar(Math.abs(net)) + ' par mois pour rembourser le pack : quelques réservations directes de plus suffisent.';
+            }
+        };
+        each([inNuits, inPrix, inCom], function (el) {
+            if (!el) return;
+            el.addEventListener('input', compute);
+            el.addEventListener('change', compute);
+        });
+        // Entrée dans un champ : pas d'envoi de formulaire ni de rechargement
+        var roiForm = inNuits && inNuits.form;
+        if (roiForm) roiForm.addEventListener('submit', function (e) { e.preventDefault(); compute(); });
+        compute();
+    }
+
+    /* 7. Bandeau d'urgence : message adapté à la haute saison
+       Mois (1 = janvier) et texte réglables dans le HTML :
+       data-mois-haute-saison et data-texte-haute-saison sur .tf-urgency-saison */
+    var saison = document.querySelector('.tf-urgency-saison');
+    if (saison) {
+        var mois = (saison.getAttribute('data-mois-haute-saison') || '')
+            .split(',').map(function (m) { return parseInt(m, 10); });
+        var texteHaute = saison.getAttribute('data-texte-haute-saison');
+        var moisCourant = new Date().getMonth() + 1;
+        if (texteHaute && mois.indexOf(moisCourant) !== -1) {
+            saison.textContent = texteHaute.replace(/ ([:;!?])/g, ' $1');
+            var bandeau = saison.closest('.tf-urgency');
+            if (bandeau) bandeau.classList.add('is-haute-saison');
+        }
+    }
 })();
