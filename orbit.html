@@ -137,7 +137,9 @@
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Factures scannées</li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Assistant IA</li>
       </ul>
-      <!-- À vérifier par Yan : plateformes d'Orbit (iOS, Android, Web, Windows ?). Aucune source du site ne les précise, donc rien n'est affiché ici. -->
+      <ul class="lm-platforms" aria-label="Disponible sur">
+        <li>Téléphone</li><li>Tablette</li><li>Ordinateur</li>
+      </ul>
     </div>
   </section>
 
@@ -193,7 +195,6 @@
         <p>Historique complet et classement automatique&nbsp;: VIP, fidèle, nouveau, inactif.</p>
       </li>
     </ul>
-    <!-- À vérifier par Yan : toutes les fonctions ci-dessus sont reprises telles quelles de la fiche Orbit (js/yan.js) ; confirmer qu'elles sont disponibles aujourd'hui (alerte IA quotidienne, scan de factures, rapprochement bancaire, assistant à l'oral). -->
     <p class="lm-note">Formation de votre équipe incluse. Le détail de chaque fonction est présenté sur le <a class="yx-link" href="https://orbit-ia-site.web.app" target="_blank" rel="noopener">site Orbit<span class="cf-sr"> (nouvel onglet)</span></a>.</p>
   </section>
 
@@ -245,8 +246,7 @@
         <p class="lm-price-t">Si vous avez plusieurs caisses, ou si vous voulez la comptabilité.</p>
       </article>
     </div>
-    <!-- À confirmer par Yan : les frais d'installation s'appliquent-ils aux deux formules ? (tarifs.html les place après la formule à 300 000 Ar). -->
-    <p class="lm-price-opt pg-reveal">Installation&nbsp;: <b>+ 300&nbsp;000&nbsp;Ar</b>.</p>
+    <p class="lm-price-opt pg-reveal">Installation&nbsp;: <b>+ 300&nbsp;000&nbsp;Ar</b>, quelle que soit la formule.</p>
     <p class="lm-price-foot pg-reveal"><span>Formation de votre équipe incluse.</span><a class="yx-link" href="./tarifs.html#logiciels">Voir tous nos tarifs <span aria-hidden="true">&#8594;</span></a></p>
   </section>
 
@@ -262,10 +262,10 @@
         <summary>Ma connexion internet est instable. Est-ce un problème&nbsp;?</summary>
         <div class="lm-faq-a"><p>L'assistant IA et le scan de factures ont besoin d'internet pour fonctionner. Pour le reste, le plus simple est de le vérifier chez vous&nbsp;: pendant la démo, on regarde ensemble comment Orbit se comporte avec votre propre connexion, avant tout engagement.</p></div>
       </details>
-      <!-- À confirmer par Yan : matériel nécessaire (ordinateur, tablette, téléphone, imprimante à tickets, lecteur de codes-barres) et compatibilité avec le matériel existant. -->
+      <!-- À confirmer par Yan : imprimante à tickets, lecteur de codes-barres et matériel existant. -->
       <details>
         <summary>Dois-je acheter du matériel&nbsp;?</summary>
-        <div class="lm-faq-a"><p>Cela dépend de ce que vous avez déjà au comptoir. Dites-nous pendant la démo avec quoi vous encaissez aujourd'hui&nbsp;: on vous dit clairement ce qui peut servir et ce qui manquerait, avant toute signature.</p></div>
+        <div class="lm-faq-a"><p>Orbit fonctionne sur tout support&nbsp;: téléphone, tablette ou ordinateur, donc souvent sur ce que vous avez déjà. Dites-nous pendant la démo avec quoi vous encaissez aujourd'hui&nbsp;: on vous dit clairement ce qui peut servir et ce qui manquerait, avant toute signature.</p></div>
       </details>
       <!-- À confirmer par Yan : hébergement des données, accès, export et récupération en fin de contrat. -->
       <details>
