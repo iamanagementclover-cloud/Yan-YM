@@ -6,6 +6,14 @@ Copie l'accueil, la page À propos, les CSS/JS de la charte et les visuels gén�
 Le blog est généré directement à la racine par maquette-3d/blog/build_blog.py (mis en ligne
 le 2026-12-02) : ce script ne le copie pas et garde les liens « Blog ».
 """
+import os as _os, sys as _sys
+if _os.environ.get('YAN_FORCE_OLD_PIPELINE') != '1':
+    _sys.exit("Script obsolète, arrêté pour protéger le site : depuis décembre 2026, la source du site "
+              "est la racine du dépôt (index.html, a-propos.html, tarifs.html, lemon.html, css/, js/, vendor/). "
+              "Ce script écraserait la racine avec une ancienne version (sans charte or, tarifs, blog ni Lemon). "
+              "Modifiez la racine directement, puis lancez maquette-3d/build_public.py. "
+              "Pour forcer malgré tout : YAN_FORCE_OLD_PIPELINE=1.")
+
 import pathlib
 import re
 import shutil

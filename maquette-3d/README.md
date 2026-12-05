@@ -1,5 +1,7 @@
 # Maquette 3D Glass — YAN AGENCY
 
+> **Obsolète depuis décembre 2026.** La source du site est la racine du dépôt (`index.html`, `a-propos.html`, `tarifs.html`, `lemon.html`, `css/`, `js/`, `vendor/`). Les modèles de ce dossier n'ont plus la charte or, les tarifs, le blog ni Lemon. `build_all.py`, `apply_to_site.py` et `charte-or/apply_charte.py` refusent donc de tourner (sinon ils écraseraient la racine). Pour publier : modifier la racine, puis `python -X utf8 maquette-3d/build_public.py` et déployer. Toujours valables : `build_public.py` et `blog/build_blog.py`.
+
 Source du site en verre 3D. Le moteur vient du skill `premium-3d-glass`, auquel s'ajoutent les sections YAN AGENCY.
 
 ## Fichiers
