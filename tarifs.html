@@ -96,7 +96,6 @@
       </ul>
       <div class="tf-hero-actions tf-intro" style="--tf-d:.65s">
         <a class="ch-cta ch-cta-main" href="#packs"><span>Voir les packs</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="ch-cta ch-cta-alt" href="#rentabilite"><span>Calculer ma rentabilité</span></a>
       </div>
     </div>
     <div class="tf-fan" aria-hidden="true">
@@ -150,36 +149,6 @@
     </div>
   </section>
 
-  <!-- Calculateur de rentabilité -->
-  <section class="yx-sec tf-sec tf-roi" id="rentabilite" data-pack-price="550000" aria-labelledby="tfRoi">
-    <div class="yx-head tf-center">
-      <p class="yx-eyebrow"><span class="eyebrow-dot"></span>Rentabilité</p>
-      <h2 class="yx-title" id="tfRoi">Le pack se rembourse-t-il&nbsp;?</h2>
-      <p class="yx-lead">Booking prend 15 à 18&nbsp;% de commission sur chaque réservation. Chaque réservation directe garde cet argent chez vous. Faites le calcul avec vos chiffres.</p>
-    </div>
-    <div class="tf-roi-box tf-reveal">
-      <div class="tf-roi-form" role="group" aria-labelledby="tfRoi">
-        <div class="tf-roi-field">
-          <label class="tf-roi-label" for="roi-nuits">Nuits ou commandes directes par mois</label>
-          <input class="tf-roi-input" type="number" id="roi-nuits" name="roi-nuits" value="20" min="0" step="1" inputmode="numeric">
-        </div>
-        <div class="tf-roi-field">
-          <label class="tf-roi-label" for="roi-prix">Prix moyen d'une nuit ou d'une commande (Ar)</label>
-          <input class="tf-roi-input" type="number" id="roi-prix" name="roi-prix" value="200000" min="0" step="1000" inputmode="numeric">
-        </div>
-        <div class="tf-roi-field">
-          <label class="tf-roi-label" for="roi-commission">Commission évitée (%)</label>
-          <input class="tf-roi-input" type="number" id="roi-commission" name="roi-commission" value="17" min="0" max="100" step="0.5" inputmode="decimal">
-        </div>
-      </div>
-      <div class="tf-roi-results">
-        <p class="tf-roi-result"><span class="tf-roi-k">Commissions gardées chaque mois</span><output class="tf-roi-v" id="roi-gain" for="roi-nuits roi-prix roi-commission">680&nbsp;000&nbsp;Ar</output></p>
-        <p class="tf-roi-result tf-roi-result-net"><span class="tf-roi-k">Gain après le pack Pro (550&nbsp;000&nbsp;Ar / mois)</span><output class="tf-roi-v" id="roi-net" for="roi-nuits roi-prix roi-commission">130&nbsp;000&nbsp;Ar</output></p>
-        <p class="tf-roi-verdict" id="roi-verdict" aria-live="polite">Le pack Pro est remboursé, et il vous reste 130&nbsp;000&nbsp;Ar par mois.</p>
-        <p class="tf-roi-note">Simulation indicative, sans compter les nouveaux clients apportés par les réseaux sociaux.</p>
-      </div>
-    </div>
-  </section>
 
   <!-- Packs -->
   <section class="yx-sec tf-sec" id="packs" aria-labelledby="tfPacks">
