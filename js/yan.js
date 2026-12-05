@@ -105,14 +105,14 @@
             lead: "Fini le tableur pour les réservations, le carnet pour le ménage et l'application à part pour la caisse du restaurant. Lemon réunit toute la gestion de votre hôtel au même endroit, sur iOS, Android, Web et Windows.",
             features: [
                 { h: 'Réservations et disponibilités', p: "Calendrier en temps réel, devis multi-chambres en PDF, réservations de groupe." },
-                { h: 'Booking.com et Expedia synchronisés', p: "Créations, modifications et annulations se mettent à jour automatiquement toutes les 10 minutes via Channex (gestionnaire de canaux), sans ressaisie." },
+                { h: 'Booking.com et Expedia synchronisés (option)', p: "En option, 100 000 Ar par mois. Créations, modifications et annulations se mettent à jour automatiquement toutes les 10 minutes via Channex (gestionnaire de canaux), sans ressaisie." },
                 { h: 'Factures et comptabilité', p: "Numérotation automatique, rapports journaliers, mensuels et annuels, suivi de trésorerie." },
                 { h: 'Tous vos messages au même endroit', p: "WhatsApp, Gmail, Booking, Airbnb et TripAdvisor dans une seule boîte, reliée à chaque réservation." },
                 { h: 'Yara, votre assistante IA', p: "Elle répond sur les chambres, ajoute des charges et gère arrivées et départs (check-in, check-out), en langage courant." },
                 { h: 'Le restaurant intégré', p: "Caisse, plan de salle, paiements multiples et rapports du jour, reliés à la même comptabilité." }
             ],
             crossSell: { text: 'Ajouter un site hôtelier', slug: 'site-hotel' },
-            ctaLabel: 'Voir le site Lemon', ctaHref: 'https://lemon-hotel-site.web.app'
+            ctaLabel: 'Voir la page Lemon', ctaHref: './lemon.html'
         },
         {
             slug: 'orbit', cat: 'Caisse et gestion', title: 'Orbit',
@@ -363,10 +363,11 @@
         if (s.crossSell) cases += '<button type="button" class="sm-case of-sm-case cross" data-sol="' + s.crossSell.slug + '">' + esc(s.crossSell.text) + ' <span aria-hidden="true">&#8594;</span></button>';
         document.getElementById('smCases').innerHTML = cases;
         var wa = YAN.waLink("Bonjour YAN AGENCY, je souhaite parler de l'offre « " + s.title + " ».");
-        var site = s.ctaHref
-            ? '<a class="yx-link of-sm-site" href="' + s.ctaHref + '" target="_blank" rel="noopener">' + esc(s.ctaLabel) +
-              ' <span aria-hidden="true">&#8599;</span><span class="of-sr"> (nouvel onglet)</span></a>'
-            : '';
+        var internal = s.ctaHref && s.ctaHref.indexOf('./') === 0;
+        var site = !s.ctaHref ? '' : internal
+            ? '<a class="yx-link of-sm-site" href="' + s.ctaHref + '">' + esc(s.ctaLabel) + ' <span aria-hidden="true">&#8594;</span></a>'
+            : '<a class="yx-link of-sm-site" href="' + s.ctaHref + '" target="_blank" rel="noopener">' + esc(s.ctaLabel) +
+              ' <span aria-hidden="true">&#8599;</span><span class="of-sr"> (nouvel onglet)</span></a>';
         // Ouverte depuis le configurateur : le visiteur y est déjà, pas de « Lancer mon projet ».
         var door = SOL_DOOR[s.slug];
         var go = fromProjet ? '' :

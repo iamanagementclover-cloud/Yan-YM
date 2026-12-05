@@ -994,6 +994,12 @@ window.__glassSite = {
 };
 
 function init() {
+    // Until this module (and three) arrive, CSS shows chapter 1 as-is (html:not(.gl-on)).
+    // If the preloader is already gone, keep chapter 1 shown: the lines are split inside an
+    // active slide, so they appear in their final state with no replay or flash.
+    const hero = document.getElementById('slide-1');
+    if (hero && !document.body.classList.contains('is-loading')) hero.classList.add('active');
+    document.documentElement.classList.add('gl-on');
     splitTitlesIntoLines();
     fitTitles();
     scene = new THREE.Scene();

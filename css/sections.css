@@ -2953,3 +2953,15 @@ html[data-theme="light"] .hd-menu-panel {
     }
     .hd-cta::after { display: none; }
 }
+
+/* ── Avant le module 3D : le chapitre 1 est lisible tout de suite ─────────────────────── */
+/* js/app.js (et three, ~170 Ko gzip) peut arriver plusieurs secondes après le HTML en 3G.
+   Tant qu'il n'a pas posé html.gl-on, le titre, le texte et les boutons du chapitre 1
+   s'affichent sans attendre la classe .active. */
+html:not(.gl-on) #slide-1 { pointer-events: auto; }
+html:not(.gl-on) #slide-1::before { opacity: 1; }
+html:not(.gl-on) #slide-1 .slide-desc,
+html:not(.gl-on) #slide-1 .ch-eyebrow,
+html:not(.gl-on) #slide-1 .ch-actions,
+html:not(.gl-on) #slide-1 .ch-proof { opacity: 1; transform: none; transition: none; }
+html:not(.gl-on) #slide-1 .ch-cta { pointer-events: auto; }

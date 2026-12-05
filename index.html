@@ -6,9 +6,9 @@
 <title>YAN AGENCY | Sites web, marketing digital, logiciels et automatisations IA</title>
 <meta name="description" content="Sites web, réseaux sociaux, publicité, e-mails marketing, logiciels de gestion et automatisations IA pour hôtels, commerces et entrepreneurs. Plus de clients, moins de paperasse.">
 <script>(function(){var t='dark';try{t=localStorage.getItem('yan-theme-or')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
-<link rel="stylesheet" href="./css/styles.css?v=20261126190346">
+<link rel="stylesheet" href="./css/styles.css?v=20261205a">
 <link rel="stylesheet" href="./css/yan.css?v=20261126190346">
-<link rel="stylesheet" href="./css/sections.css?v=20261203b">
+<link rel="stylesheet" href="./css/sections.css?v=20261205a">
 <link rel="stylesheet" href="./css/charte.css?v=20261202c">
 <meta name="theme-color" content="#05070d">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
@@ -46,11 +46,12 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "./vendor/three.module.js",
-    "three/examples/jsm/loaders/SVGLoader.js": "./vendor/SVGLoader.js"
+    "three": "./vendor/three.module.min.js",
+    "three/examples/jsm/loaders/SVGLoader.js": "./vendor/SVGLoader.min.js"
   }
 }
 </script>
+<link rel="modulepreload" href="./vendor/three.module.min.js">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -92,8 +93,8 @@
   }
   window.__glassLoader = { done: function () { ready = true; } };
   requestAnimationFrame(tick);
-  setTimeout(function () { window.__glassLoader.done(); }, 2500);   // never trap the visitor: text shows fast, even on a slow phone
-  setTimeout(finish, 3000);
+  setTimeout(function () { window.__glassLoader.done(); }, 1200);   // never trap the visitor: the 3D keeps loading behind the text
+  setTimeout(finish, 1500);
 })();
 </script>
 <div class="cursor-inner"></div>
@@ -126,16 +127,16 @@
 </div>
 
 <div class="slide" id="slide-1">
-  <p class="ch-eyebrow"><span class="ch-eyebrow-dot" aria-hidden="true"></span><span><span class="ch-eyebrow-pre">Agence digitale · </span>hôtels, commerces, entrepreneurs</span></p>
-  <h1 class="slide-title">Votre activité mérite <br>de tourner sans vous.</h1>
+  <p class="ch-eyebrow"><span class="ch-eyebrow-dot" aria-hidden="true"></span><span><span class="ch-eyebrow-pre">Agence digitale · </span>Nosy Be, Madagascar</span></p>
+  <h1 class="slide-title">Sites, réservations et gestion <br>pour les hôtels de Madagascar.</h1>
   <div class="desc-row">
-    <p class="slide-desc col-1">Pendant que vous gérez vos clients sur place, vos outils devraient attirer les suivants, encaisser et relancer automatiquement. Voyez pourquoi la plupart des entreprises perdent l'un ou l'autre.</p>
+    <p class="slide-desc col-1">Un site qui fait réserver en direct, un logiciel qui suit chambres, réservations et factures, et les mêmes outils pour les commerces&nbsp;: boutique en ligne, caisse et stock.</p>
   </div>
   <div class="ch-actions">
-    <button type="button" class="ch-cta ch-cta-main" data-slide-go="1" data-ch-cta="accueil-decouvrir"><span>Découvrir pourquoi</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="ch-cta ch-cta-main" data-slide-go="1" data-ch-cta="accueil-decouvrir"><span>Voir comment ça marche</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <a class="ch-cta ch-cta-alt" data-go href="#projet" data-ch-cta="accueil-projet"><span>Lancer mon projet</span></a>
   </div>
-  <p class="ch-proof"><span class="ch-pulse" aria-hidden="true"></span>Réponse sous 2&nbsp;h en semaine</p>
+  <p class="ch-proof"><span class="ch-pulse" aria-hidden="true"></span>Réponse le jour même en semaine</p>
 </div>
 
 <div class="slide" id="slide-2">
@@ -152,7 +153,7 @@
   <ul class="ch-pillars" aria-label="Les 3 piliers du système">
     <li class="ch-pillar" style="--i:0">
       <span class="ch-pillar-num">01</span>
-      <div class="ch-pillar-txt"><strong>Attirer</strong><span>Site rapide ou boutique en ligne prêt en moins de 7&nbsp;jours.</span></div>
+      <div class="ch-pillar-txt"><strong>Attirer</strong><span>Site rapide ou boutique en ligne, livré à partir de 7&nbsp;jours.</span></div>
     </li>
     <li class="ch-pillar" style="--i:1">
       <span class="ch-pillar-num">02</span>
@@ -168,12 +169,12 @@
 
 <div class="slide" id="slide-4">
   <p class="ch-step-tag">04 · Le résultat</p>
-  <h2 class="slide-title">Moins de 7 jours <br>pour tout aligner.</h2>
+  <h2 class="slide-title">Votre site d'abord. <br>Le reste, étape par étape.</h2>
   <p class="slide-desc">Hôtels, agences de voyage, commerces&nbsp;: nos clients ont remplacé le bricolage par un système qui travaille pour eux. Calculez combien d'heures vous récupérez.</p>
   <dl class="figures">
     <div class="figure"><dt><span class="figure-value" aria-hidden="true" data-count="8" data-decimals="0">8</span><span class="ch-sr">8</span></dt><dd>entreprises déjà<br>en ligne</dd></div>
-    <div class="figure"><dt><span class="figure-value" aria-hidden="true" data-count="5" data-decimals="0">5</span><span class="ch-sr">5</span></dt><dd>logiciels maison<br>actifs</dd></div>
-    <div class="figure"><dt><span class="figure-value" aria-hidden="true" data-count="2" data-decimals="0">2</span><span class="ch-sr">2</span>h</dt><dd>délai max<br>de réponse</dd></div>
+    <div class="figure"><dt><span class="figure-value" aria-hidden="true" data-count="6" data-decimals="0">6</span><span class="ch-sr">6</span></dt><dd>outils maison<br>en service</dd></div>
+    <div class="figure"><dt>Jour&nbsp;J</dt><dd>réponse le jour même<br>en semaine</dd></div>
   </dl>
   <div class="ch-actions ch-actions-4">
     <a class="ch-cta ch-cta-main" data-go href="#calculateur" data-ch-cta="preuves-calculateur"><span>Estimer mon temps gagné</span><svg class="ch-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -389,7 +390,7 @@
             <div class="of-body">
               <p class="of-kicker">Hôtels et restaurants</p>
               <h3 class="of-name">Lemon</h3>
-              <p class="of-benefit">Réservations, chambres, restaurant et factures dans une seule application, synchronisée avec Booking.com et Expedia.</p>
+              <p class="of-benefit">Réservations, chambres, restaurant et factures dans une seule application, synchronisée avec Booking.com et Expedia en option.</p>
               <ul class="of-points" role="list"><li>iOS, Android, Web, Windows</li><li>Assistante IA Yara</li><li>Caisse du restaurant</li></ul>
               <button type="button" class="of-more" data-sol="lemon">Voir tout ce que Lemon gère <span class="of-arrow" aria-hidden="true">&#8594;</span></button>
             </div>
@@ -628,7 +629,7 @@
           <span class="chip">Logiciel maison</span>
           <h3 class="rz-name">Lemon</h3>
           <p class="rz-result">Le logiciel de gestion hôtelière&nbsp;: réservations, chambres, restaurant et facturation réunis dans une seule application.</p>
-          <a class="yx-link rz-link" href="https://lemon-hotel-site.web.app" target="_blank" rel="noopener">Découvrir Lemon <span aria-hidden="true">&#8599;</span><span class="rz-sr"> (nouvel onglet)</span></a>
+          <a class="yx-link rz-link" href="./lemon.html">Découvrir Lemon <span aria-hidden="true">&#8594;</span></a>
         </div>
       </article>
     </li>
@@ -685,7 +686,7 @@
         </div>
         <div class="rz-body">
           <span class="rz-logo"><img src="./assets/offres-mahay-ia.png" alt="" width="480" height="129" loading="lazy" decoding="async"></span>
-          <span class="chip">Logiciel maison</span>
+          <span class="chip">Formation maison</span>
           <h3 class="rz-name">Mahay IA</h3>
           <p class="rz-result">La formation à l'IA en français&nbsp;: 123 leçons en 15 modules, sans jargon, pour l'utiliser au quotidien.</p>
           <a class="yx-link rz-link" href="https://mahay-ia--mahay-ia.us-central1.hosted.app" target="_blank" rel="noopener">Découvrir Mahay IA <span aria-hidden="true">&#8599;</span><span class="rz-sr"> (nouvel onglet)</span></a>
@@ -1127,7 +1128,7 @@
       </div>
       <div class="fq-item" id="faq-2">
         <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q2" aria-expanded="false" aria-controls="fq-a2"><span class="fq-num" aria-hidden="true">02</span><span class="fq-label">Quels sont les délais&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
-        <div class="fq-panel" id="fq-a2" role="region" aria-labelledby="fq-q2"><div class="fq-panel-inner"><p>Votre site est livré en moins d'une semaine. Pour un logiciel de gestion ou une automatisation, le calendrier dépend de l'ampleur du projet&nbsp;: nous le fixons ensemble au cadrage, quand les fonctionnalités sont définies. Vous connaissez donc la date de livraison avant le début du travail.</p></div></div>
+        <div class="fq-panel" id="fq-a2" role="region" aria-labelledby="fq-q2"><div class="fq-panel-inner"><p>Un site peut être en ligne à partir de 7&nbsp;jours, selon le contenu disponible. Pour un logiciel de gestion ou une automatisation, le calendrier dépend de l'ampleur du projet&nbsp;: nous le fixons ensemble au cadrage, quand les fonctionnalités sont définies. Vous connaissez donc la date de livraison avant le début du travail.</p></div></div>
       </div>
       <div class="fq-item" id="faq-3">
         <h3 class="fq-q"><button type="button" class="fq-btn" id="fq-q3" aria-expanded="false" aria-controls="fq-a3"><span class="fq-num" aria-hidden="true">03</span><span class="fq-label">Je n'ai ni textes ni photos, est-ce un problème&nbsp;?</span><span class="fq-icon" aria-hidden="true"></span></button></h3>
@@ -1180,7 +1181,7 @@
           "name": "Quels sont les délais\u00a0?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Votre site est livré en moins d'une semaine. Pour un logiciel de gestion ou une automatisation, le calendrier dépend de l'ampleur du projet\u00a0: nous le fixons ensemble au cadrage, quand les fonctionnalités sont définies. Vous connaissez donc la date de livraison avant le début du travail."
+            "text": "Un site peut être en ligne à partir de 7\u00a0jours, selon le contenu disponible. Pour un logiciel de gestion ou une automatisation, le calendrier dépend de l'ampleur du projet\u00a0: nous le fixons ensemble au cadrage, quand les fonctionnalités sont définies. Vous connaissez donc la date de livraison avant le début du travail."
           }
         },
         {
@@ -1248,7 +1249,7 @@
       </div>
       <dl class="contact-facts ct-facts">
         <div><dt>Intervention</dt><dd>International, à distance</dd></div>
-        <div><dt>Réponse</dt><dd>Sous 2&nbsp;h en semaine</dd></div>
+        <div><dt>Réponse</dt><dd>Le jour même en semaine</dd></div>
         <div><dt>Langues</dt><dd>Français · English</dd></div>
       </dl>
     </div>
@@ -1322,7 +1323,7 @@
       <div class="ct-done" id="ct-done" role="group" tabindex="-1" aria-labelledby="ct-done-title" aria-describedby="ct-done-lead ct-done-step" hidden>
         <span class="ct-done-badge" aria-hidden="true"><svg viewBox="0 0 52 52"><path class="ct-done-tick" d="M15 27.5l7.5 7.5L38 18.5"/></svg></span>
         <h3 class="ct-done-title" id="ct-done-title">Plus qu'une étape<span id="ct-done-name"></span>.</h3>
-        <p class="ct-done-lead" id="ct-done-lead">Dès réception de votre message, nous vous répondons sous 2&nbsp;h en semaine.</p>
+        <p class="ct-done-lead" id="ct-done-lead">Dès réception de votre message, nous vous répondons le jour même en semaine.</p>
         <p class="ct-done-step" id="ct-done-step"></p>
         <p class="ct-done-recap" id="ct-done-recap" hidden></p>
         <div class="ct-done-help">
@@ -1354,6 +1355,7 @@
           <li><a class="ct-foot-link" href="./a-propos.html">À propos</a></li>
           <li><a class="ct-foot-link" href="#faq" data-go>FAQ</a></li>
           <li><a class="ct-foot-link" href="./blog/">Blog</a></li>
+          <li><a class="ct-foot-link" href="./lemon.html">Logiciel Lemon</a></li>
           <li><a class="ct-foot-link" href="./tarifs.html">Tarifs</a></li>
         </ul>
       </nav>
@@ -1429,8 +1431,8 @@
   <a class="hd-bar-btn hd-bar-wa" href="https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet." target="_blank" rel="noopener" data-from="header-bar"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.34.64 4.53 1.75 6.41L4 29l7.78-1.7A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.63 28 15S22.63 3 16.004 3zm0 21.8c-1.98 0-3.830-.55-5.410-1.5l-.39-.23-4.62 1.01 1-4.5-.25-.4A9.77 9.77 0 0 1 5.2 15c0-5.96 4.85-10.8 10.8-10.8S26.8 9.04 26.8 15 21.96 24.8 16.004 24.8zm5.98-8.13c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.270-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.63-.97-.87-1.63-1.94-1.82-2.27-.19-.33-.02-.5.14-.67.14-.14.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.490.21 2.050.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>WhatsApp</a>
   <a class="hd-bar-btn hd-bar-cta" data-go href="#projet" data-hd-cta="header-bar">Lancer mon projet<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
-<script src="./js/yan.js?v=20261203b" defer></script>
-<script src="./js/sections.js?v=20261203b" defer></script>
-<script type="module" src="./js/app.js?v=20261203b"></script>
+<script src="./js/yan.js?v=20261205b" defer></script>
+<script src="./js/sections.js?v=20261205a" defer></script>
+<script type="module" src="./js/app.js?v=20261205a"></script>
 </body>
 </html>

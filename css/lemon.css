@@ -1,0 +1,114 @@
+/* Page Lemon (logiciel hôtelier). Complète page.css, sans le modifier. Mobile d'abord. */
+
+/* Héros : boutons sous le texte */
+.lm-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+/* Héros : panneau de verre avec le logo et les plateformes (pas de capture d'écran client) */
+.lm-panel {
+    position: relative; margin: 0; display: grid; gap: 22px; padding: 30px 24px; border-radius: 26px;
+    background: radial-gradient(80% 70% at 100% 0%, rgba(242, 182, 50, 0.16), transparent 70%), var(--yx-glass);
+    border: 1px solid rgba(242, 182, 50, 0.3);
+    box-shadow: 0 40px 90px -40px rgba(242, 182, 50, 0.5);
+}
+.lm-panel-logo { display: block; line-height: 0; }
+.lm-panel-logo img { width: min(240px, 70%); height: auto; }
+.lm-panel-list { list-style: none; display: grid; gap: 10px; }
+.lm-panel-list li {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--yx-line); font-size: 15px; color: var(--yx-ink);
+}
+html[data-theme="light"] .lm-panel-list li { background: rgba(255, 255, 255, 0.55); }
+.lm-panel-list svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--ya-or); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lm-platforms { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.lm-platforms li {
+    padding: 7px 12px; border-radius: 999px; font-size: 12.5px; letter-spacing: 0.04em; color: var(--yx-ink);
+    border: 1px solid var(--yx-line-strong, var(--yx-line));
+}
+
+/* Le problème */
+.lm-pain { list-style: none; display: grid; gap: 14px; }
+.lm-pain li {
+    display: grid; gap: 6px; padding: 22px 20px; border-radius: 20px;
+    background: var(--yx-glass); border: 1px solid var(--yx-line);
+}
+.lm-pain-k { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--yx-dim); }
+.lm-pain-v { font-size: 18px; letter-spacing: -0.01em; color: var(--yx-ink); }
+.lm-pain-t { font-size: 14px; line-height: 1.55; color: var(--yx-muted); }
+.lm-answer { margin-top: 22px; font-size: 17px; line-height: 1.6; color: var(--yx-muted); max-width: 62ch; }
+.lm-answer strong { color: var(--yx-ink); font-weight: 500; }
+
+/* Fonctions */
+.lm-feats { list-style: none; display: grid; gap: 14px; }
+.lm-feat {
+    display: grid; gap: 10px; align-content: start; padding: 24px 22px; border-radius: 20px;
+    background: var(--yx-glass); border: 1px solid var(--yx-line);
+}
+.lm-feat h3 { font-size: 19px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 500; color: var(--yx-ink); }
+.lm-feat p { font-size: 14.5px; line-height: 1.6; color: var(--yx-muted); }
+.lm-note { margin-top: 18px; font-size: 13px; line-height: 1.55; color: var(--yx-dim); }
+
+/* Preuve */
+.lm-proof {
+    display: grid; gap: 18px; align-items: center; padding: 30px 24px; border-radius: 24px;
+    background: var(--yx-glass); border: 1px solid rgba(242, 182, 50, 0.3);
+}
+.lm-proof-num {
+    font-size: clamp(64px, 14vw, 110px); line-height: 0.9; letter-spacing: -0.05em; font-weight: 500;
+    background: var(--ya-metal-or); -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+}
+html[data-theme="light"] .lm-proof-num { background: linear-gradient(180deg, #c98a1c, #8a5a0a); -webkit-background-clip: text; background-clip: text; }
+.lm-proof-txt { font-size: 17px; line-height: 1.6; color: var(--yx-muted); }
+.lm-proof-txt strong { color: var(--yx-ink); font-weight: 500; }
+
+/* Tarifs */
+.lm-prices { display: grid; gap: 16px; }
+.lm-price {
+    display: grid; gap: 12px; align-content: start; padding: 28px 24px; border-radius: 22px;
+    background: var(--yx-glass); border: 1px solid var(--yx-line);
+}
+.lm-price.is-main { border-color: rgba(242, 182, 50, 0.45); box-shadow: 0 30px 70px -40px rgba(242, 182, 50, 0.6); }
+.lm-price-k { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--yx-dim); }
+.lm-price-v { font-size: clamp(30px, 7vw, 44px); line-height: 1.05; letter-spacing: -0.03em; color: var(--yx-ink); }
+.lm-price-v small { font-size: 0.45em; letter-spacing: 0; color: var(--yx-muted); }
+.lm-price-t { font-size: 14.5px; line-height: 1.6; color: var(--yx-muted); }
+.lm-price-t b { color: var(--yx-ink); font-weight: 500; }
+.lm-price-foot { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 14px; color: var(--yx-muted); }
+.lm-price-opt { margin-top: 18px; padding: 12px 16px; border: 1px dashed var(--yx-line, rgba(255,255,255,.18)); border-radius: 14px; font-size: 14px; color: var(--yx-muted); }
+.lm-price-opt b { color: var(--yx-text, inherit); }
+
+/* FAQ : <details> natifs, accessibles au clavier sans script */
+.lm-faq { display: grid; gap: 12px; max-width: 880px; }
+.lm-faq details { border-radius: 18px; background: var(--yx-glass); border: 1px solid var(--yx-line); }
+.lm-faq details[open] { border-color: rgba(242, 182, 50, 0.4); }
+.lm-faq summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 20px 20px; font-size: 17px; line-height: 1.4; color: var(--yx-ink); border-radius: 18px;
+}
+.lm-faq summary::-webkit-details-marker { display: none; }
+.lm-faq summary::after {
+    content: '+'; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--yx-line); color: var(--ya-or); font-size: 18px; line-height: 1; transition: transform 0.3s;
+}
+.lm-faq details[open] summary::after { transform: rotate(45deg); }
+.lm-faq summary:focus-visible { outline: 2px solid var(--ya-or); outline-offset: 3px; }
+.lm-faq-a { padding: 0 20px 20px; font-size: 15px; line-height: 1.65; color: var(--yx-muted); }
+.lm-faq-a a { color: var(--yx-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.lm-cta-logo { display: block; line-height: 0; }
+.lm-cta-logo img { width: 150px; height: auto; }
+
+/* Tablette et plus */
+@media (min-width: 641px) {
+    .lm-panel { padding: 36px 34px; }
+    .lm-pain { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lm-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .lm-prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lm-proof { grid-template-columns: auto minmax(0, 1fr); gap: 34px; padding: 38px 40px; }
+}
+@media (min-width: 1061px) {
+    .lm-feats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lm-faq summary::after { transition: none; }
+}

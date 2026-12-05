@@ -20,7 +20,7 @@ PUBLIC.mkdir()
 if keep_404:
     (PUBLIC / '404.html').write_text(keep_404, encoding='utf-8')
 
-PAGES = ['index.html', 'a-propos.html', 'tarifs.html', 'sitemap.xml', 'robots.txt']   # fichiers publiés à la racine
+PAGES = ['index.html', 'a-propos.html', 'tarifs.html', 'lemon.html', 'sitemap.xml', 'robots.txt']   # fichiers publiés à la racine
 for page in PAGES:
     if (ROOT / page).exists():
         shutil.copyfile(ROOT / page, PUBLIC / page)
@@ -29,10 +29,10 @@ for rel in ['css', 'js', 'vendor', 'licenses', 'assets/fonts', 'assets/brand', '
         shutil.copytree(ROOT / rel, PUBLIC / rel)
 
 # Pages du site (accueil, À propos, blog) : on y cherche les images et vidéos référencées.
-html_pages = [ROOT / 'index.html', ROOT / 'a-propos.html', ROOT / 'tarifs.html', *sorted((ROOT / 'blog').rglob('*.html'))]
+html_pages = [ROOT / 'index.html', ROOT / 'a-propos.html', ROOT / 'tarifs.html', ROOT / 'lemon.html', *sorted((ROOT / 'blog').rglob('*.html'))]
 sources = ''.join(p.read_text(encoding='utf-8') for p in html_pages if p.exists())
 sources += (ROOT / 'js/yan.js').read_text(encoding='utf-8')
-for extra in ['js/sections.js', 'js/blog.js', 'css/sections.css', 'css/charte.css', 'css/page.css', 'css/blog.css', 'css/tarifs.css']:
+for extra in ['js/sections.js', 'js/blog.js', 'css/sections.css', 'css/charte.css', 'css/page.css', 'css/blog.css', 'css/tarifs.css', 'css/lemon.css']:
     if (ROOT / extra).exists():
         sources += (ROOT / extra).read_text(encoding='utf-8')
 if keep_404:

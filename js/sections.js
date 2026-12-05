@@ -161,7 +161,20 @@
            logoClair: './assets/realisations-fleur-dylang-clair.png'                 // facultatif : variante lisible sur fond clair
        }
        Logos déjà disponibles : voir les <img> des cartes dans section.html (variantes rz-on-dark / rz-on-light). */
-    var TESTIMONIALS = [];
+    var TESTIMONIALS = [
+        /* Entrées préparées, À NE DÉCOMMENTER qu'après validation écrite du client.
+           Brouillons et messages de demande : TEMOIGNAGES-BROUILLONS.md (racine du site).
+           citation et nom restent vides tant que rien n'est validé : une entrée vide est ignorée.
+        { citation: '', nom: '', role: '', entreprise: 'Maxi Market', logo: './assets/realisations-maxi-market.png' },
+        { citation: '', nom: '', role: '', entreprise: "Hôtel Fleur d'Ylang", logo: './assets/realisations-fleur-dylang.png', logoClair: './assets/realisations-fleur-dylang-clair.png' },
+        { citation: '', nom: '', role: '', entreprise: 'Nosy Mitsio', logo: './assets/realisations-nosy-mitsio.png' },
+        { citation: '', nom: '', role: '', entreprise: 'VaoVao Hotel', logo: './assets/realisations-vaovao-hotel-sombre.png', logoClair: './assets/realisations-vaovao-hotel.png' },
+        { citation: '', nom: '', role: '', entreprise: 'Akomba Kite', logo: './assets/realisations-akonba-kite.png', logoClair: './assets/realisations-akonba-kite-clair.png' },
+        { citation: '', nom: '', role: '', entreprise: "Bat'Store", logo: './assets/realisations-bat-store.png' },
+        { citation: '', nom: '', role: '', entreprise: 'Villa Telococo', logo: './assets/realisations-villa-telococo-sombre.png', logoClair: './assets/realisations-villa-telococo.png' },
+        { citation: '', nom: '', role: '', entreprise: 'Immersion Evasion', logo: './assets/realisations-immersion-evasion.png' }
+        */
+    ];
 
     var YAN = window.YAN || {};
     function track(name, data) {
