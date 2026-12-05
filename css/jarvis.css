@@ -1,0 +1,23 @@
+/* Page Jarvis (employé IA). Complète page.css et lemon.css (classes lm-), sans les modifier. Mobile d'abord. */
+
+/* Héros : panneau teinté aux couleurs de Jarvis (cyan de la carte Offres) */
+.jv-panel {
+    background: radial-gradient(80% 70% at 100% 0%, rgba(95, 227, 236, 0.16), transparent 70%), var(--yx-glass);
+    border-color: rgba(95, 227, 236, 0.3);
+    box-shadow: 0 40px 90px -40px rgba(95, 227, 236, 0.45);
+}
+.jv-panel .lm-panel-logo img { width: min(260px, 78%); }
+
+/* Confiance : trois arguments honnêtes à la place d'une preuve client */
+.jv-trust { list-style: none; display: grid; gap: 14px; }
+.jv-trust li {
+    display: grid; gap: 10px; align-content: start; padding: 24px 22px; border-radius: 20px;
+    background: var(--yx-glass); border: 1px solid var(--yx-line);
+}
+.jv-trust li.is-main { border-color: rgba(242, 182, 50, 0.4); }
+.jv-trust h3 { font-size: 19px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 500; color: var(--yx-ink); }
+.jv-trust p { font-size: 14.5px; line-height: 1.6; color: var(--yx-muted); }
+
+@media (min-width: 641px) {
+    .jv-trust { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

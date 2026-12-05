@@ -97,7 +97,7 @@
                 { h: 'Prête en 48 h', p: "Entre vos plans et la visite 3D\u00a0: 48 h. Vous présentez votre projet sans attendre." }
             ],
             crossSell: { text: 'Présenter vos projets sur un site vitrine', slug: 'site-web-madagascar' },
-            ctaLabel: 'Voir le site Tany 3D', ctaHref: 'https://tany3d.web.app'
+            ctaLabel: 'Voir la page Tany 3D', ctaHref: './tany3d.html'
         },
         {
             slug: 'lemon', cat: 'Logiciel hôtelier', title: 'Lemon',
@@ -127,7 +127,7 @@
                 { h: 'Clients et fournisseurs', p: "Historique complet et classement automatique\u00a0: VIP, fidèle, nouveau, inactif." }
             ],
             crossSell: { text: 'Vendre aussi en ligne', slug: 'boutique-en-ligne' },
-            ctaLabel: 'Voir le site Orbit', ctaHref: 'https://orbit-ia-site.web.app'
+            ctaLabel: 'Voir la page Orbit', ctaHref: './orbit.html'
         },
         {
             slug: 'mahay-ia', cat: 'Formation', title: 'Mahay IA',
@@ -155,7 +155,7 @@
                 { h: 'Vos données à part', p: "Chaque client a sa propre configuration et ses propres données, jamais mutualisées." }
             ],
             crossSell: { text: 'Automatiser un autre processus', slug: 'automatisation' },
-            ctaLabel: 'Voir le site Jarvis', ctaHref: 'https://jarvis-ios.web.app'
+            ctaLabel: 'Voir la page Jarvis', ctaHref: './jarvis.html'
         },
         {
             slug: 'reseaux-sociaux', cat: 'Se faire connaître', title: 'Gestion des réseaux sociaux',

@@ -1,0 +1,29 @@
+/* Page Tany 3D. Réutilise lemon.css (classes lm-) ; ici seulement le spécifique. Mobile d'abord. */
+
+/* Logo carré (193 x 150) : plus petit que le logo Lemon, qui est en largeur */
+.t3-logo img { width: 116px; height: auto; }
+.t3-cta-logo img { width: 96px; }
+
+/* Preuve : capture du site en ligne + texte */
+.t3-proof {
+    display: grid; gap: 22px; align-items: center; padding: 18px; border-radius: 24px;
+    background: var(--yx-glass); border: 1px solid rgba(242, 182, 50, 0.3);
+}
+.t3-shot {
+    display: block; border-radius: 16px; overflow: hidden; border: 1px solid var(--yx-line);
+    background: #0b1020; line-height: 0; transition: transform 0.3s;
+}
+.t3-shot:hover { transform: translateY(-2px); }
+.t3-shot:focus-visible { outline: 2px solid var(--ya-or); outline-offset: 3px; }
+.t3-shot img { display: block; width: 100%; height: auto; }
+.t3-shot .rz-bar { line-height: normal; }
+.t3-proof-txt { display: grid; gap: 16px; justify-items: start; padding: 0 6px 6px; }
+
+@media (min-width: 641px) {
+    .t3-proof { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 34px; padding: 22px 34px 22px 22px; }
+    .t3-proof-txt { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .t3-shot { transition: none; }
+    .t3-shot:hover { transform: none; }
+}

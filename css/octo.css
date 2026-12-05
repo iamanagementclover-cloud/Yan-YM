@@ -1,0 +1,24 @@
+/* Page Octo (community management). Complète page.css et lemon.css (classes lm-), sans les modifier. Mobile d'abord. */
+
+/* Héros : panneau aux couleurs du logo Octo (violet, rose, orange) */
+.oc-panel {
+    background: radial-gradient(80% 70% at 100% 0%, rgba(214, 51, 160, 0.16), transparent 70%), var(--yx-glass);
+    border-color: rgba(214, 51, 160, 0.32);
+    box-shadow: 0 40px 90px -40px rgba(214, 51, 160, 0.5);
+}
+.oc-panel .lm-panel-list svg { stroke: #e0459a; }
+.oc-panel-note { font-size: 13.5px; line-height: 1.55; color: var(--yx-muted); }
+.oc-panel-note strong { color: var(--yx-ink); font-weight: 500; }
+
+/* Preuve : sans chiffre, logo à la place du nombre */
+.oc-proof { border-color: rgba(214, 51, 160, 0.3); }
+.oc-proof-logo { display: block; line-height: 0; }
+.oc-proof-logo img { width: 160px; height: auto; }
+
+/* Tarifs : une seule formule, carte centrée sur une colonne */
+.oc-prices { grid-template-columns: minmax(0, 1fr) !important; max-width: 520px; }
+
+/* Fonctions : 2 colonnes max (4 cartes) */
+@media (min-width: 1061px) {
+    .oc-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
