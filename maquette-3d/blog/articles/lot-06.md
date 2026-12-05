@@ -147,7 +147,7 @@ mot_cle: rédaction site web
 mots_cles: copywriting, textes qui convertissent, rédiger page d'accueil
 description: Titre, bénéfices, preuves, objections, appel à l'action : la méthode de copywriting pour écrire des textes de site qui transforment les visiteurs en clients.
 ---
-Un beau design attire le regard, mais ce sont les mots qui convainquent. Des textes flous (« solutions innovantes et de qualité ») font fuir ; des textes précis (« votre site en ligne en deux semaines, avec réservation par WhatsApp ») font agir. Voici la méthode que nous utilisons pour écrire des textes qui transforment.
+Un beau design attire le regard, mais ce sont les mots qui convainquent. Des textes flous (« solutions innovantes et de qualité ») font fuir ; des textes précis (« votre site en ligne en moins de 7 jours, avec réservation par WhatsApp ») font agir. Voici la méthode que nous utilisons pour écrire des textes qui transforment.
 
 ## Parler du client, pas de soi
 
