@@ -131,6 +131,7 @@
 .of-arrow { display: inline-block; transition: transform 0.3s var(--of-ease); }
 .of-card:hover .of-more .of-arrow, .of-more:focus-visible .of-arrow { transform: translateX(4px); }
 .of-card:hover a.of-more .of-arrow { transform: translate(3px, -3px); }
+.of-card:hover a.of-more[href^="./"] .of-arrow { transform: translateX(4px); }
 
 /* Appel à l'action en bas de panneau */
 .of-cta {
