@@ -154,12 +154,6 @@ html[data-theme="light"] .is-pro .tf-price-v { background: linear-gradient(180de
 .tf-setup { margin-top: 10px; font-size: 14.5px; color: var(--yx-muted); }
 .tf-setup strong { font-weight: 500; color: var(--yx-ink); }
 .tf-setup-alt { margin-top: 4px; font-size: 13.5px; }
-.tf-pack-sector {
-    display: inline-block; vertical-align: 5px; margin-left: 8px; padding: 5px 10px; border-radius: 999px;
-    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ya-or);
-    border: 1px solid rgba(242, 182, 50, 0.45); background: rgba(242, 182, 50, 0.08);
-}
-html[data-theme="light"] .tf-pack-sector { color: #8a5a0a; }
 .tf-save {
     display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.45;
     background: rgba(242, 182, 50, 0.08); border: 1px dashed rgba(242, 182, 50, 0.4); color: var(--yx-muted);
