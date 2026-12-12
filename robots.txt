@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yanagency.web.app/sitemap.xml
+Sitemap: https://yan-agency.com/sitemap.xml

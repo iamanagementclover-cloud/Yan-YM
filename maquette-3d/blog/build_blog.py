@@ -34,7 +34,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SITE = ROOT / (sys.argv[1] if len(sys.argv) > 1 else '.')
 BLOG = SITE / 'blog'
-URL = 'https://yanagency.web.app'
+URL = 'https://yan-agency.com'
 TODAY = dt.date(2026, 12, 2)
 V = '20261202c'
 WA = 'https://wa.me/261321926659?text=Bonjour%20YAN%20AGENCY%2C%20je%20souhaite%20discuter%20d%27un%20projet.'

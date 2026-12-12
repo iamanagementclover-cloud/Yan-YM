@@ -53,13 +53,13 @@ DESCRIPTION = htmllib.escape(SITE['meta_description'])
 SEO = '''<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<link rel="canonical" href="https://yanagency.web.app/">
+<link rel="canonical" href="https://yan-agency.com/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://yanagency.web.app">
+<meta property="og:url" content="https://yan-agency.com">
 <meta property="og:site_name" content="YAN AGENCY">
 <meta property="og:title" content="[[TITLE]]">
 <meta property="og:description" content="[[DESCRIPTION]]">
-<meta property="og:image" content="https://yanagency.web.app/assets/og-image-v3.jpg">
+<meta property="og:image" content="https://yan-agency.com/assets/og-image-v3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
@@ -68,14 +68,14 @@ SEO = '''<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="[[TITLE]]">
 <meta name="twitter:description" content="[[DESCRIPTION]]">
-<meta name="twitter:image" content="https://yanagency.web.app/assets/og-image-v3.jpg">
+<meta name="twitter:image" content="https://yan-agency.com/assets/og-image-v3.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "name": "YAN AGENCY",
-  "url": "https://yanagency.web.app",
-  "logo": "https://yanagency.web.app/assets/yan-agency-logo.png",
+  "url": "https://yan-agency.com",
+  "logo": "https://yan-agency.com/assets/yan-agency-logo.png",
   "description": "Sites web, logiciels de gestion et automatisations IA sur mesure pour hôtels, commerces et entreprises.",
   "areaServed": "Worldwide",
   "availableLanguage": ["fr", "en"],
