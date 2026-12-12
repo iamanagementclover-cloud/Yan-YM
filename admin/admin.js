@@ -78,6 +78,8 @@ const P = {
   star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
   apps: '<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+  up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 const paintIcons = (root = document) => $$('i[data-ic]', root).forEach(el => { el.innerHTML = ic(el.dataset.ic); });
@@ -2277,12 +2279,16 @@ function toggleTheme() {
 // URLs à ajuster si une app change d'adresse.
 const APPS = [
   { id: 'lemon', name: 'Lemon', desc: 'Gestion hôtelière', url: 'https://lemon-hotel.web.app', color: '#a8f800',
+    mark: '<svg class="rail-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mkLemon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cf02a"/><stop offset="1" stop-color="#f6ec2b"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#mkLemon)"/><path d="M12.5 7.5v13.2c0 2.2 1.3 3.8 3.6 3.8" fill="none" stroke="#1b2a06" stroke-width="3.4" stroke-linecap="round"/></svg>',
     logo: '<img class="app-logo-img on-dark" src="../assets/lemon.png" alt="Lemon"><img class="app-logo-img on-light" src="../assets/lemon-dark.png" alt="Lemon">' },
   { id: 'orbit', name: 'Orbit', desc: 'Caisse, stock et comptabilité', url: 'https://orbit-ia.cloud', color: '#70f868',
+    mark: '<svg class="rail-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mkOrbit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f53a"/><stop offset=".35" stop-color="#6cf866"/><stop offset="1" stop-color="#90fca4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#mkOrbit)"/><circle cx="16" cy="16" r="8.6" fill="none" stroke="#0d0d0d" stroke-width="1.6"/><circle cx="16" cy="16" r="2.6" fill="#0d0d0d"/><circle cx="22.4" cy="10.2" r="1.6" fill="#7cf870" stroke="#0d0d0d" stroke-width="1.1"/></svg>',
     logo: '<img class="app-logo-img on-dark" src="../assets/orbit.png" alt="Orbit"><img class="app-logo-img on-light" src="../assets/orbit-dark.png" alt="Orbit">' },
   { id: 'airbnb', name: 'Airbnb', desc: 'Espace hôte', url: 'https://www.airbnb.fr/hosting', color: '#ff385c', clear: true,
+    mark: '<svg class="rail-mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#ff385c" stroke-width="2.6" stroke-linejoin="round"><path d="M16 3c-1.4 0-2.4.9-3.2 2.5L5.2 21.3c-.6 1.3-.8 2.2-.6 3.3.4 2.4 2.4 4.2 4.9 4.2 2.1 0 4.1-1.4 6.5-4 2.4 2.6 4.4 4 6.5 4 2.5 0 4.5-1.8 4.9-4.2.2-1.1 0-2-.6-3.3L19.2 5.5C18.4 3.9 17.4 3 16 3z"/><path d="M16 24.8c-2.4-3-3.8-5.4-3.8-7.4 0-2.1 1.6-3.5 3.8-3.5s3.8 1.4 3.8 3.5c0 2-1.4 4.4-3.8 7.4z"/></g></svg>',
     logo: '<svg class="app-mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#ff385c" stroke-width="2.6" stroke-linejoin="round"><path d="M16 3c-1.4 0-2.4.9-3.2 2.5L5.2 21.3c-.6 1.3-.8 2.2-.6 3.3.4 2.4 2.4 4.2 4.9 4.2 2.1 0 4.1-1.4 6.5-4 2.4 2.6 4.4 4 6.5 4 2.5 0 4.5-1.8 4.9-4.2.2-1.1 0-2-.6-3.3L19.2 5.5C18.4 3.9 17.4 3 16 3z"/><path d="M16 24.8c-2.4-3-3.8-5.4-3.8-7.4 0-2.1 1.6-3.5 3.8-3.5s3.8 1.4 3.8 3.5c0 2-1.4 4.4-3.8 7.4z"/></g></svg><span class="app-word" style="color:#ff385c">airbnb</span>' },
   { id: 'booking', name: 'Booking.com', desc: 'Extranet partenaire', url: 'https://admin.booking.com/', color: '#2a7de1', clear: true,
+    mark: '<svg class="rail-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#003580"/><text x="7" y="23.5" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#fff">B</text><circle cx="23.2" cy="21.6" r="2.3" fill="#009fe3"/></svg>',
     logo: '<svg class="app-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#003580"/><text x="7" y="23.5" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#fff">B</text><circle cx="23.2" cy="21.6" r="2.3" fill="#009fe3"/></svg><span class="app-word"><b>Booking</b>.com</span>' },
 ];
 function appSwitcher() {
@@ -2301,7 +2307,138 @@ function appSwitcher() {
   });
 }
 
+/* ================= Barre droite rétractable : accès permanent aux apps ================= */
+// Ordre et liens ajoutés : mémorisés sur cet appareil (localStorage).
+const RAIL_KEY = 'yan-rail-open', RAIL_CFG = 'yan-rail-apps';
+let railEdit = false, railDrag = null;
+function railOpen() { try { return localStorage.getItem(RAIL_KEY) !== '0'; } catch (e) { return true; } }
+function railCfg() {
+  try { const c = JSON.parse(localStorage.getItem(RAIL_CFG) || '{}'); return { order: Array.isArray(c.order) ? c.order : [], custom: Array.isArray(c.custom) ? c.custom : [] }; }
+  catch (e) { return { order: [], custom: [] }; }
+}
+function saveRailCfg(c) { try { localStorage.setItem(RAIL_CFG, JSON.stringify(c)); } catch (e) { } }
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+function railApps() {
+  const c = railCfg();
+  const all = [...APPS, ...c.custom.map(x => ({ id: x.id, name: x.name, desc: hostOf(x.url), url: x.url, color: x.color || '#8a93a6', custom: true }))];
+  const rank = id => { const i = c.order.indexOf(id); return i < 0 ? 1e6 + all.findIndex(a => a.id === id) : i; };
+  return all.sort((a, b) => rank(a.id) - rank(b.id));
+}
+function customMark(a) {
+  const h = hostOf(a.url), letter = esc((a.name || h || '?').trim().charAt(0).toUpperCase());
+  return `<span class="rail-letter" style="--app:${a.color}">${letter}</span>`
+    + (h ? `<img class="rail-fav" src="https://${esc(h)}/favicon.ico" alt="" referrerpolicy="no-referrer" loading="lazy">` : '');
+}
+function moveRailApp(id, toIndex) {
+  const ids = railApps().map(a => a.id).filter(x => x !== id);
+  ids.splice(Math.max(0, Math.min(toIndex, ids.length)), 0, id);
+  const c = railCfg(); c.order = ids; saveRailCfg(c); renderRail();
+}
+function renderRail() {
+  const open = railOpen() || railEdit, apps = railApps();
+  $('#app').classList.toggle('rail-collapsed', !open);
+  $('#rail').classList.toggle('editing', railEdit);
+  $('#rail').innerHTML = `
+    <button class="rail-toggle" id="railToggle" type="button" aria-expanded="${open}" aria-controls="railList"
+      aria-label="${open ? 'Replier' : 'Déplier'} la barre des applications" title="${open ? 'Replier' : 'Déplier'}" ${railEdit ? 'disabled' : ''}>
+      ${ic(open ? 'right' : 'left')}<span>Applications</span></button>
+    <nav class="rail-list" id="railList" aria-label="Applications">
+      ${apps.map((a, i) => `<div class="rail-row" data-id="${esc(a.id)}" draggable="${railEdit}">
+        <a class="rail-item" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="--app:${a.color}"
+          title="${esc(a.name)} · ${esc(a.desc)}" aria-label="${esc(a.name)} (nouvel onglet)" ${railEdit ? 'tabindex="-1" aria-disabled="true" draggable="false"' : ''}>
+          <span class="rail-ic">${a.custom ? customMark(a) : a.mark}</span>
+          <span class="rail-txt"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span>
+          <span class="rail-go">${ic('ext')}</span></a>
+        ${railEdit ? `<span class="rail-tools">
+          <span class="rail-grip" title="Glisser pour déplacer" aria-hidden="true">${ic('grip')}</span>
+          <button type="button" class="rail-tool" data-mv="${i - 1}" aria-label="Monter ${esc(a.name)}" ${i === 0 ? 'disabled' : ''}>${ic('up')}</button>
+          <button type="button" class="rail-tool" data-mv="${i + 1}" aria-label="Descendre ${esc(a.name)}" ${i === apps.length - 1 ? 'disabled' : ''}>${ic('down')}</button>
+          ${a.custom ? `<button type="button" class="rail-tool ko" data-del aria-label="Retirer ${esc(a.name)}">${ic('trash')}</button>` : ''}
+        </span>` : ''}
+      </div>`).join('')}
+    </nav>
+    <div class="rail-foot">
+      ${railEdit
+        ? `<button type="button" class="rail-btn" id="railAdd" title="Ajouter un lien">${ic('plus')}<span>Ajouter un lien</span></button>
+           <button type="button" class="rail-btn gold" id="railDone" title="Terminer">${ic('check')}<span>Terminé</span></button>`
+        : `<button type="button" class="rail-btn" id="railEditBtn" title="Organiser et ajouter des liens" aria-label="Organiser et ajouter des liens">${ic('edit')}<span>Organiser</span></button>`}
+    </div>`;
+  document.querySelectorAll('#rail img.rail-fav').forEach(img => {
+    img.addEventListener('load', () => img.classList.add('ok'));
+    img.addEventListener('error', () => img.classList.add('ko'));
+  });
+}
+function addRailLink() {
+  const ov = openLayer(`<form class="modal sm glass" novalidate>
+    <div class="modal-h"><span class="kpi-ic">${ic('plus')}</span><h2>Ajouter un lien</h2><button type="button" class="icon-btn" data-a="x" aria-label="Fermer">${ic('x')}</button></div>
+    <div class="modal-b">
+      <label class="field"><span class="field-label">Lien de connexion *</span><input name="url" type="url" inputmode="url" required placeholder="https://www.expedia.fr/partner" autofocus></label>
+      <label class="field"><span class="field-label">Nom (facultatif)</span><input name="name" maxlength="28" placeholder="Déduit du lien si vide"></label>
+      <p class="login-error" data-err role="alert"></p>
+    </div>
+    <div class="modal-f"><button type="button" class="btn btn-ghost" data-a="x">Annuler</button><button class="btn btn-gold">${ic('check')}Ajouter</button></div></form>`);
+  ov.addEventListener('click', e => { if (e.target.closest('[data-a="x"]')) closeLayer(ov); });
+  ov.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    let url = ov.querySelector('[name=url]').value.trim();
+    if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+    const h = hostOf(url);
+    if (!h || !h.includes('.')) { ov.querySelector('[data-err]').textContent = 'Saisissez une adresse valide, par ex. expedia.fr'; return; }
+    const auto = h.split('.')[0], name = ov.querySelector('[name=name]').value.trim() || auto.charAt(0).toUpperCase() + auto.slice(1);
+    const palette = ['#7c8cff', '#2fd47e', '#ff9a2e', '#ff5470', '#b28cff', '#1fb6c9', '#f2b632'];
+    const c = railCfg();
+    const id = 'c' + Date.now().toString(36);
+    c.custom.push({ id, name, url, color: palette[c.custom.length % palette.length] });
+    if (c.order.length) c.order.push(id);
+    saveRailCfg(c); closeLayer(ov); renderRail(); toast(`« ${name} » ajouté à la barre`, 'ok');
+  });
+}
+function initRail() {
+  const rail = $('#rail');
+  const rows = () => rail.querySelectorAll('.rail-row');
+  rail.addEventListener('click', e => {
+    if (e.target.closest('#railToggle')) { try { localStorage.setItem(RAIL_KEY, railOpen() ? '0' : '1'); } catch (x) { } return renderRail(); }
+    if (e.target.closest('#railEditBtn')) { railEdit = true; return renderRail(); }
+    if (e.target.closest('#railDone')) { railEdit = false; return renderRail(); }
+    if (e.target.closest('#railAdd')) return addRailLink();
+    const row = e.target.closest('.rail-row');
+    if (!row || !railEdit) return;
+    if (e.target.closest('.rail-item')) { e.preventDefault(); return; }
+    const mv = e.target.closest('[data-mv]');
+    if (mv) return moveRailApp(row.dataset.id, +mv.dataset.mv);
+    if (e.target.closest('[data-del]')) {
+      const c = railCfg(), gone = c.custom.find(x => x.id === row.dataset.id);
+      c.custom = c.custom.filter(x => x.id !== row.dataset.id); c.order = c.order.filter(x => x !== row.dataset.id);
+      saveRailCfg(c); renderRail();
+      if (gone) toast(`« ${gone.name} » retiré`, '', () => { const k = railCfg(); k.custom.push(gone); saveRailCfg(k); renderRail(); });
+    }
+  });
+  // Glisser-déposer (mode Organiser).
+  rail.addEventListener('dragstart', e => {
+    const row = e.target.closest('.rail-row'); if (!railEdit || !row) return;
+    railDrag = row.dataset.id; row.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', railDrag);
+  });
+  rail.addEventListener('dragover', e => {
+    if (!railDrag) return; e.preventDefault();
+    const row = e.target.closest('.rail-row');
+    rows().forEach(r => r.classList.remove('drop-before', 'drop-after'));
+    if (row && row.dataset.id !== railDrag) { const r = row.getBoundingClientRect(); row.classList.add(e.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after'); }
+  });
+  rail.addEventListener('drop', e => {
+    if (!railDrag) return; e.preventDefault();
+    const row = e.target.closest('.rail-row'), id = railDrag; railDrag = null;
+    if (!row || row.dataset.id === id) return renderRail();
+    const ids = railApps().map(a => a.id).filter(x => x !== id);
+    const r = row.getBoundingClientRect(), at = ids.indexOf(row.dataset.id) + (e.clientY < r.top + r.height / 2 ? 0 : 1);
+    moveRailApp(id, at);
+  });
+  rail.addEventListener('dragend', () => { railDrag = null; rows().forEach(r => r.classList.remove('dragging', 'drop-before', 'drop-after')); });
+  renderRail();
+}
+
 /* ================= Démarrage ================= */
+initRail();
 $('#brandBtn').addEventListener('click', appSwitcher);
 $('#loginForm').addEventListener('submit', onLogin);
 $('#passEye').addEventListener('click', () => { const i = $('#loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; });
