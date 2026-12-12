@@ -58,3 +58,21 @@ html[data-theme="light"] .ch-cta-main, html[data-theme="light"] .hd-cta {
     filter: drop-shadow(0 0 8px rgba(242, 182, 50, 0.35));
 }
 html[data-theme="light"] .ct-foot-mark { background-image: url("../assets/brand/ya-mark-clair.svg"); filter: none; }
+
+/* Bouton « Connexion » (console admin) : pilule discrète, liseré or */
+.main-header .hd-login {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 15px; margin-right: 6px;
+    border-radius: 999px; border: 1px solid rgba(242, 182, 50, 0.38); background: rgba(242, 182, 50, 0.07);
+    font: 500 13px/1 'Space Grotesk', sans-serif; color: var(--yx-ink); text-decoration: none; white-space: nowrap;
+    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+.main-header .hd-login svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.main-header .hd-login:hover, .main-header .hd-login:focus-visible {
+    border-color: var(--ya-or); background: rgba(242, 182, 50, 0.16); box-shadow: 0 0 22px -6px rgba(242, 182, 50, 0.6); transform: translateY(-1px);
+}
+html[data-theme="light"] .main-header .hd-login { border-color: rgba(138, 90, 10, 0.35); background: rgba(176, 122, 22, 0.06); }
+@media (max-width: 1180px) {
+    .main-header .hd-login { width: 38px; padding: 0; }
+    .main-header .hd-login span { display: none; }
+}
+@media (max-width: 640px) { .main-header .hd-login { display: none; } }

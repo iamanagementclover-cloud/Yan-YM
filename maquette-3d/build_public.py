@@ -24,7 +24,7 @@ PAGES = ['index.html', 'a-propos.html', 'tarifs.html', 'lemon.html', 'orbit.html
 for page in PAGES:
     if (ROOT / page).exists():
         shutil.copyfile(ROOT / page, PUBLIC / page)
-for rel in ['css', 'js', 'vendor', 'licenses', 'assets/fonts', 'assets/brand', 'assets/shapes', 'blog']:
+for rel in ['css', 'js', 'vendor', 'licenses', 'assets/fonts', 'assets/brand', 'assets/shapes', 'blog', 'admin']:   # admin : console privée (noindex)
     if (ROOT / rel).exists():
         shutil.copytree(ROOT / rel, PUBLIC / rel)
 

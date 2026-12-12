@@ -1,0 +1,1445 @@
+/* YAN AGENCY · Console admin
+   Application autonome (aucun serveur) : les données sont chiffrées (AES-GCM) dans le navigateur,
+   avec une clé dérivée du mot de passe (PBKDF2). Sans le mot de passe, elles sont illisibles. */
+(() => {
+'use strict';
+
+/* ================= Outils ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const NF = new Intl.NumberFormat('fr-FR');
+const ar = n => NF.format(Math.round(n || 0)) + ' Ar';
+const arShort = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(Math.round(n));
+const sum = (a, f = x => x) => a.reduce((s, x) => s + (+f(x) || 0), 0);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+const mkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+const NOW = () => mkey(new Date());
+const addM = (k, n) => { let [y, m] = k.split('-').map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return y + '-' + String(m).padStart(2, '0'); };
+const mDate = k => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1); };
+const mLong = k => mDate(k).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+const mShort = k => mDate(k).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+const mDiff = (a, b) => { const [ya, ma] = a.split('-').map(Number), [yb, mb] = b.split('-').map(Number); return (yb - ya) * 12 + (mb - ma); };
+const okMonth = k => /^\d{4}-\d{2}$/.test(k || '');
+
+/* ================= Icônes ================= */
+const P = {
+  grid: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  wa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 21l2.2-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.6l1.3-1.2 2 .9c-.2 1.3-1.4 2-2.6 1.8-3.3-.6-6-3.3-6.5-6.6-.2-1.2.5-2.4 1.8-2.6l.9 2z"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+  trend: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  trendDown: '<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
+  wallet: '<path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v4M20 7v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+  spark: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/>',
+  cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+  mega: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  repeat: '<path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+};
+const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
+const paintIcons = (root = document) => $$('i[data-ic]', root).forEach(el => { el.innerHTML = ic(el.dataset.ic); });
+
+/* ================= Catalogue par défaut (tarifs du site) ================= */
+const SOFT = [
+  { id: 'lemon', name: 'Lemon', desc: 'Gestion hôtelière', color: '#ffd84a', sub: 250000, sale: 3000000, setup: 0 },
+  { id: 'orbit', name: 'Orbit', desc: 'Caisse, stock et comptabilité', color: '#6fa4ff', sub: 250000, sale: 0, setup: 0 },
+  { id: 'jarvis', name: 'Jarvis', desc: "L'employé IA", color: '#b28cff', sub: 300000, sale: 0, setup: 0 },
+  { id: 'octo', name: 'Octo', desc: 'Outil de community management', color: '#ff9a2e', sub: 250000, sale: 0, setup: 150000 },
+  { id: 'tany3d', name: 'Tany 3D', desc: 'Plans et visites 3D', color: '#2fd47e', sub: 0, sale: 300000, setup: 0 },
+];
+const CATS = ['Community management', 'Marketing', 'Site web', 'Automatisation', 'Pack'];
+const CAT_COLOR = { 'Community management': '#f2b632', Marketing: '#ff6b9a', 'Site web': '#4fd1e8', Automatisation: '#b28cff', Pack: '#e4e8ee' };
+const SERV = [
+  { id: 'cm-presence', name: 'Réseaux sociaux · Présence', cat: 'Community management', mode: 'mensuel', price: 250000, desc: '2 posts / semaine, 1 réseau' },
+  { id: 'cm-croissance', name: 'Réseaux sociaux · Croissance', cat: 'Community management', mode: 'mensuel', price: 450000, desc: '3 posts / semaine, Facebook + Instagram' },
+  { id: 'cm-intensif', name: 'Réseaux sociaux · Intensif', cat: 'Community management', mode: 'mensuel', price: 650000, desc: '5 posts / semaine, tous réseaux' },
+  { id: 'ads', name: 'Campagnes publicitaires', cat: 'Marketing', mode: 'mensuel', price: 250000, desc: 'Frais de gestion, hors budget pub' },
+  { id: 'ota', name: 'Gestion Booking · Airbnb · Tripadvisor', cat: 'Marketing', mode: 'mensuel', price: 350000, desc: "Jusqu'à 10 chambres" },
+  { id: 'ota-setup', name: 'Mise en place des plateformes', cat: 'Marketing', mode: 'oneshot', price: 300000, desc: 'Les 3 plateformes' },
+  { id: 'emails', name: 'E-mails marketing', cat: 'Marketing', mode: 'mensuel', price: 200000, desc: 'Campagnes et relances' },
+  { id: 'site-page', name: 'Site page unique', cat: 'Site web', mode: 'oneshot', price: 800000, desc: 'Forfait' },
+  { id: 'site-vitrine', name: 'Site vitrine', cat: 'Site web', mode: 'oneshot', price: 1500000, desc: 'À partir de' },
+  { id: 'site-hotel', name: 'Site hôtelier', cat: 'Site web', mode: 'oneshot', price: 2500000, desc: 'À partir de' },
+  { id: 'site-boutique', name: 'Boutique en ligne', cat: 'Site web', mode: 'oneshot', price: 3500000, desc: 'À partir de' },
+  { id: 'intervention', name: 'Intervention sur le site', cat: 'Site web', mode: 'oneshot', price: 50000, desc: "Tarif à l'heure" },
+  { id: 'auto-ia', name: 'Automatisation IA', cat: 'Automatisation', mode: 'oneshot', price: 800000, desc: 'Par automatisation' },
+  { id: 'auto-suivi', name: 'Suivi automatisation', cat: 'Automatisation', mode: 'mensuel', price: 50000, desc: 'Serveur, surveillance, coûts IA' },
+  { id: 'pack-essentiel', name: 'Pack Essentiel', cat: 'Pack', mode: 'mensuel', price: 250000, desc: '+ 1 200 000 Ar de mise en place' },
+  { id: 'pack-pro', name: 'Pack Pro', cat: 'Pack', mode: 'mensuel', price: 550000, desc: 'Réservations Directes 90 jours' },
+  { id: 'pack-premium', name: 'Pack Premium', cat: 'Pack', mode: 'mensuel', price: 1500000, desc: 'Tout le Pro + logiciel + Jarvis' },
+];
+const SECTORS = ['Hôtel', 'Restaurant', 'Commerce', 'Excursions / Tourisme', 'Immobilier', 'PME / Services', 'Autre'];
+const AVS = ['linear-gradient(135deg,#ffe58a,#c98a1c)', 'linear-gradient(135deg,#9cc2ff,#1f5fbf)', 'linear-gradient(135deg,#ffc08a,#ff7a2e)', 'linear-gradient(135deg,#b6f5d2,#2fbf7a)', 'linear-gradient(135deg,#f3d1ff,#9a5cf0)', 'linear-gradient(135deg,#ffd0d8,#ff5470)', 'linear-gradient(135deg,#ffffff,#7c838e)'];
+const MODE_LABEL = { abonnement: 'Abonnement', vente: 'Vente', mensuel: 'Mensuel', oneshot: 'One-shot' };
+const STATUS = { actif: ['Actif', 'ok'], prospect: ['Prospect', 'info'], termine: ['Terminé', 'mute'] };
+
+/* ================= Sécurité ================= */
+const DB_KEY = 'ya-admin-db', CRED_KEY = 'ya-admin-cred', SES_KEY = 'ya-admin-session', FAIL_KEY = 'ya-admin-fail';
+// Empreinte PBKDF2-SHA256 (150 000 tours) de l'identifiant + mot de passe : le mot de passe n'est jamais écrit en clair.
+const CRED0 = { salt: 'ya-admin-2026-salt-7f3c', iter: 150000, hash: '7173365fa71deaa77dba8c59010f1c58d779a715617aa0b1bcd0ca330eadc7b1' };
+const getCred = () => { try { return JSON.parse(localStorage.getItem(CRED_KEY)) || CRED0; } catch (e) { return CRED0; } };
+const normUser = u => u.trim().toLowerCase().replace(/\s+/g, ' ');
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rawKey = s => crypto.subtle.importKey('raw', enc.encode(s), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+async function hashCred(user, pass, salt, iter) {
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: iter }, await rawKey(user + '\u0000' + pass), 256);
+  return hex(bits);
+}
+async function dataKey(pass, salt) {
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt + '-data'), iterations: 150000 },
+    await rawKey(pass), { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+}
+
+let db = null, KEY = null;
+let saving = Promise.resolve();
+function save() {
+  if (CLOUD_ON) return scheduleSync();
+  if (!KEY || !db) return;
+  const snap = JSON.stringify(db);
+  saving = saving.then(async () => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, KEY, enc.encode(snap));
+    localStorage.setItem(DB_KEY, JSON.stringify({ v: 1, iv: b64(iv), ct: b64(ct) }));
+  }).catch(err => { console.error(err); toast('Sauvegarde impossible : stockage plein ?', 'ko'); });
+  return saving;
+}
+async function loadDb(key) {
+  const raw = localStorage.getItem(DB_KEY);
+  if (!raw) return defaults();
+  const { iv, ct } = JSON.parse(raw);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(ct));
+  return migrate(JSON.parse(dec.decode(pt)));
+}
+function defaults() {
+  return { v: 1, catalog: { software: SOFT.map(o => ({ ...o })), services: SERV.map(o => ({ ...o })) }, clients: [], pay: {}, log: [], settings: { lock: 30 } };
+}
+function migrate(d) {
+  const base = defaults();
+  d.catalog = d.catalog || base.catalog;
+  d.catalog.software = d.catalog.software || base.catalog.software;
+  d.catalog.services = d.catalog.services || base.catalog.services;
+  d.clients = Array.isArray(d.clients) ? d.clients : [];
+  d.clients.forEach(c => { c.items = Array.isArray(c.items) ? c.items : []; c.status = STATUS[c.status] ? c.status : 'actif'; });
+  d.pay = d.pay || {}; d.log = d.log || []; d.settings = Object.assign({ lock: 30 }, d.settings);
+  return d;
+}
+async function persistSession(remember) {
+  const jwk = await crypto.subtle.exportKey('jwk', KEY);
+  const s = JSON.stringify({ exp: Date.now() + (remember ? 7 * 864e5 : 12 * 36e5), jwk });
+  sessionStorage.setItem(SES_KEY, s);
+  if (remember) localStorage.setItem(SES_KEY, s); else localStorage.removeItem(SES_KEY);
+}
+async function restoreSession() {
+  const raw = sessionStorage.getItem(SES_KEY) || localStorage.getItem(SES_KEY);
+  if (!raw) return false;
+  try {
+    const s = JSON.parse(raw);
+    if (!s.exp || s.exp < Date.now()) throw 0;
+    KEY = await crypto.subtle.importKey('jwk', s.jwk, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+    db = await loadDb(KEY);
+    return true;
+  } catch (e) { clearSession(); return false; }
+}
+function clearSession() { sessionStorage.removeItem(SES_KEY); localStorage.removeItem(SES_KEY); KEY = null; db = null; }
+
+/* ================= Mode cloud (Firebase Auth + Firestore) ================= */
+const CFG = window.YA_FIREBASE || {};
+const CLOUD_ON = !!(CFG.enabled && CFG.config && CFG.config.apiKey);
+let cloud = null, UID = null, unwatch = null, syncT = 0, syncing = false;
+let synced = { meta: null, clients: {} };
+// JSON à clés triées : Firestore ne garde pas l'ordre des clés, la comparaison doit en être indépendante.
+const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
+const metaDoc = () => ({ v: 1, catalog: db.catalog, settings: db.settings, log: db.log });
+function clientDoc(c) {
+  const ids = new Set(c.items.map(i => i.id)), pay = {};
+  for (const k in db.pay) if (ids.has(k.slice(0, k.indexOf('|')))) pay[k] = db.pay[k];
+  return JSON.parse(JSON.stringify({ ...c, pay }));
+}
+function fromCloud(snap) {
+  const d = migrate({ ...(snap.meta || {}), clients: [], pay: {} });
+  delete d.updatedAt;
+  d.clients = snap.clients.map(x => { const { pay, ...c } = x; Object.assign(d.pay, pay || {}); return c; })
+    .sort((a, b) => (a.created || 0) - (b.created || 0));
+  return migrate(d);
+}
+function markSynced(snap) {
+  synced = { meta: snap.meta ? stable({ v: snap.meta.v, catalog: snap.meta.catalog, settings: snap.meta.settings, log: snap.meta.log }) : null, clients: {} };
+  snap.clients.forEach(c => { synced.clients[c.id] = stable(c); });
+}
+function setSync(st) {
+  const el = $('#syncState'); if (!el) return;
+  const off = !navigator.onLine;
+  const map = { ok: ['ok', off ? 'Hors ligne · enregistré sur l’appareil' : 'Synchronisé'], pending: ['pending', off ? 'Hors ligne · envoi en attente' : 'Synchronisation…'], error: ['ko', 'Erreur de synchronisation'] };
+  const [cls, txt] = map[st] || map.ok;
+  el.className = 'sync ' + (off && st !== 'error' ? 'off' : cls);
+  el.innerHTML = `<i></i><span>${txt}</span>`;
+}
+function scheduleSync() { if (!UID || !db) return; clearTimeout(syncT); setSync('pending'); syncT = setTimeout(pushSync, 350); }
+async function pushSync() {
+  syncT = 0;
+  if (!UID || !db) return;
+  if (syncing) { syncT = setTimeout(pushSync, 300); return; }
+  const ops = [], next = { meta: synced.meta, clients: { ...synced.clients } };
+  const m = metaDoc(), ms = stable(m);
+  if (ms !== synced.meta) { ops.push({ type: 'meta', data: JSON.parse(JSON.stringify(m)) }); next.meta = ms; }
+  const seen = new Set();
+  for (const c of db.clients) {
+    seen.add(c.id);
+    const d = clientDoc(c), s = stable(d);
+    if (s !== synced.clients[c.id]) { ops.push({ type: 'set', id: c.id, data: d }); next.clients[c.id] = s; }
+  }
+  for (const id in synced.clients) if (!seen.has(id)) { ops.push({ type: 'del', id }); delete next.clients[id]; }
+  if (!ops.length) return setSync('ok');
+  synced = next; syncing = true;
+  try { await cloud.write(UID, ops); setSync('ok'); }
+  catch (e) {
+    console.error(e); synced = { meta: null, clients: {} }; setSync('error');
+    toast(e.code === 'permission-denied' ? 'Accès refusé par Firebase (règles de sécurité)' : 'Synchronisation impossible, nouvel essai bientôt', 'ko');
+    syncT = setTimeout(pushSync, 15000);
+  } finally { syncing = false; }
+}
+async function openCloudSession(user, pass) {
+  UID = user.uid;
+  const snap = await cloud.load(UID);
+  if (!snap.meta && !snap.clients.length) {
+    // Premier passage : on reprend les données locales chiffrées si le mot de passe est le même, sinon on part de zéro.
+    let local = null;
+    if (pass && localStorage.getItem(DB_KEY)) { try { local = await loadDb(await dataKey(pass, getCred().salt)); } catch (e) { local = null; } }
+    db = local || defaults();
+    synced = { meta: null, clients: {} };
+    await pushSync();
+    if (local && local.clients.length) setTimeout(() => toast(`${local.clients.length} client(s) local(aux) transféré(s) dans le cloud`, 'ok'), 900);
+    else if (!local && localStorage.getItem(DB_KEY) && !localStorage.getItem('ya-admin-migrated')) setTimeout(() => toast('Données de l’ancienne console trouvées : Paramètres → Importer dans le cloud'), 1200);
+  } else { db = fromCloud(snap); markSynced(snap); setSync('ok'); }
+  unwatch && unwatch();
+  unwatch = cloud.watch(UID, s => {
+    if (syncT || syncing) return;                       // une modification locale est en route : elle gagne
+    const same = stable({ v: s.meta?.v, catalog: s.meta?.catalog, settings: s.meta?.settings, log: s.meta?.log }) === synced.meta
+      && s.clients.length === Object.keys(synced.clients).length && s.clients.every(c => stable(c) === synced.clients[c.id]);
+    if (same) return;
+    db = fromCloud(s); markSynced(s);
+    render(); refreshDrawer();
+    toast('Mis à jour depuis un autre appareil');
+  });
+}
+async function cloudBoot() {
+  try { cloud = await (await import('./cloud.js?v=20261212a')).initCloud(CFG); }
+  catch (e) { console.error(e); showLogin('Connexion à Firebase impossible. Vérifiez internet puis rechargez.'); return; }
+  let first = true;
+  cloud.onUser(async user => {
+    if (user && !UID && first) {
+      try { await openCloudSession(user); enterApp(); } catch (e) { console.error(e); showLogin('Données inaccessibles : ' + (e.code || e.message)); }
+    } else if (!user && first) showLogin();
+    first = false;
+  });
+}
+addEventListener('online', () => { if (UID) { setSync('pending'); pushSync(); } });
+addEventListener('offline', () => { if (UID) setSync('ok'); });
+
+/* ================= Connexion ================= */
+function showLogin(msg) {
+  $('#app').hidden = true;
+  closeAllLayers();
+  const L = $('#login'); L.hidden = false; L.classList.remove('leaving');
+  $('#loginPass').value = '';
+  $('#loginError').textContent = msg || '';
+  setTimeout(() => ($('#loginUser').value ? $('#loginPass') : $('#loginUser')).focus(), 50);
+}
+function failState() { try { return JSON.parse(localStorage.getItem(FAIL_KEY)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+async function onLogin(e) {
+  e.preventDefault();
+  const err = $('#loginError'), btn = $('#loginBtn'), card = $('#loginForm');
+  if (!window.crypto || !crypto.subtle) { err.textContent = 'Ouvrez la console en https (ou en local) pour activer le chiffrement.'; return; }
+  const f = failState();
+  if (f.until > Date.now()) { err.textContent = `Trop d'essais. Réessayez dans ${Math.ceil((f.until - Date.now()) / 1000)} s.`; return; }
+  const user = normUser($('#loginUser').value), pass = $('#loginPass').value;
+  if (!user || !pass) { err.textContent = 'Identifiant et mot de passe requis.'; return; }
+  btn.disabled = true; btn.querySelector('span').textContent = 'Vérification…'; err.textContent = '';
+  if (CLOUD_ON) {
+    try {
+      if (!cloud) throw { code: 'no-cloud' };
+      const raw = $('#loginUser').value.trim();
+      const email = raw.includes('@') ? raw : (normUser(raw) === 'yan agency' && CFG.adminEmail) || '';
+      if (!email) throw { code: 'auth/invalid-email' };
+      const user = await cloud.signIn(email, pass, $('#loginRemember').checked);
+      await openCloudSession(user, pass);
+      $('#login').classList.add('leaving');
+      setTimeout(enterApp, reduced ? 0 : 420);
+    } catch (x) {
+      console.warn(x);
+      const msg = {
+        'auth/invalid-credential': 'Identifiant ou mot de passe incorrect.', 'auth/wrong-password': 'Identifiant ou mot de passe incorrect.',
+        'auth/user-not-found': 'Identifiant ou mot de passe incorrect.', 'auth/invalid-email': 'Identifiant inconnu : saisissez votre e-mail.',
+        'auth/too-many-requests': 'Trop d’essais : compte bloqué quelques minutes par Firebase.', 'auth/network-request-failed': 'Pas de connexion internet.',
+        'permission-denied': 'Compte reconnu, mais accès aux données refusé (règles Firestore).', 'no-cloud': 'Firebase indisponible : rechargez la page.',
+      }[x.code] || 'Connexion impossible (' + (x.code || 'erreur') + ').';
+      if (cloud && cloud.user()) cloud.signOut();
+      UID = null;
+      err.textContent = msg;
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    } finally { btn.disabled = false; btn.querySelector('span').textContent = 'Se connecter'; }
+    return;
+  }
+  try {
+    const cred = getCred();
+    const h = await hashCred(user, pass, cred.salt, cred.iter);
+    if (h !== cred.hash) {
+      f.n++; if (f.n >= 5) { f.until = Date.now() + 60000 * Math.pow(2, Math.min(f.n - 5, 4)); }
+      localStorage.setItem(FAIL_KEY, JSON.stringify(f));
+      err.textContent = f.until > Date.now() ? 'Trop d’essais : console bloquée quelques minutes.' : 'Identifiant ou mot de passe incorrect.';
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      return;
+    }
+    localStorage.removeItem(FAIL_KEY);
+    KEY = await dataKey(pass, cred.salt);
+    try { db = await loadDb(KEY); } catch (x) { err.textContent = 'Données illisibles avec ce mot de passe.'; KEY = null; return; }
+    await persistSession($('#loginRemember').checked);
+    $('#login').classList.add('leaving');
+    setTimeout(enterApp, reduced ? 0 : 420);
+  } finally { btn.disabled = false; btn.querySelector('span').textContent = 'Se connecter'; }
+}
+function lock(msg) {
+  if (CLOUD_ON) {
+    clearTimeout(syncT); unwatch && unwatch(); unwatch = null;
+    const out = () => { UID = null; db = null; synced = { meta: null, clients: {} }; cloud && cloud.signOut(); showLogin(msg || 'Console verrouillée.'); };
+    // On laisse partir une dernière synchronisation avant de fermer la session.
+    if (syncT || syncing) pushSync().finally(out); else out();
+    return;
+  }
+  clearSession(); showLogin(msg || 'Console verrouillée.');
+}
+
+let idleT = 0;
+function armIdle() {
+  clearTimeout(idleT);
+  const min = db && db.settings.lock;
+  if ((KEY || UID) && min > 0) idleT = setTimeout(() => lock('Verrouillée après inactivité.'), min * 60000);
+}
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (KEY || UID) armIdle(); }, { passive: true }));
+const signedIn = () => !!(KEY || UID);
+
+/* ================= Domaine ================= */
+const isRec = it => it.mode === 'abonnement' || it.mode === 'mensuel';
+const billable = c => c.status !== 'prospect';
+const dueIn = (it, m) => isRec(it) ? it.start <= m && (!it.end || m <= it.end) : it.start === m;
+const duesFor = (c, m) => billable(c) ? c.items.filter(it => dueIn(it, m)) : [];
+const pk = (it, m) => it.id + '|' + m;
+const isPaid = (it, m) => !!db.pay[pk(it, m)];
+const client = id => db.clients.find(c => c.id === id);
+const softById = id => db.catalog.software.find(s => s.id === id);
+const servById = id => db.catalog.services.find(s => s.id === id);
+const itemColor = it => it.kind === 'software' ? (softById(it.ref)?.color || '#f2b632') : (CAT_COLOR[it.cat] || '#e4e8ee');
+const itemGroup = it => it.kind === 'software' ? it.name.replace(/^Mise en service · /, '') : (it.cat || 'Autres');
+const engEnd = it => it.eng > 0 && isRec(it) ? addM(it.start, it.eng - 1) : null;
+function avatar(c, cls = '') {
+  const ini = (c.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  let h = 0; for (const ch of c.name || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `<span class="av ${cls}" style="--av:${AVS[h % AVS.length]}">${esc(ini)}</span>`;
+}
+function monthStats(m) {
+  let exp = 0, paid = 0, n = 0, np = 0, rec = 0;
+  for (const c of db.clients) for (const it of duesFor(c, m)) { exp += it.price; n++; if (isRec(it)) rec += it.price; if (isPaid(it, m)) { paid += it.price; np++; } }
+  return { exp, paid, n, np, rec, rest: exp - paid };
+}
+const mrr = (m = NOW()) => monthStats(m).rec;
+function clientMonth(c, m) {
+  const d = duesFor(c, m), exp = sum(d, it => it.price), paid = sum(d.filter(it => isPaid(it, m)), it => it.price);
+  let st = 'none';
+  if (d.length) st = paid >= exp ? 'paid' : m < NOW() ? (paid > 0 ? 'part' : 'late') : (paid > 0 ? 'part' : 'due');
+  return { d, exp, paid, st };
+}
+function overdue(c) {
+  const now = NOW(); let total = 0; const months = new Set();
+  if (!billable(c)) return { total, months: [] };
+  for (const it of c.items) {
+    if (!isRec(it)) { if (it.start < now && !isPaid(it, it.start)) { total += it.price; months.add(it.start); } continue; }
+    const last = it.end && it.end < now ? it.end : addM(now, -1);
+    for (let m = it.start; m <= last; m = addM(m, 1)) if (!isPaid(it, m)) { total += it.price; months.add(m); }
+  }
+  return { total, months: [...months].sort() };
+}
+const clientMrr = (c, m = NOW()) => sum(duesFor(c, m).filter(isRec), it => it.price);
+const clientPaidTotal = c => sum(Object.keys(db.pay).map(k => k.split('|')), ([id]) => { const it = c.items.find(i => i.id === id); return it ? it.price : 0; });
+function log(msg) { db.log.unshift({ t: Date.now(), msg }); db.log = db.log.slice(0, 60); }
+function setPaid(it, m, v) { const k = pk(it, m); if (v) db.pay[k] = { d: new Date().toISOString() }; else delete db.pay[k]; }
+
+function waLink(c, text) {
+  let p = String(c.phone || '').replace(/\D/g, '');
+  if (p.startsWith('00')) p = p.slice(2);
+  if (p.length === 10 && p.startsWith('0')) p = '261' + p.slice(1);
+  if (p.length === 9) p = '261' + p;
+  return p ? `https://wa.me/${p}?text=${encodeURIComponent(text)}` : '';
+}
+function reminderText(c) {
+  const o = overdue(c), cm = clientMonth(c, NOW());
+  const amount = o.total + (cm.exp - cm.paid);
+  const months = [...new Set([...o.months, ...(cm.exp > cm.paid ? [NOW()] : [])])].map(mLong).join(', ');
+  return `Bonjour ${c.name}, petit rappel amical de YAN AGENCY : ${ar(amount)} restent à régler (${months}). Vous pouvez payer par Mobile Money ou virement. Merci et belle journée !`;
+}
+
+/* ================= Couches (modales, tiroir, palette) ================= */
+const layers = [];
+function openLayer(html, cls = '') {
+  const ov = document.createElement('div');
+  ov.className = 'overlay ' + cls;
+  ov.innerHTML = html;
+  document.body.appendChild(ov);
+  layers.push(ov);
+  document.body.style.overflow = 'hidden';
+  ov.addEventListener('mousedown', e => { if (e.target === ov) closeLayer(ov); });
+  paintIcons(ov);
+  requestAnimationFrame(() => { layoutSegs(ov); const f = ov.querySelector('[autofocus], input:not([type=hidden]):not([type=checkbox]), select, button'); f && f.focus({ preventScroll: true }); });
+  return ov;
+}
+function closeLayer(ov = layers[layers.length - 1]) {
+  if (!ov || ov.classList.contains('closing')) return Promise.resolve();
+  ov.classList.add('closing');
+  const i = layers.indexOf(ov); if (i > -1) layers.splice(i, 1);
+  if (!layers.length) document.body.style.overflow = '';
+  return new Promise(r => setTimeout(() => { ov.remove(); r(); }, reduced ? 0 : 230));
+}
+function closeAllLayers() { layers.slice().forEach(l => l.remove()); layers.length = 0; document.body.style.overflow = ''; }
+function confirmBox(title, text, okLabel = 'Confirmer', danger = true) {
+  return new Promise(res => {
+    const ov = openLayer(`<div class="modal sm glass" role="dialog" aria-modal="true">
+      <div class="modal-h"><h2>${esc(title)}</h2></div>
+      <div class="modal-b"><p style="margin:0;color:var(--muted)">${text}</p></div>
+      <div class="modal-f"><button class="btn btn-ghost" data-a="no">Annuler</button><button class="btn ${danger ? 'btn-danger' : 'btn-gold'}" data-a="yes">${esc(okLabel)}</button></div></div>`);
+    ov.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a) { closeLayer(ov); res(a === 'yes'); } });
+    const obs = new MutationObserver(() => { if (!ov.isConnected) { obs.disconnect(); res(false); } });
+    obs.observe(document.body, { childList: true });
+  });
+}
+function toast(msg, tone = '', undo) {
+  const t = document.createElement('div');
+  t.className = 'toast glass ' + tone;
+  t.innerHTML = ic(tone === 'ko' ? 'alert' : tone === 'ok' ? 'check' : 'spark') + `<span>${esc(msg)}</span>` + (undo ? '<button type="button">Annuler</button>' : '');
+  $('#toasts').appendChild(t);
+  const kill = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+  if (undo) t.querySelector('button').onclick = () => { undo(); kill(); };
+  setTimeout(kill, undo ? 5000 : 3200);
+}
+function layoutSegs(root = document) {
+  $$('.seg', root).forEach(s => {
+    let pill = s.querySelector('.seg-pill');
+    if (!pill) { pill = document.createElement('i'); pill.className = 'seg-pill'; s.prepend(pill); }
+    const on = s.querySelector('button.on');
+    if (on && on.offsetWidth) { pill.style.left = on.offsetLeft + 'px'; pill.style.width = on.offsetWidth + 'px'; pill.style.opacity = 1; } else pill.style.opacity = 0;
+  });
+}
+const seg = (name, opts, val) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === val ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+function bindSeg(root, fn) {
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.seg button'); if (!b || !root.contains(b)) return;
+    const s = b.parentElement;
+    $$('button', s).forEach(x => x.classList.toggle('on', x === b));
+    layoutSegs(s.parentElement);
+    fn && fn(s.dataset.seg, b.dataset.v, s);
+  });
+}
+function countUp(root) {
+  $$('[data-count]', root).forEach(el => {
+    const to = +el.dataset.count, fmt = el.dataset.fmt || 'n';
+    const out = v => fmt === 'ar' ? NF.format(Math.round(v)) : fmt === 'pct' ? Math.round(v) + ' %' : NF.format(Math.round(v));
+    if (reduced || !to) { el.textContent = out(to); return; }
+    const t0 = performance.now(), dur = 1100;
+    const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4); el.textContent = out(to * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+/* ================= Navigation ================= */
+const ui = { month: NOW(), payFilter: 'all', payQ: '', clientQ: '', clientFilter: 'all' };
+const VIEWS = {
+  dashboard: { title: 'Tableau de bord', render: vDashboard },
+  clients: { title: 'Clients', render: vClients },
+  paiements: { title: 'Paiements', render: vPaiements },
+  catalogue: { title: 'Catalogue', render: vCatalogue },
+  parametres: { title: 'Paramètres', render: vParametres },
+};
+const route = () => { const r = (location.hash.match(/^#\/(\w+)/) || [])[1]; return VIEWS[r] ? r : 'dashboard'; };
+function render() {
+  if (!db) return;
+  const r = route(), old = $('#view');
+  // Nouvel élément à chaque rendu : les écouteurs des vues précédentes disparaissent avec l'ancien
+  // (sinon un clic sur un interrupteur se déclenchait une fois par mois consulté).
+  const v = old.cloneNode(false);
+  old.replaceWith(v);
+  $$('#sideNav a').forEach(a => a.classList.toggle('on', a.dataset.view === r));
+  $('#topTitle').textContent = VIEWS[r].title;
+  $('#topKicker').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  VIEWS[r].render(v);
+  paintIcons(v);
+  requestAnimationFrame(() => { layoutSegs(v); countUp(v); setTimeout(animateArcs, 40); });
+  refreshChrome();
+  $('#app').classList.remove('menu-open');
+}
+function refreshChrome() {
+  $('#navCountClients').textContent = db.clients.filter(c => c.status === 'actif').length || '';
+  $('#navCountLate').textContent = db.clients.filter(c => overdue(c).total > 0).length || '';
+  const m = mrr();
+  $('#sideMrr').innerHTML = `<p>Récurrent mensuel</p><strong class="gold num">${ar(m)}</strong><small>Annuel projeté : ${arShort(m * 12)} Ar</small>`;
+}
+function enterApp() {
+  $('#login').hidden = true;
+  $('#app').hidden = false;
+  paintIcons($('#app'));
+  syncThemeIcon();
+  $('#syncState').hidden = !CLOUD_ON;
+  if (CLOUD_ON) setSync(syncT || syncing ? 'pending' : 'ok');
+  armIdle();
+  render();
+}
+
+/* ================= Vue : Tableau de bord ================= */
+function vDashboard(v) {
+  if (!db.clients.length) {
+    v.innerHTML = `<div class="empty glass">
+      <div class="empty-ic">${ic('spark')}</div>
+      <h2>Bienvenue dans votre console</h2>
+      <p>Ajoutez votre premier client : logiciels (abonnement ou vente), prestations de community management, tarifs. Le tableau de bord se remplit tout seul.</p>
+      <div class="acts"><button class="btn btn-gold" data-act="new">${ic('plus')}Ajouter un client</button><button class="btn" data-act="demo">${ic('zap')}Explorer avec des données de démo</button></div></div>`;
+    v.querySelector('[data-act=new]').onclick = () => wizard();
+    v.querySelector('[data-act=demo]').onclick = loadDemo;
+    return;
+  }
+  const now = NOW(), prev = addM(now, -1);
+  const S = monthStats(now), Sp = monthStats(prev);
+  const m0 = S.rec, m1 = Sp.rec, growth = m1 ? (m0 - m1) / m1 * 100 : 0;
+  const late = db.clients.map(c => ({ c, o: overdue(c) })).filter(x => x.o.total > 0).sort((a, b) => b.o.total - a.o.total);
+  const lateTotal = sum(late, x => x.o.total);
+  const year = now.slice(0, 4);
+  let ytd = 0; for (let m = year + '-01'; m <= now; m = addM(m, 1)) ytd += monthStats(m).paid;
+  const active = db.clients.filter(c => c.status === 'actif');
+  const spark = Array.from({ length: 6 }, (_, i) => mrr(addM(now, i - 5)));
+  const pct = S.exp ? S.paid / S.exp * 100 : 0;
+
+  v.innerHTML = `
+  <div class="kpis stagger">
+    ${kpi('repeat', 'Récurrent mensuel (MRR)', m0, 'ar', `<span class="delta ${growth >= 0 ? 'up' : 'down'}">${ic(growth >= 0 ? 'trend' : 'trendDown')}${growth >= 0 ? '+' : ''}${growth.toFixed(1).replace('.', ',')} %</span> vs ${mShort(prev)}`, sparkSvg(spark))}
+    ${kpi('wallet', 'Encaissé ce mois', S.paid, 'ar', `sur ${ar(S.exp)} attendus · ${Math.round(pct)} %`, '', '#2fd47e', 'rgba(47,212,126,.25)')}
+    ${kpi('alert', 'Impayés en retard', lateTotal, 'ar', late.length ? `${late.length} client${late.length > 1 ? 's' : ''} à relancer` : 'Aucun retard, bravo', '', '#ff5470', 'rgba(255,84,112,.22)')}
+    ${kpi('users', 'Clients actifs', active.length, 'n', `Encaissé ${year} : ${arShort(ytd)} Ar`, '', '#6fa4ff', 'rgba(31,95,191,.3)')}
+  </div>
+  <div class="dash">
+    <div class="dash-col stagger">
+      <div class="card glass">
+        <div class="card-h"><div><h2>Revenus · attendu vs encaissé</h2><small>8 mois passés et 3 mois de prévision</small></div>
+          <div class="chart-legend"><span><i style="background:var(--metal-or)"></i>Encaissé</span><span><i style="background:rgba(242,182,50,.22);border:1px solid rgba(242,182,50,.5)"></i>Attendu</span><span><i style="background:#6fa4ff"></i>MRR</span></div></div>
+        <div class="chart" id="chart">${chartSvg()}<div class="chart-tip glass" id="chartTip"></div></div>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h2>${ic('spark')} Analyse intelligente</h2><small>mise à jour en direct</small></div>
+        <ul class="list">${insights().map(x => `<li class="row"><span class="kpi-ic" style="color:${x.c}">${ic(x.i)}</span><div class="row-main ins" style="white-space:normal"><span>${x.t}</span></div></li>`).join('')}</ul>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h2>Meilleurs clients</h2><a class="btn btn-sm btn-ghost" href="#/clients">Tous ${ic('right')}</a></div>
+        <ul class="list">${db.clients.filter(billable).map(c => ({ c, v: clientMrr(c) })).sort((a, b) => b.v - a.v).slice(0, 5).map(({ c, v: val }) => `
+          <li class="row" data-open="${c.id}" style="cursor:pointer">${avatar(c)}<div class="row-main"><b>${esc(c.name)}</b><small>${esc(c.company || c.sector || '')}</small></div>
+          <div class="row-end"><b class="num">${ar(val)}</b><small class="muted" style="display:block;font-size:11.5px">/ mois</small></div></li>`).join('')}</ul>
+      </div>
+    </div>
+    <div class="dash-col stagger">
+      <div class="card glass">
+        <div class="card-h"><h2>Recouvrement · ${esc(mLong(now))}</h2></div>
+        <div class="donut-wrap">${ringSvg(pct)}
+          <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+            <div><small class="muted">Encaissé</small><div class="num" style="font-size:18px;color:var(--ok)">${ar(S.paid)}</div></div>
+            <div><small class="muted">Reste à encaisser</small><div class="num" style="font-size:18px;color:${S.rest ? 'var(--ko)' : 'var(--muted)'}">${ar(S.rest)}</div></div>
+            <a class="btn btn-sm" href="#/paiements">${ic('calendar')}Pointer les paiements</a>
+          </div></div>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h2>Répartition du récurrent</h2></div>
+        ${donutSvg()}
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h2>À relancer</h2><small>${late.length}</small></div>
+        ${late.length ? `<ul class="list">${late.slice(0, 6).map(({ c, o }) => `
+          <li class="row">${avatar(c)}<div class="row-main" data-open="${c.id}" style="cursor:pointer"><b>${esc(c.name)}</b><small>${o.months.length} mois · depuis ${esc(mShort(o.months[0]))}</small></div>
+          <div class="row-end"><b class="num" style="color:var(--ko)">${ar(o.total)}</b></div>
+          ${waLink(c, '') ? `<a class="icon-btn sm btn-wa" target="_blank" rel="noopener" href="${esc(waLink(c, reminderText(c)))}" aria-label="Relancer sur WhatsApp">${ic('wa')}</a>` : ''}</li>`).join('')}</ul>`
+          : `<div class="mini-empty">${ic('check')} Tous les clients sont à jour.</div>`}
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h2>Échéances à venir</h2><small>60 jours</small></div>
+        ${upcomingHtml()}
+      </div>
+    </div>
+  </div>`;
+  v.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openClient(el.dataset.open)));
+  bindChart(v);
+}
+function kpi(i, label, val, fmt, sub, extra = '', tc = '', tint = '') {
+  return `<div class="kpi glass" style="${tc ? `--tc:${tc};` : ''}${tint ? `--tint:${tint}` : ''}">
+    <div class="kpi-top"><span class="kpi-ic">${ic(i)}</span>${esc(label)}</div>
+    <div class="kpi-val num"><span data-count="${val}" data-fmt="${fmt}">0</span>${fmt === 'ar' ? '<small>Ar</small>' : ''}</div>
+    <div class="kpi-sub">${sub}</div>${extra ? `<div class="spark">${extra}</div>` : ''}</div>`;
+}
+function sparkSvg(vals) {
+  const max = Math.max(...vals, 1), min = Math.min(...vals), w = 90, h = 34;
+  const pts = vals.map((v, i) => [i / (vals.length - 1) * w, h - 4 - ((v - min) / ((max - min) || 1)) * (h - 8)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="spg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f2b632" stop-opacity=".4"/><stop offset="1" stop-color="#f2b632" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${w} ${h} L0 ${h} Z" fill="url(#spg)" stroke="none"/><path class="line" d="${d}" stroke="#f2b632" stroke-width="2" fill="none"/></svg>`;
+}
+function chartMonths() { const now = NOW(); return Array.from({ length: 12 }, (_, i) => addM(now, i - 8)); }
+function chartSvg() {
+  const ms = chartMonths(), now = NOW(), st = ms.map(monthStats);
+  const W = 720, H = 250, L = 46, B = 26, T = 10, iw = W - L - 6, ih = H - B - T;
+  const max = Math.max(1, ...st.map(s => Math.max(s.exp, s.rec))) * 1.15;
+  const y = v => T + ih - v / max * ih, bw = iw / ms.length, w = Math.min(34, bw * .56);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = max / 4 * i, yy = y(v); g += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="${i ? '3 5' : ''}"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="10.5" fill="var(--faint)">${arShort(v)}</text>`; }
+  let bars = '', lbl = '', hit = '';
+  ms.forEach((m, i) => {
+    const s = st[i], x = L + bw * i + (bw - w) / 2, fut = m > now, delay = (i * 0.05).toFixed(2);
+    const he = Math.max(0, ih - (y(s.exp) - T)), hp = Math.max(0, ih - (y(s.paid) - T));
+    bars += fut
+      ? `<rect class="bar" style="animation-delay:${delay}s" x="${x}" y="${y(s.exp)}" width="${w}" height="${he}" rx="8" fill="rgba(111,164,255,.08)" stroke="rgba(111,164,255,.55)" stroke-dasharray="4 4"/>`
+      : `<rect class="bar" style="animation-delay:${delay}s" x="${x}" y="${y(s.exp)}" width="${w}" height="${he}" rx="8" fill="rgba(242,182,50,.14)" stroke="rgba(242,182,50,.4)"/>
+         <rect class="bar" style="animation-delay:${(+delay + .15).toFixed(2)}s" x="${x + 3}" y="${y(s.paid)}" width="${w - 6}" height="${hp}" rx="6" fill="url(#gBar)"/>`;
+    lbl += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${m === now ? 'var(--or)' : 'var(--faint)'}" font-weight="${m === now ? 600 : 400}">${mShort(m)}</text>`;
+    hit += `<rect data-i="${i}" x="${L + bw * i}" y="${T}" width="${bw}" height="${ih}" fill="transparent"/>`;
+  });
+  const pts = ms.map((m, i) => [L + bw * i + bw / 2, y(st[i].rec)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const dots = pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="var(--bg)" stroke="#6fa4ff" stroke-width="2"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="gBar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".5" stop-color="#f2b632"/><stop offset="1" stop-color="#b07a16"/></linearGradient></defs>
+    ${g}${bars}<path class="line" d="${line}" fill="none" stroke="#6fa4ff" stroke-width="2.2" stroke-linejoin="round"/>${dots}${lbl}<g class="hits">${hit}</g></svg>`;
+}
+function bindChart(v) {
+  const ch = $('#chart', v); if (!ch) return;
+  const tip = $('#chartTip', v), ms = chartMonths();
+  ch.addEventListener('mousemove', e => {
+    const r = e.target.closest('[data-i]'); if (!r) { tip.classList.remove('on'); return; }
+    const m = ms[+r.dataset.i], s = monthStats(m), fut = m > NOW();
+    tip.innerHTML = `<b style="text-transform:capitalize">${esc(mLong(m))}${fut ? ' · prévision' : ''}</b>Attendu : ${ar(s.exp)}<br>${fut ? '' : `Encaissé : <span style="color:var(--ok)">${ar(s.paid)}</span><br>`}MRR : ${ar(s.rec)}`;
+    const b = ch.getBoundingClientRect();
+    let x = e.clientX - b.left + 14; if (x > b.width - 180) x -= 200;
+    tip.style.left = x + 'px'; tip.style.top = Math.max(0, e.clientY - b.top - 50) + 'px';
+    tip.classList.add('on');
+  });
+  ch.addEventListener('mouseleave', () => tip.classList.remove('on'));
+}
+function ringSvg(pct) {
+  const r = 52, c = 2 * Math.PI * r, off = c * (1 - Math.min(100, pct) / 100);
+  const col = pct >= 90 ? '#2fd47e' : pct >= 50 ? '#f2b632' : '#ff5470';
+  return `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
+    <circle class="ring-v" cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-off="${off}" style="filter:drop-shadow(0 0 6px ${col})"/></svg>
+    <div class="ring-c"><div><b class="num" data-count="${Math.round(pct)}" data-fmt="pct">0</b><small>encaissé</small></div></div></div>`;
+}
+function donutSvg() {
+  const now = NOW(), groups = {};
+  for (const c of db.clients) for (const it of duesFor(c, now).filter(isRec)) {
+    const g = itemGroup(it); groups[g] = groups[g] || { v: 0, c: itemColor(it) }; groups[g].v += it.price;
+  }
+  const arr = Object.entries(groups).sort((a, b) => b[1].v - a[1].v), tot = sum(arr, x => x[1].v);
+  if (!tot) return '<div class="mini-empty">Aucun revenu récurrent ce mois.</div>';
+  let acc = 0;
+  const arcs = arr.map(([, g]) => { const p = g.v / tot * 100; const s = `<circle class="seg-arc" cx="21" cy="21" r="15.915" fill="none" stroke="${g.c}" stroke-width="5" stroke-dasharray="0 100" data-dash="${Math.max(0, p - .8)} ${100 - Math.max(0, p - .8)}" stroke-dashoffset="${-acc}" stroke-linecap="round"/>`; acc += p; return s; }).join('');
+  return `<div class="donut-wrap"><div class="donut"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--line)" stroke-width="5"/>${arcs}</svg>
+    <div class="donut-c"><div><b class="num">${arShort(tot)}</b><small>Ar / mois</small></div></div></div>
+    <ul class="legend">${arr.map(([n, g]) => `<li><i style="background:${g.c};box-shadow:0 0 8px ${g.c}"></i><span>${esc(n)}</span><b class="num">${Math.round(g.v / tot * 100)} %</b></li>`).join('')}</ul></div>`;
+}
+function insights() {
+  const now = NOW(), out = [];
+  const m0 = mrr(now), m1 = mrr(addM(now, -1)), m3 = mrr(addM(now, 3));
+  if (m1 && m0 !== m1) out.push(m0 > m1 ? { i: 'trend', c: 'var(--ok)', t: `Récurrent en hausse de <b>${ar(m0 - m1)}</b> par rapport au mois dernier.` } : { i: 'trendDown', c: 'var(--ko)', t: `Récurrent en baisse de <b>${ar(m1 - m0)}</b> vs le mois dernier : vérifiez les arrêts.` });
+  const S = monthStats(now);
+  if (S.rest > 0) { const n = db.clients.filter(c => { const x = clientMonth(c, now); return x.exp > x.paid; }).length; out.push({ i: 'wallet', c: 'var(--or)', t: `Il reste <b>${ar(S.rest)}</b> à encaisser ce mois-ci, chez ${n} client${n > 1 ? 's' : ''}.` }); }
+  else if (S.exp) out.push({ i: 'check', c: 'var(--ok)', t: `Tout ${esc(mLong(now))} est encaissé : ${ar(S.paid)}.` });
+  const late2 = db.clients.filter(c => overdue(c).months.length >= 2);
+  if (late2.length) out.push({ i: 'alert', c: 'var(--ko)', t: `<b>${late2.length}</b> client${late2.length > 1 ? 's ont' : ' a'} 2 mois de retard ou plus : ${late2.slice(0, 3).map(c => esc(c.name)).join(', ')}. Relance WhatsApp conseillée.` });
+  const top = db.clients.map(c => ({ c, v: clientMrr(c) })).sort((a, b) => b.v - a.v)[0];
+  if (top && m0 && top.v / m0 > .3) out.push({ i: 'target', c: 'var(--warn)', t: `${esc(top.c.name)} pèse <b>${Math.round(top.v / m0 * 100)} %</b> du récurrent : diversifier limite le risque.` });
+  const cmNoSoft = db.clients.filter(c => c.status === 'actif' && c.items.some(i => i.kind === 'service') && !c.items.some(i => i.kind === 'software'));
+  if (cmNoSoft.length) out.push({ i: 'zap', c: '#b28cff', t: `${cmNoSoft.length} client${cmNoSoft.length > 1 ? 's' : ''} en prestations sans logiciel : proposez Octo ou Orbit (+${ar(250000 * cmNoSoft.length)}/mois possible).` });
+  const softNoCm = db.clients.filter(c => c.status === 'actif' && c.items.some(i => i.kind === 'software') && !c.items.some(i => i.kind === 'service' && i.cat === 'Community management'));
+  if (softNoCm.length) out.push({ i: 'mega', c: '#ff6b9a', t: `${softNoCm.length} client${softNoCm.length > 1 ? 's' : ''} logiciel sans community management : offre Présence à 250 000 Ar à proposer.` });
+  out.push({ i: 'spark', c: '#6fa4ff', t: `Prévision : <b>${ar(m3)}</b> de récurrent en ${esc(mLong(addM(now, 3)))}, soit ${arShort(m0 * 12)} Ar sur 12 mois au rythme actuel.` });
+  return out.slice(0, 6);
+}
+function upcomingHtml() {
+  const now = NOW(), lim = addM(now, 2), ev = [];
+  for (const c of db.clients) {
+    if (!billable(c)) continue;
+    for (const it of c.items) {
+      const e = engEnd(it);
+      if (e && e >= now && e <= lim && !it.end) ev.push({ m: e, c, t: `Fin d'engagement · ${it.name}`, tone: 'warn' });
+      if (!isRec(it) && it.start > now && it.start <= lim) ev.push({ m: it.start, c, t: `${it.name} · ${ar(it.price)}`, tone: 'info' });
+    }
+  }
+  ev.sort((a, b) => a.m.localeCompare(b.m));
+  if (!ev.length) return '<div class="mini-empty">Rien de prévu dans les 60 jours.</div>';
+  return `<ul class="list">${ev.slice(0, 6).map(x => `<li class="row" data-open="${x.c.id}" style="cursor:pointer"><span class="pill ${x.tone} nodot" style="text-transform:capitalize">${esc(mShort(x.m))}</span><div class="row-main"><b>${esc(x.c.name)}</b><small>${esc(x.t)}</small></div></li>`).join('')}</ul>`;
+}
+// Anneau et donut : valeur finale posée après le premier affichage, pour déclencher la transition
+function animateArcs() {
+  $$('.ring-v[data-off]').forEach(el => { el.style.strokeDashoffset = el.dataset.off; el.removeAttribute('data-off'); });
+  $$('.seg-arc[data-dash]').forEach(el => { el.style.strokeDasharray = el.dataset.dash; el.removeAttribute('data-dash'); });
+}
+
+/* ================= Vue : Clients ================= */
+function vClients(v) {
+  if (!db.clients.length) { vDashboard(v); return; }
+  v.innerHTML = `<div class="toolbar">
+      <label class="search-in">${ic('search')}<input class="input" id="cq" placeholder="Rechercher un client, un secteur, un logiciel…" value="${esc(ui.clientQ)}"></label>
+      ${seg('cf', [['all', 'Tous'], ['actif', 'Actifs'], ['late', 'En retard'], ['prospect', 'Prospects'], ['termine', 'Terminés']], ui.clientFilter)}</div>
+    <div class="cgrid stagger" id="cgrid"></div>`;
+  const draw = () => {
+    const q = ui.clientQ.toLowerCase();
+    const list = db.clients.filter(c => {
+      if (ui.clientFilter === 'late' ? !(overdue(c).total > 0) : ui.clientFilter !== 'all' && c.status !== ui.clientFilter) return false;
+      return !q || [c.name, c.company, c.sector, c.city, c.phone, ...c.items.map(i => i.name)].join(' ').toLowerCase().includes(q);
+    }).sort((a, b) => clientMrr(b) - clientMrr(a) || a.name.localeCompare(b.name));
+    $('#cgrid', v).innerHTML = list.length ? list.map(cardHtml).join('') : '<div class="mini-empty" style="grid-column:1/-1">Aucun client ne correspond.</div>';
+  };
+  draw();
+  $('#cq', v).addEventListener('input', e => { ui.clientQ = e.target.value; draw(); });
+  bindSeg(v, (k, val) => { ui.clientFilter = val; draw(); });
+  $('#cgrid', v).addEventListener('click', e => { const c = e.target.closest('[data-cid]'); if (c) openClient(c.dataset.cid); });
+  $('#cgrid', v).addEventListener('mousemove', e => { const c = e.target.closest('.ccard'); if (!c) return; const b = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - b.left + 'px'); c.style.setProperty('--my', e.clientY - b.top + 'px'); });
+}
+function cardHtml(c) {
+  const o = overdue(c), [sl, st] = STATUS[c.status], val = clientMrr(c);
+  const tags = c.items.filter(i => !i.end || i.end >= NOW()).slice(0, 5).map(i => `<span class="tag"><i style="background:${itemColor(i)}"></i>${esc(i.name.replace(/^Réseaux sociaux · /, 'CM · '))}</span>`).join('');
+  const one = sum(c.items.filter(i => !isRec(i)), i => i.price);
+  return `<article class="ccard glass" data-cid="${c.id}" tabindex="0">
+    <div class="ccard-h">${avatar(c)}<div class="row-main"><b>${esc(c.name)}</b><small>${esc([c.sector, c.city].filter(Boolean).join(' · ') || 'Client')}</small></div>
+      <span class="pill ${st}">${sl}</span></div>
+    <div class="ccard-tags">${tags || '<small class="muted">Aucune offre pour l’instant</small>'}</div>
+    <div class="ccard-f"><div><small>Récurrent</small><b class="num gold">${ar(val)}</b></div>
+      ${o.total ? `<div style="text-align:right"><small>En retard</small><b class="num" style="color:var(--ko);font-size:14px">${ar(o.total)}</b></div>` : `<div style="text-align:right"><small>Ponctuel</small><b class="num" style="font-size:14px">${ar(one)}</b></div>`}</div>
+  </article>`;
+}
+
+/* ================= Tiroir client ================= */
+function openClient(id) {
+  const c = client(id); if (!c) return;
+  const existing = layers.find(l => l.dataset.drawer);
+  const ov = existing || openLayer('<div class="drawer glass" role="dialog" aria-modal="true"></div>', 'drawer-wrap');
+  ov.dataset.drawer = id;
+  drawDrawer(ov, c);
+}
+function drawDrawer(ov, c) {
+  const o = overdue(c), [sl, st] = STATUS[c.status], now = NOW();
+  const soft = c.items.filter(i => i.kind === 'software'), serv = c.items.filter(i => i.kind === 'service');
+  const year = ui.month.slice(0, 4);
+  const itemRow = it => {
+    const e = engEnd(it), stopped = it.end && it.end < now;
+    return `<li class="row" style="${stopped ? 'opacity:.55' : ''}"><span class="dot" style="color:${itemColor(it)};background:${itemColor(it)}"></span>
+      <div class="row-main"><b>${esc(it.name)}</b><small>${MODE_LABEL[it.mode]} · ${isRec(it) ? 'depuis' : 'en'} ${esc(mLong(it.start))}${e ? ` · engagement jusqu'à ${esc(mShort(e))} ${e.slice(0, 4)}` : ''}${it.end ? ` · arrêté ${esc(mShort(it.end))} ${it.end.slice(0, 4)}` : ''}</small></div>
+      <div class="row-end"><b class="num">${ar(it.price)}</b><small class="muted" style="display:block;font-size:11px">${isRec(it) ? '/ mois' : 'une fois'}</small></div>
+      <button class="icon-btn sm" data-edit="${it.id}" aria-label="Modifier">${ic('edit')}</button></li>`;
+  };
+  $('.drawer', ov).innerHTML = `
+    <div class="drawer-hero">
+      <div class="drawer-hero-top">${avatar(c, 'lg')}<div class="row-main"><h2>${esc(c.name)}</h2><small class="muted">${esc([c.company, c.sector, c.city].filter(Boolean).join(' · '))}</small><div style="margin-top:6px"><span class="pill ${st}">${sl}</span></div></div>
+        <button class="icon-btn" data-a="close" aria-label="Fermer">${ic('x')}</button></div>
+      <div class="drawer-stats">
+        <div><small>Récurrent</small><b class="num gold">${ar(clientMrr(c))}</b></div>
+        <div><small>Encaissé total</small><b class="num" style="color:var(--ok)">${ar(clientPaidTotal(c))}</b></div>
+        <div><small>En retard</small><b class="num" style="color:${o.total ? 'var(--ko)' : 'var(--muted)'}">${ar(o.total)}</b></div>
+      </div>
+    </div>
+    <div class="drawer-b">
+      <section class="drawer-sec"><h3>${ic('calendar')} Calendrier ${year}</h3>${calHtml(c, year, null)}</section>
+      <section class="drawer-sec"><h3>${ic('cpu')} Logiciels <button class="btn btn-sm" data-add="software">${ic('plus')}Ajouter</button></h3>
+        ${soft.length ? `<ul class="list">${soft.map(itemRow).join('')}</ul>` : '<div class="mini-empty">Aucun logiciel.</div>'}</section>
+      <section class="drawer-sec"><h3>${ic('mega')} Prestations <button class="btn btn-sm" data-add="service">${ic('plus')}Ajouter</button></h3>
+        ${serv.length ? `<ul class="list">${serv.map(itemRow).join('')}</ul>` : '<div class="mini-empty">Aucune prestation.</div>'}</section>
+      <section class="drawer-sec"><h3>${ic('users')} Coordonnées</h3><div class="info-grid">
+        <div><small>Téléphone / WhatsApp</small>${esc(c.phone || '—')}</div><div><small>E-mail</small>${esc(c.email || '—')}</div>
+        <div><small>Ville</small>${esc(c.city || '—')}</div><div><small>Client depuis</small>${c.since ? esc(mLong(c.since)) : '—'}</div>
+        ${c.notes ? `<div style="grid-column:1/-1"><small>Notes</small>${esc(c.notes).replace(/\n/g, '<br>')}</div>` : ''}</div></section>
+    </div>
+    <div class="drawer-f">
+      ${waLink(c, '') ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${esc(waLink(c, o.total || clientMonth(c, now).exp > clientMonth(c, now).paid ? reminderText(c) : `Bonjour ${c.name}, `))}">${ic('wa')}${o.total ? 'Relancer' : 'WhatsApp'}</a>` : ''}
+      <button class="btn btn-sm" data-a="invoice">${ic('file')}Facture ${esc(mShort(ui.month))}</button>
+      <button class="btn btn-sm" data-a="edit">${ic('edit')}Modifier</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-sm btn-danger" data-a="del">${ic('trash')}Supprimer</button>
+    </div>`;
+  ov.onclick = async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a, add = e.target.closest('[data-add]')?.dataset.add, ed = e.target.closest('[data-edit]')?.dataset.edit;
+    const calm = e.target.closest('[data-m]')?.dataset.m;
+    if (a === 'close') closeLayer(ov);
+    else if (a === 'invoice') invoice(c, ui.month);
+    else if (a === 'edit') clientForm(c);
+    else if (a === 'del') {
+      if (await confirmBox('Supprimer ce client ?', `<b>${esc(c.name)}</b>, ses offres et son historique de paiements seront effacés. Action définitive, sauf si vous avez une sauvegarde.`, 'Supprimer')) {
+        c.items.forEach(it => Object.keys(db.pay).forEach(k => { if (k.startsWith(it.id + '|')) delete db.pay[k]; }));
+        db.clients = db.clients.filter(x => x !== c); log(`Client supprimé : ${c.name}`); save(); closeLayer(ov); render(); toast('Client supprimé', 'ok');
+      }
+    }
+    else if (add) itemForm(c, null, add);
+    else if (ed) itemForm(c, c.items.find(i => i.id === ed));
+    else if (calm) { ui.month = calm; closeLayer(ov); location.hash = '#/paiements'; if (route() === 'paiements') render(); }
+  };
+  paintIcons(ov);
+}
+function calHtml(c, year, sel) {
+  let h = '<div class="cal">';
+  for (let i = 1; i <= 12; i++) {
+    const m = year + '-' + String(i).padStart(2, '0'), x = clientMonth(c, m);
+    const cls = x.st === 'none' ? '' : x.st;
+    h += `<button type="button" class="${cls} ${m === sel ? 'sel' : ''}" data-m="${m}" title="${esc(mLong(m))}${x.exp ? ' · ' + ar(x.paid) + ' / ' + ar(x.exp) : ''}">${esc(mShort(m)).slice(0, 4)}</button>`;
+  }
+  return h + '</div>';
+}
+function refreshDrawer() { const ov = layers.find(l => l.dataset.drawer); if (ov) { const c = client(ov.dataset.drawer); c ? drawDrawer(ov, c) : closeLayer(ov); } }
+
+/* ================= Formulaire client (infos) ================= */
+function infoFields(c = {}) {
+  return `<div class="grid2">
+    <label class="field"><span class="field-label">Nom du client *</span><input name="name" required value="${esc(c.name || '')}" placeholder="Ex. Hôtel Ravinala" autofocus></label>
+    <label class="field"><span class="field-label">Contact / entreprise</span><input name="company" value="${esc(c.company || '')}" placeholder="Nom du gérant, raison sociale"></label>
+    <label class="field"><span class="field-label">Secteur</span><select name="sector">${SECTORS.map(s => `<option ${s === (c.sector || 'Hôtel') ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+    <label class="field"><span class="field-label">Ville</span><input name="city" value="${esc(c.city ?? 'Nosy Be')}"></label>
+    <label class="field"><span class="field-label">Téléphone WhatsApp</span><input name="phone" type="tel" value="${esc(c.phone || '')}" placeholder="032 00 000 00"></label>
+    <label class="field"><span class="field-label">E-mail</span><input name="email" type="email" value="${esc(c.email || '')}"></label>
+    <label class="field"><span class="field-label">Client depuis</span><input name="since" type="month" value="${esc(c.since || NOW())}"></label>
+    <div class="field"><span class="field-label">Statut</span>${seg('status', [['actif', 'Actif'], ['prospect', 'Prospect'], ['termine', 'Terminé']], c.status || 'actif')}</div>
+  </div>
+  <label class="field"><span class="field-label">Notes</span><textarea name="notes" placeholder="Préférences, accès, prochain rendez-vous…">${esc(c.notes || '')}</textarea></label>`;
+}
+function readInfo(root) {
+  const g = n => (root.querySelector(`[name=${n}]`)?.value || '').trim();
+  return { name: g('name'), company: g('company'), sector: g('sector'), city: g('city'), phone: g('phone'), email: g('email'), since: okMonth(g('since')) ? g('since') : NOW(), notes: g('notes'), status: root.querySelector('[data-seg=status] .on')?.dataset.v || 'actif' };
+}
+function applyStatus(c, status) {
+  if (status === 'termine' && c.status !== 'termine') { const last = addM(NOW(), 0); c.items.forEach(it => { if (isRec(it) && !it.end) it.end = last; }); }
+  c.status = status;
+}
+function clientForm(c) {
+  const ov = openLayer(`<form class="modal glass" novalidate><div class="modal-h"><h2>Modifier · ${esc(c.name)}</h2><button type="button" class="icon-btn" data-a="x">${ic('x')}</button></div>
+    <div class="modal-b">${infoFields(c)}</div><div class="modal-f"><button type="button" class="btn btn-ghost" data-a="x">Annuler</button><button class="btn btn-gold">${ic('check')}Enregistrer</button></div></form>`);
+  bindSeg(ov);
+  ov.addEventListener('click', e => { if (e.target.closest('[data-a=x]')) closeLayer(ov); });
+  $('form', ov).addEventListener('submit', e => {
+    e.preventDefault();
+    const d = readInfo(ov); if (!d.name) { ov.querySelector('[name=name]').focus(); return toast('Le nom est requis', 'ko'); }
+    const st = d.status; delete d.status; Object.assign(c, d); applyStatus(c, st);
+    log(`Client modifié : ${c.name}`); save(); closeLayer(ov); render(); refreshDrawer(); toast('Client enregistré', 'ok');
+  });
+}
+
+/* ================= Sélecteurs d'offres ================= */
+function defaultPick(kind, o) {
+  if (kind === 'software') { const mode = o.sub ? 'abonnement' : 'vente'; return { on: false, mode, price: mode === 'abonnement' ? o.sub : o.sale, start: NOW(), eng: 0, setup: o.setup || 0 }; }
+  return { on: false, mode: o.mode, price: o.price, start: NOW(), eng: 0 };
+}
+function pickBody(kind, o, p) {
+  const modes = kind === 'software' ? [['abonnement', 'Abonnement'], ['vente', 'Vente']] : [['mensuel', 'Mensuel'], ['oneshot', 'One-shot']];
+  const rec = p.mode === 'abonnement' || p.mode === 'mensuel';
+  return `<div class="pick-in">
+    <div class="field"><span class="field-label">Formule</span>${seg('mode', modes, p.mode)}</div>
+    <label class="field money"><span class="field-label">${rec ? 'Tarif mensuel' : 'Prix'}</span><input data-k="price" type="number" min="0" step="1000" inputmode="numeric" value="${p.price || ''}" placeholder="À définir"></label>
+    <label class="field"><span class="field-label">${rec ? 'Début' : 'Mois de facturation'}</span><input data-k="start" type="month" value="${p.start}"></label>
+    ${rec ? `<label class="field"><span class="field-label">Engagement</span><select data-k="eng">${[[0, 'Sans'], [3, '3 mois'], [6, '6 mois'], [12, '12 mois'], [24, '24 mois']].map(([v, l]) => `<option value="${v}" ${+p.eng === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
+    ${kind === 'software' && rec ? `<label class="field money"><span class="field-label">Mise en service</span><input data-k="setup" type="number" min="0" step="1000" value="${p.setup || ''}" placeholder="0"></label>` : ''}
+  </div>`;
+}
+function pickHtml(kind, o, p) {
+  const col = kind === 'software' ? o.color : CAT_COLOR[o.cat];
+  const ref = kind === 'software' ? (o.sub ? `${ar(o.sub)}/mois` : '') + (o.sub && o.sale ? ' · ' : '') + (o.sale ? `vente ${ar(o.sale)}` : '') : `${ar(o.price)}${o.mode === 'mensuel' ? '/mois' : ''}`;
+  return `<div class="pick ${p.on ? 'on' : ''}" data-pid="${o.id}">
+    <div class="pick-h" role="checkbox" aria-checked="${p.on}" tabindex="0"><span class="check" style="pointer-events:none"><input type="checkbox" ${p.on ? 'checked' : ''} tabindex="-1"><span class="check-box"></span></span>
+      <span class="dot" style="color:${col};background:${col}"></span>
+      <div class="row-main"><b>${esc(o.name)}</b><small class="muted">${esc(o.desc || '')}${ref ? ' · ' + ref : ''}</small></div></div>
+    <div class="pick-b"><div>${pickBody(kind, o, p)}</div></div></div>`;
+}
+function bindPicks(root, kind, list, state, onChange) {
+  root.addEventListener('click', e => {
+    const h = e.target.closest('.pick-h'); if (!h) return;
+    const el = h.closest('.pick'), p = state[el.dataset.pid];
+    if (!p) return;
+    p.on = !p.on; el.classList.toggle('on', p.on); h.setAttribute('aria-checked', p.on); h.querySelector('input').checked = p.on;
+    if (p.on) requestAnimationFrame(() => layoutSegs(el));
+    onChange();
+  });
+  root.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.classList.contains('pick-h')) { e.preventDefault(); e.target.click(); } });
+  bindSeg(root, (k, val, s) => {
+    const el = s.closest('.pick'); if (!el || !state[el.dataset.pid]) return;
+    const o = list.find(x => x.id === el.dataset.pid), p = state[o.id];
+    p.mode = val;
+    if (kind === 'software') p.price = (val === 'abonnement' ? o.sub : o.sale) || p.price;
+    el.querySelector('.pick-b > div').innerHTML = pickBody(kind, o, p);
+    layoutSegs(el); onChange();
+  });
+  root.addEventListener('input', e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const el = e.target.closest('.pick'), p = el && state[el.dataset.pid];
+    if (!p) return;
+    p[k] = k === 'start' ? e.target.value : +e.target.value || 0;
+    onChange();
+  });
+}
+function picksToItems(kind, list, state) {
+  const out = [];
+  for (const o of list) {
+    const p = state[o.id]; if (!p.on) continue;
+    const start = okMonth(p.start) ? p.start : NOW();
+    const rec = p.mode === 'abonnement' || p.mode === 'mensuel';
+    out.push({ id: uid(), kind, ref: o.id, name: o.name, cat: kind === 'service' ? o.cat : undefined, mode: p.mode, price: +p.price || 0, start, end: null, eng: rec ? +p.eng || 0 : 0 });
+    if (kind === 'software' && rec && +p.setup > 0) out.push({ id: uid(), kind, ref: o.id, name: 'Mise en service · ' + o.name, mode: 'vente', price: +p.setup, start, end: null, eng: 0, setup: true });
+  }
+  return out;
+}
+
+/* ================= Assistant « Nouveau client » ================= */
+function wizard() {
+  const S = { step: 0, info: {}, soft: {}, serv: {} };
+  db.catalog.software.forEach(o => S.soft[o.id] = defaultPick('software', o));
+  db.catalog.services.forEach(o => S.serv[o.id] = defaultPick('service', o));
+  const names = ['Client', 'Logiciels', 'Prestations', 'Résumé'];
+  const ov = openLayer(`<form class="modal glass" novalidate role="dialog" aria-modal="true">
+    <div class="modal-h"><span class="kpi-ic">${ic('plus')}</span><h2>Nouveau client</h2><button type="button" class="icon-btn" data-a="x" aria-label="Fermer">${ic('x')}</button></div>
+    <div class="steps">${names.map(() => '<span></span>').join('')}</div><div class="step-names">${names.map(n => `<span>${n}</span>`).join('')}</div>
+    <div class="modal-b" id="wb"></div>
+    <div class="modal-f"><span class="grow" id="wt"></span><button type="button" class="btn btn-ghost" data-a="back">Retour</button><button class="btn btn-gold" id="wn"></button></div></form>`);
+  const body = $('#wb', ov);
+  const items = () => [...picksToItems('software', db.catalog.software, S.soft), ...picksToItems('service', db.catalog.services, S.serv)];
+  const totals = () => { const it = items(); return { rec: sum(it.filter(isRec), i => i.price), one: sum(it.filter(i => !isRec(i)), i => i.price), n: it.length }; };
+  const foot = () => { const t = totals(); $('#wt', ov).innerHTML = t.n ? `<b class="gold num">${ar(t.rec)}</b> / mois · <span class="num">${ar(t.one)}</span> ponctuel` : 'Aucune offre sélectionnée'; };
+  const step = () => {
+    $$('.steps span', ov).forEach((s, i) => s.classList.toggle('on', i <= S.step));
+    $$('.step-names span', ov).forEach((s, i) => s.classList.toggle('on', i === S.step));
+    $('[data-a=back]', ov).style.visibility = S.step ? 'visible' : 'hidden';
+    $('#wn', ov).innerHTML = S.step === 3 ? `${ic('check')}Créer le client` : `Suivant ${ic('right')}`;
+    if (S.step === 0) body.innerHTML = `<div class="step">${infoFields(S.info.name ? S.info : {})}</div>`;
+    if (S.step === 1) body.innerHTML = `<div class="step"><p class="muted" style="margin:0">Cochez les logiciels du client, puis choisissez abonnement ou vente et fixez le prix.</p>${db.catalog.software.map(o => pickHtml('software', o, S.soft[o.id])).join('')}</div>`;
+    if (S.step === 2) body.innerHTML = `<div class="step"><p class="muted" style="margin:0">Prestations : community management, marketing, sites… en mensuel ou en one-shot, au tarif de votre choix.</p>${CATS.map(cat => { const l = db.catalog.services.filter(o => o.cat === cat); return l.length ? `<div class="section-t" style="margin:8px 0 0"><h2 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">${esc(cat)}</h2></div>${l.map(o => pickHtml('service', o, S.serv[o.id])).join('')}` : ''; }).join('')}</div>`;
+    if (S.step === 3) {
+      const it = items(), t = totals();
+      body.innerHTML = `<div class="step"><div class="drawer-hero-top">${avatar(S.info)}<div class="row-main"><b style="font-size:17px">${esc(S.info.name)}</b><small class="muted">${esc([S.info.company, S.info.sector, S.info.city].filter(Boolean).join(' · '))}</small></div><span class="pill ${STATUS[S.info.status][1]}">${STATUS[S.info.status][0]}</span></div>
+        <div class="summary">${it.length ? it.map(i => `<div class="summary-row"><span><span class="dot" style="display:inline-block;margin-right:8px;color:${itemColor(i)};background:${itemColor(i)}"></span>${esc(i.name)} <small class="muted">· ${MODE_LABEL[i.mode]}${i.eng ? ` · ${i.eng} mois` : ''}</small></span><b class="num">${ar(i.price)}${isRec(i) ? '<small class="muted"> /mois</small>' : ''}</b></div>`).join('') : '<div class="muted">Aucune offre : vous pourrez en ajouter depuis la fiche client.</div>'}</div>
+        <div class="summary-tot"><div><small>Récurrent mensuel</small><b class="num gold">${ar(t.rec)}</b></div><div><small>Ponctuel (one-shot)</small><b class="num">${ar(t.one)}</b></div></div></div>`;
+    }
+    paintIcons(ov); requestAnimationFrame(() => layoutSegs(body)); foot();
+    const f = body.querySelector('input'); if (S.step === 0 && f) f.focus();
+  };
+  bindSeg(body, (k, val) => { if (k === 'status') S.info.status = val; });
+  bindPicks(body, 'software', db.catalog.software, S.soft, foot);
+  bindPicks(body, 'service', db.catalog.services, S.serv, foot);
+  ov.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'x') closeLayer(ov);
+    if (a === 'back' && S.step) { if (S.step === 0) S.info = readInfo(body); S.step--; step(); }
+  });
+  $('form', ov).addEventListener('submit', e => {
+    e.preventDefault();
+    if (S.step === 0) { S.info = readInfo(body); if (!S.info.name) { body.querySelector('[name=name]').focus(); return toast('Le nom du client est requis', 'ko'); } }
+    if (S.step < 3) { S.step++; step(); return; }
+    const c = { id: uid(), ...S.info, created: Date.now(), items: items() };
+    db.clients.push(c); log(`Nouveau client : ${c.name}`); save();
+    closeLayer(ov); toast(`${c.name} ajouté`, 'ok');
+    if (route() !== 'clients' && route() !== 'dashboard') location.hash = '#/clients'; else render();
+    setTimeout(() => openClient(c.id), 260);
+  });
+  step();
+}
+
+/* ================= Ajout / modification d'une offre ================= */
+function itemForm(c, it, kindArg) {
+  const kind = it ? it.kind : kindArg, list = kind === 'software' ? db.catalog.software : db.catalog.services;
+  const isNew = !it;
+  let o = it ? (kind === 'software' ? softById(it.ref) : servById(it.ref)) : list[0];
+  const p = it ? { mode: it.mode, price: it.price, start: it.start, eng: it.eng || 0, setup: 0, end: it.end || '' } : { ...defaultPick(kind, o), end: '' };
+  const ov = openLayer(`<form class="modal glass" novalidate><div class="modal-h"><span class="kpi-ic">${ic(kind === 'software' ? 'cpu' : 'mega')}</span><h2>${isNew ? 'Ajouter' : 'Modifier'} ${kind === 'software' ? 'un logiciel' : 'une prestation'}</h2><button type="button" class="icon-btn" data-a="x">${ic('x')}</button></div>
+    <div class="modal-b">
+      <div class="grid2"><label class="field"><span class="field-label">${kind === 'software' ? 'Logiciel' : 'Prestation'}</span><select id="iref">${(kind === 'software' ? list.map(x => `<option value="${x.id}">${esc(x.name)}</option>`) : CATS.map(cat => `<optgroup label="${esc(cat)}">${list.filter(x => x.cat === cat).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</optgroup>`)).join('')}${it && !o ? `<option value="${esc(it.ref)}" selected>${esc(it.name)}</option>` : ''}</select></label>
+      <label class="field"><span class="field-label">Libellé (facultatif)</span><input id="iname" value="${esc(it ? it.name : '')}" placeholder="${esc(o?.name || '')}"></label></div>
+      <div class="pick on" style="background:none;border:0;box-shadow:none"><div id="ibody">${pickBody(kind, o || {}, p)}</div></div>
+      ${isNew ? '' : `<label class="field" style="max-width:260px"><span class="field-label">Arrêté à partir de (dernier mois facturé)</span><input id="iend" type="month" value="${esc(p.end)}"></label>`}
+    </div>
+    <div class="modal-f">${isNew ? '' : `<button type="button" class="btn btn-danger btn-sm" data-a="del">${ic('trash')}Supprimer</button>`}<span class="grow"></span><button type="button" class="btn btn-ghost" data-a="x">Annuler</button><button class="btn btn-gold">${ic('check')}${isNew ? 'Ajouter' : 'Enregistrer'}</button></div></form>`);
+  if (it) $('#iref', ov).value = it.ref;
+  const ib = $('#ibody', ov);
+  const redraw = () => { ib.innerHTML = pickBody(kind, o || {}, p); layoutSegs(ib); };
+  $('#iref', ov).addEventListener('change', e => {
+    o = list.find(x => x.id === e.target.value) || o;
+    const d = defaultPick(kind, o); Object.assign(p, { mode: d.mode, price: d.price, setup: d.setup || 0 });
+    $('#iname', ov).placeholder = o.name; redraw();
+  });
+  bindSeg(ib, (k, val) => { p.mode = val; if (kind === 'software' && o) p.price = (val === 'abonnement' ? o.sub : o.sale) || p.price; redraw(); });
+  ib.addEventListener('input', e => { const k = e.target.dataset.k; if (k) p[k] = k === 'start' ? e.target.value : +e.target.value || 0; });
+  ov.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'x') closeLayer(ov);
+    if (a === 'del' && await confirmBox('Supprimer cette offre ?', `<b>${esc(it.name)}</b> et ses paiements pointés seront retirés de ${esc(c.name)}. Pour garder l’historique, indiquez plutôt un mois d’arrêt.`, 'Supprimer')) {
+      c.items = c.items.filter(x => x !== it); Object.keys(db.pay).forEach(k => { if (k.startsWith(it.id + '|')) delete db.pay[k]; });
+      save(); closeLayer(ov); refreshDrawer(); render(); toast('Offre supprimée', 'ok');
+    }
+  });
+  $('form', ov).addEventListener('submit', e => {
+    e.preventDefault();
+    const ref = $('#iref', ov).value, src = list.find(x => x.id === ref);
+    const name = $('#iname', ov).value.trim() || src?.name || it?.name || 'Offre';
+    const rec = p.mode === 'abonnement' || p.mode === 'mensuel';
+    const end = $('#iend', ov)?.value;
+    const data = { ref, name, mode: p.mode, price: +p.price || 0, start: okMonth(p.start) ? p.start : NOW(), eng: rec ? +p.eng || 0 : 0, end: rec && okMonth(end) ? end : null };
+    if (kind === 'service') data.cat = src?.cat || it?.cat || 'Community management';
+    if (it) Object.assign(it, data);
+    else {
+      c.items.push({ id: uid(), kind, ...data });
+      if (kind === 'software' && rec && +p.setup > 0) c.items.push({ id: uid(), kind, ref, name: 'Mise en service · ' + name, mode: 'vente', price: +p.setup, start: data.start, end: null, eng: 0, setup: true });
+    }
+    log(`${isNew ? 'Ajout' : 'Modification'} : ${name} · ${c.name}`); save(); closeLayer(ov); refreshDrawer(); render(); toast(isNew ? 'Offre ajoutée' : 'Offre mise à jour', 'ok');
+  });
+}
+
+/* ================= Vue : Paiements (calendrier mensuel) ================= */
+function vPaiements(v) {
+  if (!db.clients.length) { vDashboard(v); return; }
+  v.innerHTML = `
+    <div class="pay-head glass" id="payHead"></div>
+    <div class="months" id="payMonths"></div>
+    <div class="toolbar">
+      <label class="search-in">${ic('search')}<input class="input" id="pq" placeholder="Filtrer les clients…" value="${esc(ui.payQ)}"></label>
+      ${seg('pf', [['all', 'Tous'], ['unpaid', 'À encaisser'], ['paid', 'Payés']], ui.payFilter)}
+      <span class="grow"></span>
+      <button class="btn btn-sm" id="csvBtn">${ic('download')}Export CSV</button>
+    </div>
+    <div class="plist stagger" id="plist"></div>`;
+  drawPayHead(v); drawMonths(v); drawPList(v);
+  v.addEventListener('click', e => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav) { ui.month = nav.dataset.nav === 'today' ? NOW() : addM(ui.month, +nav.dataset.nav); return render(); }
+    const mb = e.target.closest('[data-m]');
+    if (mb) { ui.month = mb.dataset.m; return render(); }
+    const sw = e.target.closest('.sw');
+    if (sw) return togglePay(sw, v);
+    const all = e.target.closest('[data-allpaid]');
+    if (all) { const c = client(all.dataset.allpaid); const d = duesFor(c, ui.month); const before = d.map(it => isPaid(it, ui.month)); d.forEach(it => setPaid(it, ui.month, true)); log(`${c.name} : ${mLong(ui.month)} soldé`); save(); drawPList(v, true); drawPayHead(v); drawMonths(v); refreshChrome(); toast(`${c.name} : mois soldé`, 'ok', () => { d.forEach((it, i) => setPaid(it, ui.month, before[i])); save(); drawPList(v, true); drawPayHead(v); drawMonths(v); refreshChrome(); }); return; }
+    const inv = e.target.closest('[data-inv]');
+    if (inv) return invoice(client(inv.dataset.inv), ui.month);
+    const op = e.target.closest('[data-open]');
+    if (op) return openClient(op.dataset.open);
+  });
+  $('#pq', v).addEventListener('input', e => { ui.payQ = e.target.value; drawPList(v, true); });
+  bindSeg(v, (k, val) => { ui.payFilter = val; drawPList(v); });
+  $('#csvBtn', v).onclick = exportCsv;
+}
+function drawPayHead(v) {
+  const s = monthStats(ui.month), pct = s.exp ? s.paid / s.exp * 100 : 0;
+  $('#payHead', v).innerHTML = `
+    <div class="month-nav"><button class="icon-btn" data-nav="-1" aria-label="Mois précédent">${ic('left')}</button><h2>${esc(mLong(ui.month))}</h2><button class="icon-btn" data-nav="1" aria-label="Mois suivant">${ic('right')}</button>
+      ${ui.month !== NOW() ? `<button class="btn btn-sm btn-ghost" data-nav="today">Aujourd'hui</button>` : ''}</div>
+    <div class="pay-stats">
+      <div class="pay-stat"><small>Attendu</small><b class="num">${ar(s.exp)}</b></div>
+      <div class="pay-stat"><small>Encaissé</small><b class="num" style="color:var(--ok)">${ar(s.paid)}</b></div>
+      <div class="pay-stat"><small>Reste</small><b class="num" style="color:${s.rest ? 'var(--ko)' : 'var(--muted)'}">${ar(s.rest)}</b></div>
+      <div class="pay-stat"><small>Mensualités</small><b class="num">${s.np} / ${s.n}</b></div>
+    </div>
+    <div class="progress"><i style="width:0" data-w="${pct}"></i></div>`;
+  requestAnimationFrame(() => { const i = $('#payHead .progress i', v); if (i) i.style.width = i.dataset.w + '%'; });
+}
+function drawMonths(v) {
+  const y = ui.month.slice(0, 4), now = NOW();
+  let h = '';
+  for (let i = 1; i <= 12; i++) {
+    const m = y + '-' + String(i).padStart(2, '0'), s = monthStats(m), p = s.exp ? s.paid / s.exp * 100 : 0;
+    h += `<button type="button" data-m="${m}" class="${m === ui.month ? 'on' : ''} ${m === now ? 'now' : ''}"><span>${esc(mShort(m))}</span><span class="mbar ${m < now && p < 100 && s.exp ? 'late' : ''}"><i style="width:${s.exp ? Math.max(6, p) : 0}%"></i></span></button>`;
+  }
+  $('#payMonths', v).innerHTML = h;
+}
+function pcardTop(c) {
+  const x = clientMonth(c, ui.month), o = overdue(c);
+  const pill = x.st === 'paid' ? '<span class="pill ok">Payé</span>' : x.st === 'late' ? '<span class="pill ko">Impayé</span>' : x.st === 'part' ? '<span class="pill warn">Partiel</span>' : ui.month === NOW() ? '<span class="pill warn">À encaisser</span>' : '<span class="pill mute">À venir</span>';
+  const wa = waLink(c, '');
+  return `<div class="pcard-h">${avatar(c)}<div class="row-main"><b data-open="${c.id}">${esc(c.name)}</b><small class="muted">${esc(c.sector || '')}${o.total ? ` · <span style="color:var(--ko)">${ar(o.total)} de retard</span>` : ''}</small></div>
+    ${pill}<div class="pcard-sum"><b class="num">${ar(x.paid)} <span class="muted" style="font-weight:400">/ ${ar(x.exp)}</span></b><small>${x.d.length} prestation${x.d.length > 1 ? 's' : ''}</small></div>
+    <div class="pcard-acts">${x.paid < x.exp ? `<button class="btn btn-sm" data-allpaid="${c.id}">${ic('check')}Tout payé</button>` : ''}
+      ${wa && (x.paid < x.exp || o.total) ? `<a class="icon-btn sm btn-wa" href="${esc(waLink(c, reminderText(c)))}" target="_blank" rel="noopener" aria-label="Relancer sur WhatsApp">${ic('wa')}</a>` : ''}
+      <button class="icon-btn sm" data-inv="${c.id}" aria-label="Facture">${ic('file')}</button></div></div>
+    ${calHtml(c, ui.month.slice(0, 4), ui.month)}`;
+}
+function pitemHtml(it, m) {
+  const paid = isPaid(it, m), info = db.pay[pk(it, m)];
+  return `<li class="pitem ${paid ? 'paid' : 'unpaid'}" data-it="${it.id}"><span class="dot" style="color:${itemColor(it)};background:${itemColor(it)}"></span>
+    <div class="row-main"><b>${esc(it.name)}</b><small class="muted">${MODE_LABEL[it.mode]}${paid && info?.d ? ` · payé le ${new Date(info.d).toLocaleDateString('fr-FR')}` : ''}</small></div>
+    <span class="pitem-price num">${ar(it.price)}</span>
+    <button type="button" class="sw" role="switch" aria-checked="${paid}" aria-label="${esc(it.name)} : ${paid ? 'payé' : 'non payé'}"></button></li>`;
+}
+function drawPList(v, quiet) {
+  const q = ui.payQ.toLowerCase(), m = ui.month;
+  const list = db.clients.filter(c => duesFor(c, m).length).filter(c => {
+    const x = clientMonth(c, m);
+    if (ui.payFilter === 'paid' && x.st !== 'paid') return false;
+    if (ui.payFilter === 'unpaid' && x.st === 'paid') return false;
+    return !q || (c.name + ' ' + (c.company || '')).toLowerCase().includes(q);
+  }).sort((a, b) => { const r = s => ({ late: 0, part: 1, due: 2, paid: 3 })[clientMonth(s, m).st] ?? 4; return r(a) - r(b) || a.name.localeCompare(b.name); });
+  const el = $('#plist', v);
+  el.classList.toggle('stagger', !quiet);
+  el.innerHTML = list.length ? list.map(c => `<article class="pcard glass ${clientMonth(c, m).st === 'paid' ? 'all-paid' : ''}" data-cid="${c.id}">
+      <div class="pcard-top">${pcardTop(c)}</div><ul class="pitems">${duesFor(c, m).map(it => pitemHtml(it, m)).join('')}</ul></article>`).join('')
+    : `<div class="mini-empty">${ui.payFilter === 'all' && !q ? `Aucune mensualité en ${esc(mLong(m))}.` : 'Aucun client ne correspond au filtre.'}</div>`;
+}
+function togglePay(sw, v) {
+  const li = sw.closest('.pitem'), card = sw.closest('.pcard'), c = client(card.dataset.cid), it = c.items.find(i => i.id === li.dataset.it), m = ui.month;
+  const val = !isPaid(it, m);
+  setPaid(it, m, val);
+  save();
+  sw.setAttribute('aria-checked', val); sw.classList.remove('pop'); void sw.offsetWidth; sw.classList.add('pop');
+  li.classList.toggle('paid', val); li.classList.toggle('unpaid', !val);
+  li.querySelector('small').innerHTML = MODE_LABEL[it.mode] + (val ? ` · payé le ${new Date().toLocaleDateString('fr-FR')}` : '');
+  if (val) burst(sw);
+  const refresh = () => {
+    const x = clientMonth(c, m);
+    $('.pcard-top', card).innerHTML = pcardTop(c);
+    card.classList.toggle('all-paid', x.st === 'paid');
+    drawPayHead(v); drawMonths(v); refreshChrome();
+  };
+  refresh();
+  if (val && clientMonth(c, m).st === 'paid') toast(`${c.name} : ${mLong(m)} soldé`, 'ok');
+}
+function burst(el) {
+  if (reduced) return;
+  const b = el.getBoundingClientRect(), cx = b.left + b.width - 16, cy = b.top + b.height / 2;
+  for (let i = 0; i < 12; i++) {
+    const d = document.createElement('i'), a = Math.PI * 2 * i / 12, r = 26 + Math.random() * 18;
+    d.className = 'burst'; d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    d.style.setProperty('--dx', Math.cos(a) * r + 'px'); d.style.setProperty('--dy', Math.sin(a) * r + 'px');
+    if (i % 3 === 0) d.style.background = '#f2b632';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 750);
+  }
+}
+
+/* ================= Vue : Catalogue ================= */
+function vCatalogue(v) {
+  v.innerHTML = `
+    <p class="muted" style="margin:0 0 18px">Tarifs proposés par défaut lors de l’ajout d’une offre. Les modifier ne change pas les prix déjà convenus avec vos clients.</p>
+    <div class="section-t"><h2>Logiciels</h2><button class="btn btn-sm" data-add="software">${ic('plus')}Ajouter un logiciel</button></div>
+    <div class="cat-grid stagger" id="catSoft">${db.catalog.software.map(o => `
+      <div class="cat-item glass" data-sid="${o.id}">
+        <div class="cat-item-h"><input type="color" data-f="color" value="${esc(o.color)}" style="width:26px;height:26px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer" aria-label="Couleur"><input class="input" data-f="name" value="${esc(o.name)}" aria-label="Nom"><button class="icon-btn sm" data-del="${o.id}" aria-label="Supprimer">${ic('trash')}</button></div>
+        <label class="field"><span class="field-label">Description</span><input data-f="desc" value="${esc(o.desc || '')}"></label>
+        <div class="grid3"><label class="field money"><span class="field-label">Abonnement</span><input data-f="sub" type="number" min="0" step="1000" value="${o.sub || ''}" placeholder="—"></label>
+        <label class="field money"><span class="field-label">Vente</span><input data-f="sale" type="number" min="0" step="1000" value="${o.sale || ''}" placeholder="—"></label>
+        <label class="field money"><span class="field-label">Mise en service</span><input data-f="setup" type="number" min="0" step="1000" value="${o.setup || ''}" placeholder="—"></label></div>
+      </div>`).join('')}</div>
+    <div class="section-t"><h2>Prestations</h2><button class="btn btn-sm" data-add="service">${ic('plus')}Ajouter une prestation</button></div>
+    <div class="cat-grid stagger" id="catServ">${db.catalog.services.map(o => `
+      <div class="cat-item glass" data-vid="${o.id}">
+        <div class="cat-item-h"><span class="dot" style="color:${CAT_COLOR[o.cat]};background:${CAT_COLOR[o.cat]}"></span><input class="input" data-f="name" value="${esc(o.name)}" aria-label="Nom"><button class="icon-btn sm" data-del="${o.id}" aria-label="Supprimer">${ic('trash')}</button></div>
+        <div class="grid2"><label class="field"><span class="field-label">Catégorie</span><select data-f="cat">${CATS.map(x => `<option ${x === o.cat ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+        <label class="field money"><span class="field-label">Tarif</span><input data-f="price" type="number" min="0" step="1000" value="${o.price || ''}"></label></div>
+        <div class="field"><span class="field-label">Facturation par défaut</span>${seg('mode-' + o.id, [['mensuel', 'Mensuel'], ['oneshot', 'One-shot']], o.mode)}</div>
+      </div>`).join('')}</div>
+    <div style="margin-top:22px"><button class="btn btn-sm btn-ghost" id="catReset">${ic('repeat')}Rétablir les tarifs du site</button></div>`;
+  let t = 0;
+  const later = () => { clearTimeout(t); t = setTimeout(() => { save(); toast('Catalogue enregistré', 'ok'); }, 700); };
+  v.addEventListener('input', e => {
+    const f = e.target.dataset.f; if (!f) return;
+    const s = e.target.closest('[data-sid]'), w = e.target.closest('[data-vid]');
+    const o = s ? softById(s.dataset.sid) : servById(w.dataset.vid);
+    o[f] = ['sub', 'sale', 'setup', 'price'].includes(f) ? +e.target.value || 0 : e.target.value;
+    if (f === 'cat') { const d = w.querySelector('.dot'); d.style.color = d.style.background = CAT_COLOR[o.cat]; }
+    later();
+  });
+  v.addEventListener('change', e => { if (e.target.dataset.f === 'cat') v.dispatchEvent(new Event('input')); });
+  bindSeg(v, (k, val) => { const o = servById(k.replace('mode-', '')); if (o) { o.mode = val; later(); } });
+  v.addEventListener('click', async e => {
+    const add = e.target.closest('[data-add]')?.dataset.add, del = e.target.closest('[data-del]')?.dataset.del;
+    if (add === 'software') { db.catalog.software.push({ id: uid(), name: 'Nouveau logiciel', desc: '', color: '#f2b632', sub: 0, sale: 0, setup: 0 }); save(); render(); }
+    if (add === 'service') { db.catalog.services.push({ id: uid(), name: 'Nouvelle prestation', cat: 'Community management', mode: 'mensuel', price: 0, desc: '' }); save(); render(); }
+    if (del && await confirmBox('Retirer du catalogue ?', 'Les clients qui ont déjà cette offre la gardent.', 'Retirer')) {
+      db.catalog.software = db.catalog.software.filter(x => x.id !== del); db.catalog.services = db.catalog.services.filter(x => x.id !== del); save(); render();
+    }
+    if (e.target.closest('#catReset') && await confirmBox('Rétablir les tarifs du site ?', 'Le catalogue reprend les offres et prix publiés sur yan-agency.com. Vos clients ne changent pas.', 'Rétablir', false)) {
+      db.catalog = defaults().catalog; save(); render(); toast('Catalogue rétabli', 'ok');
+    }
+  });
+}
+
+/* ================= Vue : Paramètres ================= */
+function vParametres(v) {
+  const ideas = [
+    ['Synchronisation cloud', 'Firebase Auth + Firestore : mêmes données sur téléphone et ordinateur, sauvegarde automatique.'],
+    ['Paiements Mobile Money', 'Noter le moyen (MVola, Orange Money, Airtel Money, espèces) et la référence de transaction.'],
+    ['Relances automatiques', 'Rappel WhatsApp programmé le 1er et le 5 du mois pour chaque mensualité ouverte.'],
+    ['Devis → client en 1 clic', 'Créer un devis PDF depuis le catalogue, le convertir en client à la signature.'],
+    ['Portail client', 'Lien privé où le client voit ses factures, ses publications prévues et peut valider.'],
+    ['Planning CM intégré', 'Calendrier des publications par client, relié à Octo, avec statut de validation.'],
+    ['Suivi du temps', 'Chronomètre par prestation pour mesurer la rentabilité réelle de chaque client.'],
+    ['Dépenses et marge', 'Budget pub, IA, hébergement par client : marge nette et rentabilité par offre.'],
+  ];
+  v.innerHTML = `<div class="set-grid stagger">
+    ${CLOUD_ON && localStorage.getItem(DB_KEY) && !localStorage.getItem('ya-admin-migrated') ? `<div class="card glass"><div class="card-h"><h2>${ic('upload')} Ancienne console</h2></div>
+      <p>Des données saisies avant la synchronisation sont encore dans ce navigateur. Entrez l’ancien mot de passe de la console pour les ajouter au cloud (les clients déjà présents ne sont pas dupliqués).</p>
+      <form id="migForm" class="set-acts" novalidate><input type="text" name="username" autocomplete="username" value="Yan Agency" hidden>
+        <label class="field" style="flex:1;min-width:180px"><span class="field-label">Ancien mot de passe</span><input type="password" id="migPass" autocomplete="current-password"></label>
+        <button class="btn btn-sm btn-gold" style="align-self:flex-end">${ic('upload')}Importer dans le cloud</button></form></div>` : ''}
+    <div class="card glass"><div class="card-h"><h2>${ic('db')} Sauvegarde</h2></div>
+      <p>${CLOUD_ON ? 'Données synchronisées dans Firebase (Firestore), réservées à votre compte et disponibles hors ligne. Un export de temps en temps reste une bonne assurance.' : 'Les données sont chiffrées dans ce navigateur uniquement. Exportez une sauvegarde régulièrement (fichier non chiffré : gardez-le en lieu sûr).'}</p>
+      <div class="set-acts"><button class="btn btn-sm" id="exJson">${ic('download')}Exporter (.json)</button><label class="btn btn-sm">${ic('upload')}Importer<input type="file" id="imJson" accept="application/json,.json" hidden></label><button class="btn btn-sm" id="exCsv">${ic('download')}CSV du mois</button></div></div>
+    <div class="card glass"><div class="card-h"><h2>${ic('key')} Mot de passe</h2></div>
+      <form id="pwForm" class="set-acts" style="flex-direction:column;align-items:stretch" novalidate>
+        <input type="text" name="username" autocomplete="username" value="Yan Agency" hidden>
+        <label class="field"><span class="field-label">Mot de passe actuel</span><input type="password" id="pw0" autocomplete="current-password"></label>
+        <div class="grid2"><label class="field"><span class="field-label">Nouveau (10 car. min.)</span><input type="password" id="pw1" autocomplete="new-password"></label>
+        <label class="field"><span class="field-label">Confirmer</span><input type="password" id="pw2" autocomplete="new-password"></label></div>
+        <button class="btn btn-sm btn-gold" style="align-self:flex-start">${ic('check')}Changer le mot de passe</button></form></div>
+    <div class="card glass"><div class="card-h"><h2>${ic('lock')} Sécurité</h2></div>
+      <p>Verrouillage automatique après une période sans activité.</p>
+      <div class="set-acts">${seg('lock', [['5', '5 min'], ['15', '15 min'], ['30', '30 min'], ['60', '1 h'], ['0', 'Jamais']], String(db.settings.lock))}</div>
+      <div class="set-acts" style="margin-top:14px"><button class="btn btn-sm" id="logout">${ic('logout')}Se déconnecter</button></div></div>
+    <div class="card glass"><div class="card-h"><h2>${ic('zap')} Données</h2></div>
+      <p>${db.clients.length} client${db.clients.length > 1 ? 's' : ''} · ${Object.keys(db.pay).length} paiement${Object.keys(db.pay).length > 1 ? 's' : ''} pointé${Object.keys(db.pay).length > 1 ? 's' : ''}.</p>
+      <div class="set-acts"><button class="btn btn-sm" id="demo">${ic('spark')}Charger la démo</button><button class="btn btn-sm btn-danger" id="wipe">${ic('trash')}Tout effacer</button></div></div>
+    <div class="card glass" style="grid-column:1/-1"><div class="card-h"><h2>${ic('star')} Prochaines fonctionnalités proposées</h2><small>feuille de route</small></div>
+      <div class="ideas">${ideas.map(([t, d]) => `<div class="idea"><b>${t}</b><span>${d}</span></div>`).join('')}</div></div>
+    <div class="card glass" style="grid-column:1/-1"><div class="card-h"><h2>${ic('clock')} Activité récente</h2></div>
+      ${db.log.length ? `<ul class="list">${db.log.slice(0, 10).map(l => `<li class="row"><div class="row-main"><span>${esc(l.msg)}</span></div><small class="muted">${new Date(l.t).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</small></li>`).join('')}</ul>` : '<div class="mini-empty">Rien pour l’instant.</div>'}</div>
+  </div>`;
+  bindSeg(v, (k, val) => { if (k === 'lock') { db.settings.lock = +val; save(); armIdle(); toast('Verrouillage : ' + (val === '0' ? 'désactivé' : val + ' min'), 'ok'); } });
+  $('#exJson', v).onclick = exportJson;
+  $('#exCsv', v).onclick = exportCsv;
+  $('#imJson', v).onchange = importJson;
+  $('#migForm', v)?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const pass = $('#migPass', v).value, cred = getCred();
+    let local;
+    try { local = await loadDb(await dataKey(pass, cred.salt)); } catch (x) { return toast('Ancien mot de passe incorrect', 'ko'); }
+    const have = new Set(db.clients.map(c => c.id));
+    const add = local.clients.filter(c => !have.has(c.id));
+    add.forEach(c => db.clients.push(c));
+    const ids = new Set(add.flatMap(c => c.items.map(i => i.id)));
+    for (const k in local.pay) if (ids.has(k.slice(0, k.indexOf('|')))) db.pay[k] = local.pay[k];
+    log(`Import ancienne console : ${add.length} client(s)`); save();
+    localStorage.setItem('ya-admin-migrated', '1');   // l'ancienne copie reste dans le navigateur, on masque seulement la carte
+    render(); toast(`${add.length} client(s) importé(s) dans le cloud`, 'ok');
+  });
+  $('#logout', v).onclick = () => lock('Déconnecté.');
+  $('#demo', v).onclick = loadDemo;
+  $('#wipe', v).onclick = async () => {
+    if (await confirmBox('Tout effacer ?', 'Tous les clients, offres et paiements de cette console seront supprimés définitivement. Exportez une sauvegarde avant si besoin.', 'Tout effacer')) {
+      const keep = db.settings; db = defaults(); db.settings = keep; save(); render(); toast('Données effacées', 'ok');
+    }
+  };
+  $('#pwForm', v).addEventListener('submit', async e => {
+    e.preventDefault();
+    const p0 = $('#pw0', v).value, p1 = $('#pw1', v).value, p2 = $('#pw2', v).value, cred = getCred();
+    if (p1.length < 10) return toast('10 caractères minimum', 'ko');
+    if (p1 !== p2) return toast('Les deux mots de passe diffèrent', 'ko');
+    if (CLOUD_ON) {
+      try { await cloud.changePassword(p0, p1); e.target.reset(); toast('Mot de passe Firebase changé', 'ok'); }
+      catch (x) { toast(x.code === 'auth/invalid-credential' || x.code === 'auth/wrong-password' ? 'Mot de passe actuel incorrect' : x.code === 'auth/weak-password' ? 'Mot de passe trop faible' : 'Changement impossible (' + (x.code || 'erreur') + ')', 'ko'); }
+      return;
+    }
+    if (await hashCred('yan agency', p0, cred.salt, cred.iter) !== cred.hash) return toast('Mot de passe actuel incorrect', 'ko');
+    const salt = 'ya-' + hex(crypto.getRandomValues(new Uint8Array(12)));
+    const hash = await hashCred('yan agency', p1, salt, 150000);
+    KEY = await dataKey(p1, salt);
+    await save();
+    localStorage.setItem(CRED_KEY, JSON.stringify({ salt, iter: 150000, hash }));
+    await persistSession(!!localStorage.getItem(SES_KEY));
+    e.target.reset(); toast('Mot de passe changé, données rechiffrées', 'ok');
+  });
+}
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function exportJson() { download(`yan-agency-console-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ya-admin', exportedAt: new Date().toISOString(), data: db }, null, 2), 'application/json'); toast('Sauvegarde exportée', 'ok'); }
+function exportCsv() {
+  const m = ui.month, rows = [['Client', 'Offre', 'Type', 'Formule', 'Montant (Ar)', 'Mois', 'Statut', 'Payé le']];
+  for (const c of db.clients) for (const it of duesFor(c, m)) { const p = db.pay[pk(it, m)]; rows.push([c.name, it.name, it.kind === 'software' ? 'Logiciel' : 'Prestation', MODE_LABEL[it.mode], it.price, m, p ? 'Payé' : 'Non payé', p ? new Date(p.d).toLocaleDateString('fr-FR') : '']); }
+  download(`paiements-${m}.csv`, '﻿' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n'), 'text/csv');
+  toast('CSV exporté', 'ok');
+}
+function importJson(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const j = JSON.parse(r.result), d = j.data || j;
+      if (!Array.isArray(d.clients) || !d.catalog) throw 0;
+      if (!await confirmBox('Remplacer les données ?', `Le fichier contient ${d.clients.length} client(s). Les données actuelles de la console seront remplacées.`, 'Importer', false)) return;
+      db = migrate(d); save(); render(); toast('Sauvegarde importée', 'ok');
+    } catch (x) { toast('Fichier invalide', 'ko'); }
+  };
+  r.readAsText(f); e.target.value = '';
+}
+
+/* ================= Facture imprimable ================= */
+function invoice(c, m) {
+  const d = duesFor(c, m);
+  if (!d.length) return toast(`Rien à facturer en ${mLong(m)}`, 'ko');
+  const idx = db.clients.indexOf(c) + 1, num = `YA-${m.replace('-', '')}-${String(idx).padStart(3, '0')}`;
+  const tot = sum(d, i => i.price), paid = d.every(it => isPaid(it, m));
+  const logo = new URL('../assets/brand/ya-logo.svg', location.href).href;
+  const w = window.open('', '_blank');
+  if (!w) return toast('Autorisez les fenêtres pop-up pour la facture', 'ko');
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Facture ${num}</title><meta name="robots" content="noindex">
+  <style>@page{margin:18mm}body{font:14px/1.5 'Space Grotesk',system-ui,sans-serif;color:#15120c;max-width:760px;margin:30px auto;padding:0 20px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #f2b632;padding-bottom:18px}header img{height:40px}
+  h1{font-size:28px;margin:0;letter-spacing:-.02em}.muted{color:#6d737d}.grid{display:flex;justify-content:space-between;margin:28px 0;gap:30px}
+  table{width:100%;border-collapse:collapse;margin-top:10px}th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6d737d;border-bottom:1px solid #ddd;padding:8px 6px}
+  td{padding:12px 6px;border-bottom:1px solid #eee}td.r,th.r{text-align:right}.tot{display:flex;justify-content:flex-end;margin-top:18px}
+  .tot div{background:#fbf5e6;border:1px solid #f2d58a;border-radius:14px;padding:14px 22px;text-align:right}.tot b{font-size:22px}
+  .stamp{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;${paid ? 'background:#dff7ea;color:#0d7a44' : 'background:#ffe4ea;color:#b4213e'}}
+  footer{margin-top:40px;font-size:12px;color:#6d737d;border-top:1px solid #eee;padding-top:14px}.btn{position:fixed;top:16px;right:16px;padding:10px 18px;border-radius:999px;border:0;background:#f2b632;font-weight:600;cursor:pointer}@media print{.btn{display:none}}</style></head><body>
+  <button class="btn" onclick="print()">Imprimer / PDF</button>
+  <header><div><img src="${logo}" alt="YAN AGENCY"><div class="muted" style="margin-top:8px">Agence digitale · Nosy Be, Madagascar<br>yanagency-nosybe@proton.me · +261 32 19 266 59</div></div>
+  <div style="text-align:right"><h1>Facture</h1><div class="muted">N° ${num}</div><div class="muted">Émise le ${new Date().toLocaleDateString('fr-FR')}</div><div style="margin-top:8px"><span class="stamp">${paid ? 'Payée' : 'À régler'}</span></div></div></header>
+  <div class="grid"><div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">Facturé à</div><b style="font-size:16px">${esc(c.name)}</b><br>${esc(c.company || '')}${c.company ? '<br>' : ''}${esc(c.city || '')}<br>${esc(c.phone || '')}${c.email ? '<br>' + esc(c.email) : ''}</div>
+  <div style="text-align:right"><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">Période</div><b style="text-transform:capitalize">${esc(mLong(m))}</b></div></div>
+  <table><thead><tr><th>Désignation</th><th>Formule</th><th class="r">Montant</th></tr></thead><tbody>
+  ${d.map(it => `<tr><td>${esc(it.name)}</td><td class="muted">${MODE_LABEL[it.mode]}</td><td class="r">${ar(it.price)}</td></tr>`).join('')}</tbody></table>
+  <div class="tot"><div><div class="muted">Total</div><b>${ar(tot)}</b></div></div>
+  <footer>Paiement par Mobile Money (MVola, Orange Money, Airtel Money) ou virement. Merci pour votre confiance.</footer></body></html>`);
+  w.document.close();
+}
+
+/* ================= Démo ================= */
+async function loadDemo() {
+  if (db.clients.length && !await confirmBox('Charger la démo ?', 'Des clients fictifs vont remplacer les données actuelles.', 'Charger', false)) return;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const now = NOW(), S = id => softById(id) || SOFT.find(s => s.id === id), V = id => servById(id) || SERV.find(s => s.id === id);
+  const sw = (id, mode, ago, eng = 0, price) => { const o = S(id); return { id: uid(), kind: 'software', ref: id, name: o.name, mode, price: price ?? (mode === 'abonnement' ? o.sub : o.sale), start: addM(now, -ago), end: null, eng }; };
+  const sv = (id, ago, eng = 0, price, mode) => { const o = V(id); return { id: uid(), kind: 'service', ref: id, name: o.name, cat: o.cat, mode: mode || o.mode, price: price ?? o.price, start: addM(now, -ago), end: null, eng }; };
+  const C = (name, company, sector, phone, since, items, status = 'actif') => ({ id: uid(), name, company, sector, city: 'Nosy Be', phone, email: '', since: addM(now, -since), notes: '', status, created: Date.now(), items });
+  const clients = [
+    C('Villa Ravinala', 'Mme Rasoa', 'Hôtel', '032 00 000 01', 11, [sw('lemon', 'abonnement', 11, 12), sv('cm-croissance', 10, 12), sv('ota', 9), sv('site-hotel', 11)]),
+    C('Le Comptoir d’Hell-Ville', 'M. Andry', 'Commerce', '032 00 000 02', 8, [sw('orbit', 'abonnement', 8, 12), sv('cm-presence', 6)]),
+    C('Tsara Kite School', 'Tiana', 'Excursions / Tourisme', '032 00 000 03', 6, [sv('pack-pro', 6, 12), sv('ads', 4)]),
+    C('Nosy Dive Center', 'Marc', 'Excursions / Tourisme', '032 00 000 04', 5, [sw('octo', 'abonnement', 5), { ...sw('octo', 'vente', 5, 0, 150000), name: 'Mise en service · Octo', setup: true }, sv('cm-intensif', 5)]),
+    C('Résidence Ambatoloaka', 'Hery', 'Immobilier', '032 00 000 05', 4, [sw('tany3d', 'vente', 3, 0, 2000000), sv('site-vitrine', 4), sv('cm-presence', 3)]),
+    C('Ylang Spa', 'Fanja', 'PME / Services', '032 00 000 06', 3, [sw('jarvis', 'abonnement', 3, 6), sv('emails', 2)]),
+    C('Restaurant Le Lagon', 'Paolo', 'Restaurant', '032 00 000 07', 2, [sv('cm-croissance', 2), sv('intervention', 0, 0, 100000)]),
+    C('Mada Excursions', 'Nirina', 'Excursions / Tourisme', '032 00 000 08', 0, [sv('site-boutique', -1), sv('cm-presence', -1)], 'prospect'),
+  ];
+  const pay = {};
+  const lateFor = { 'Le Comptoir d’Hell-Ville': 2, 'Restaurant Le Lagon': 1 };
+  for (const c of clients) {
+    if (c.status === 'prospect') continue;
+    for (const it of c.items) {
+      const months = isRec(it) ? Array.from({ length: mDiff(it.start, now) + 1 }, (_, i) => addM(it.start, i)) : [it.start];
+      for (const m of months) {
+        if (m > now) continue;
+        const back = mDiff(m, now);
+        if (back < (lateFor[c.name] || 0)) continue;
+        if (back === 0 && rnd() < .45) continue;
+        pay[it.id + '|' + m] = { d: new Date(Math.min(Date.now(), mDate(m).getTime() + (3 + rnd() * 10) * 864e5)).toISOString() };
+      }
+    }
+  }
+  const keep = db.settings;
+  db = defaults(); db.settings = keep; db.clients = clients; db.pay = pay; log('Données de démo chargées');
+  save(); render(); toast('Démo chargée : 8 clients fictifs', 'ok');
+}
+
+/* ================= Palette de commandes ================= */
+function palette() {
+  if (layers.some(l => l.dataset.pal)) return;
+  const ov = openLayer(`<div class="palette glass" role="dialog" aria-modal="true" aria-label="Recherche"><div class="palette-in">${ic('search')}<input id="palIn" placeholder="Client, page ou action…" autocomplete="off"><kbd>Échap</kbd></div><ul class="palette-l" id="palL"></ul></div>`, 'palette-wrap');
+  ov.dataset.pal = 1;
+  const acts = [
+    { g: 'Actions', t: 'Nouveau client', i: 'plus', run: () => wizard() },
+    { g: 'Actions', t: 'Pointer les paiements du mois', i: 'calendar', run: () => { ui.month = NOW(); location.hash = '#/paiements'; } },
+    { g: 'Actions', t: 'Exporter une sauvegarde', i: 'download', run: exportJson },
+    { g: 'Actions', t: 'Changer de thème', i: 'moon', run: toggleTheme },
+    { g: 'Actions', t: 'Verrouiller la console', i: 'lock', run: () => lock() },
+    ...Object.entries(VIEWS).map(([k, x]) => ({ g: 'Pages', t: x.title, i: 'right', run: () => { location.hash = '#/' + k; } })),
+  ];
+  let sel = 0, cur = [];
+  const draw = () => {
+    const q = $('#palIn', ov).value.toLowerCase().trim();
+    const cl = db.clients.filter(c => !q || (c.name + ' ' + (c.company || '') + ' ' + (c.sector || '')).toLowerCase().includes(q)).slice(0, 6).map(c => ({ g: 'Clients', t: c.name, sub: ar(clientMrr(c)) + '/mois', c, run: () => openClient(c.id) }));
+    cur = [...cl, ...acts.filter(a => !q || a.t.toLowerCase().includes(q))];
+    sel = Math.min(sel, Math.max(0, cur.length - 1));
+    let g = '';
+    $('#palL', ov).innerHTML = cur.map((x, i) => (x.g !== g ? `<li class="grp">${(g = x.g)}</li>` : '') + `<li data-i="${i}" class="${i === sel ? 'on' : ''}">${x.c ? avatar(x.c) : `<span class="kpi-ic">${ic(x.i)}</span>`}<span>${esc(x.t)}</span>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</li>`).join('') || '<li class="grp">Aucun résultat</li>';
+  };
+  const go = i => { const x = cur[i]; if (!x) return; closeLayer(ov).then(() => x.run()); };
+  $('#palIn', ov).addEventListener('input', () => { sel = 0; draw(); });
+  $('#palIn', ov).addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, cur.length); draw(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + cur.length) % Math.max(1, cur.length); draw(); }
+    if (e.key === 'Enter') { e.preventDefault(); go(sel); }
+  });
+  $('#palL', ov).addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) go(+li.dataset.i); });
+  draw();
+}
+
+/* ================= Thème ================= */
+function syncThemeIcon() { const dark = document.documentElement.dataset.theme !== 'light'; $('#themeBtn').innerHTML = ic(dark ? 'sun' : 'moon'); $('#themeBtn').setAttribute('aria-label', dark ? 'Passer au thème clair' : 'Passer au thème sombre'); }
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('yan-theme-or', t); } catch (e) { }
+  syncThemeIcon();
+}
+
+/* ================= Démarrage ================= */
+$('#loginForm').addEventListener('submit', onLogin);
+$('#passEye').addEventListener('click', () => { const i = $('#loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('#themeBtn').addEventListener('click', toggleTheme);
+$('#lockBtn').addEventListener('click', () => lock());
+$('#addClientBtn').addEventListener('click', () => wizard());
+$('#searchBtn').addEventListener('click', palette);
+$('#menuBtn').addEventListener('click', () => $('#app').classList.toggle('menu-open'));
+addEventListener('hashchange', () => { if (signedIn()) render(); });
+addEventListener('keydown', e => {
+  if (!signedIn()) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette(); }
+  else if (e.key === 'Escape' && layers.length) closeLayer();
+  else if (e.key === 'n' && !layers.length && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); wizard(); }
+});
+addEventListener('scroll', () => $('.top')?.classList.toggle('stuck', scrollY > 8), { passive: true });
+addEventListener('resize', () => layoutSegs());
+addEventListener('storage', e => { if (e.key === DB_KEY && KEY) loadDb(KEY).then(d => { db = d; render(); }).catch(() => { }); });
+
+(async () => {
+  if (CLOUD_ON) {
+    $('.login-foot').textContent = 'Connexion sécurisée Firebase · synchronisée';
+    const fg = $('#forgotBtn'); fg.hidden = false;
+    fg.addEventListener('click', async () => {
+      const raw = $('#loginUser').value.trim(), email = raw.includes('@') ? raw : CFG.adminEmail;
+      if (!email || !cloud) return ($('#loginError').textContent = 'Saisissez votre e-mail dans le champ Identifiant.');
+      try { await cloud.resetPassword(email); $('#loginError').textContent = ''; toast('E-mail de réinitialisation envoyé', 'ok'); }
+      catch (x) { $('#loginError').textContent = 'Envoi impossible (' + (x.code || 'erreur') + ').'; }
+    });
+    return cloudBoot();
+  }
+  if (window.crypto && crypto.subtle && await restoreSession()) enterApp();
+  else showLogin();
+})();
+})();
