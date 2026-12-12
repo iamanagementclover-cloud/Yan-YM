@@ -48,6 +48,7 @@ const P = {
   menu: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -2278,6 +2279,7 @@ $('#lockBtn').addEventListener('click', () => lock());
 $('#addClientBtn').addEventListener('click', () => wizard());
 $('#searchBtn').addEventListener('click', palette);
 $('#revBtn').addEventListener('click', () => revenueForm());
+$('#expBtn').addEventListener('click', () => expenseForm());
 $('#curSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setCurrency(b.dataset.v); });
 $('#menuBtn').addEventListener('click', () => $('#app').classList.toggle('menu-open'));
 addEventListener('hashchange', () => { if (signedIn()) render(); });

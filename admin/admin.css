@@ -633,6 +633,13 @@ kbd { font: 500 11px/1 'Space Grotesk', sans-serif; padding: 5px 7px; border-rad
 /* Bouton « + Revenu » et sa fenêtre */
 .btn-rev { height: 42px; border-color: rgba(47, 212, 126, .4); color: var(--ok); background: rgba(47, 212, 126, .08); }
 .btn-rev:hover { border-color: var(--ok); box-shadow: 0 0 22px -8px rgba(47, 212, 126, .8); }
+.btn-exp { height: 42px; border-color: rgba(255, 84, 112, .4); color: var(--ko); background: rgba(255, 84, 112, .08); }
+.btn-exp:hover { border-color: var(--ko); box-shadow: 0 0 22px -8px rgba(255, 84, 112, .8); }
+/* Barre du haut : quand la place manque, les boutons passent en icône seule plutôt que d'être coupés */
+.top > * { flex-shrink: 0; }
+.top .top-title { flex-shrink: 1; }
+@media (max-width: 1320px) { #addClientBtn span { display: none; } #addClientBtn { width: 42px; padding: 0; } }
+@media (max-width: 1020px) { .btn-rev span, .btn-exp span { display: none; } .btn-rev, .btn-exp { width: 42px; padding: 0; } }
 .modal .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .modal .seg::-webkit-scrollbar { display: none; }
 .rv-calc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; border-radius: var(--r-md); background: rgba(47, 212, 126, .06); border: 1px dashed rgba(47, 212, 126, .3); }
@@ -643,8 +650,8 @@ kbd { font: 500 11px/1 'Space Grotesk', sans-serif; padding: 5px 7px; border-rad
 .seg.seg-chips button { transition: color .25s, background .3s var(--ease), box-shadow .3s; }
 .seg.seg-chips button.on { background: var(--metal-or); color: #1a1204; box-shadow: 0 6px 18px -8px rgba(242, 182, 50, .8); }
 @media (max-width: 640px) {
-  .btn-rev span { display: none; }
-  .btn-rev { width: 42px; padding: 0; }
+  .btn-rev span, .btn-exp span { display: none; }
+  .btn-rev, .btn-exp { width: 42px; padding: 0; }
   .rv-calc { grid-template-columns: 1fr; }
 }
 

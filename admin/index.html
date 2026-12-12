@@ -10,7 +10,7 @@
 <link rel="icon" href="../assets/brand/ya-mark.svg" type="image/svg+xml">
 <script>(function(){var t='dark';try{t=localStorage.getItem('yan-theme-or')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
 <link rel="stylesheet" href="../css/fonts.css">
-<link rel="stylesheet" href="./admin.css?v=20261212p">
+<link rel="stylesheet" href="./admin.css?v=20261212s">
 </head>
 <body>
 
@@ -87,9 +87,10 @@
         <h1 id="topTitle">Tableau de bord</h1>
       </div>
       <div class="seg cur-seg" id="curSeg" data-seg="cur" role="group" aria-label="Devise"><button type="button" data-v="MGA" class="on">Ar</button><button type="button" data-v="EUR">€</button></div>
-      <button class="btn btn-rev" id="revBtn" type="button" aria-label="Ajouter un revenu"><i data-ic="plus"></i><span>Revenu</span></button>
+      <button class="btn btn-rev" id="revBtn" type="button" aria-label="Ajouter un revenu" title="Ajouter un revenu"><i data-ic="plus"></i><span>Revenu</span></button>
+      <button class="btn btn-exp" id="expBtn" type="button" aria-label="Ajouter une dépense" title="Ajouter une dépense"><i data-ic="minus"></i><span>Dépense</span></button>
       <button class="search-btn" id="searchBtn" type="button"><i data-ic="search"></i><span>Rechercher…</span><kbd>Ctrl K</kbd></button>
-      <button class="btn btn-gold" id="addClientBtn" type="button"><i data-ic="plus"></i><span>Nouveau client</span></button>
+      <button class="btn btn-gold" id="addClientBtn" type="button" aria-label="Nouveau client" title="Nouveau client"><i data-ic="plus"></i><span>Nouveau client</span></button>
     </header>
     <section class="view" id="view" tabindex="-1"></section>
   </div>
@@ -99,6 +100,6 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="./firebase-config.js?v=20261212c"></script>
-<script src="./admin.js?v=20261212q"></script>
+<script src="./admin.js?v=20261212r"></script>
 </body>
 </html>
