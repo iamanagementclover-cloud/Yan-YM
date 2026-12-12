@@ -80,14 +80,14 @@ const paintIcons = (root = document) => $$('i[data-ic]', root).forEach(el => { e
 
 /* ================= Catalogue par défaut (tarifs du site) ================= */
 const SOFT = [
-  { id: 'lemon', name: 'Lemon', desc: 'Gestion hôtelière', color: '#ffd84a', sub: 250000, sale: 3000000, setup: 0 },
-  { id: 'orbit', name: 'Orbit', desc: 'Caisse, stock et comptabilité', color: '#6fa4ff', sub: 250000, sale: 0, setup: 0 },
+  { id: 'lemon', name: 'Lemon', desc: 'Gestion hôtelière', color: '#a8f800', sub: 250000, sale: 3000000, setup: 0 },   // vert citron du logo
+  { id: 'orbit', name: 'Orbit', desc: 'Caisse, stock et comptabilité', color: '#70f868', sub: 250000, sale: 0, setup: 0 }, // vert menthe du logo
   { id: 'jarvis', name: 'Jarvis', desc: "L'employé IA", color: '#b28cff', sub: 300000, sale: 0, setup: 0 },
   { id: 'octo', name: 'Octo', desc: 'Outil de community management', color: '#ff9a2e', sub: 250000, sale: 0, setup: 150000 },
   { id: 'tany3d', name: 'Tany 3D', desc: 'Plans et visites 3D', color: '#2fd47e', sub: 0, sale: 300000, setup: 0 },
 ];
 const CATS = ['Community management', 'Marketing', 'Site web', 'Automatisation', 'Pack'];
-const CAT_COLOR = { 'Community management': '#f2b632', Marketing: '#ff6b9a', 'Site web': '#4fd1e8', Automatisation: '#b28cff', Pack: '#e4e8ee' };
+const CAT_COLOR = { 'Community management': '#4f8dff', Marketing: '#ff6b9a', 'Site web': '#4fd1e8', Automatisation: '#b28cff', Pack: '#e4e8ee' };
 const SERV = [
   { id: 'cm-presence', name: 'Réseaux sociaux · Présence', cat: 'Community management', mode: 'mensuel', price: 250000, desc: '2 posts / semaine, 1 réseau' },
   { id: 'cm-croissance', name: 'Réseaux sociaux · Croissance', cat: 'Community management', mode: 'mensuel', price: 450000, desc: '3 posts / semaine, Facebook + Instagram' },
@@ -159,6 +159,9 @@ function migrate(d) {
   d.catalog = d.catalog || base.catalog;
   d.catalog.software = d.catalog.software || base.catalog.software;
   d.catalog.services = d.catalog.services || base.catalog.services;
+  // Anciennes couleurs par défaut -> couleurs des logos (une couleur choisie à la main n'est pas touchée)
+  const OLD = { lemon: '#ffd84a', orbit: '#6fa4ff' };
+  d.catalog.software.forEach(s => { if (OLD[s.id] && (s.color || '').toLowerCase() === OLD[s.id]) s.color = SOFT.find(x => x.id === s.id).color; });
   d.clients = Array.isArray(d.clients) ? d.clients : [];
   d.clients.forEach(c => { c.items = Array.isArray(c.items) ? c.items : []; c.status = STATUS[c.status] ? c.status : 'actif'; });
   d.pay = d.pay || {}; d.log = d.log || []; d.settings = Object.assign({ lock: 30, currency: 'MGA', rate: 5000 }, d.settings);
@@ -740,7 +743,8 @@ function donutSvg() {
   for (const c of db.clients) for (const it of duesFor(c, now).filter(isRec)) {
     const g = itemGroup(it); groups[g] = groups[g] || { v: 0, c: itemColor(it) }; groups[g].v += it.price;
   }
-  const arr = Object.entries(groups).sort((a, b) => b[1].v - a[1].v), tot = sum(arr, x => x[1].v);
+  // Les offres à 0 Ar n'ont pas de part : sans ce filtre, leur arc vide s'affichait comme un point.
+  const arr = Object.entries(groups).filter(([, g]) => g.v > 0).sort((a, b) => b[1].v - a[1].v), tot = sum(arr, x => x[1].v);
   if (!tot) return '<div class="mini-empty">Aucun revenu récurrent ce mois.</div>';
   let acc = 0;
   const arcs = arr.map(([, g]) => { const p = g.v / tot * 100; const s = `<circle class="seg-arc" cx="21" cy="21" r="15.915" fill="none" stroke="${g.c}" stroke-width="5" stroke-dasharray="0 100" data-dash="${Math.max(0, p - .8)} ${100 - Math.max(0, p - .8)}" stroke-dashoffset="${-acc}" stroke-linecap="round"/>`; acc += p; return s; }).join('');
