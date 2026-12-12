@@ -87,7 +87,16 @@ const SOFT = [
   { id: 'tany3d', name: 'Tany 3D', desc: 'Plans et visites 3D', color: '#2fd47e', sub: 0, sale: 300000, setup: 0 },
 ];
 const CATS = ['Community management', 'Marketing', 'Site web', 'Automatisation', 'Pack'];
-const CAT_COLOR = { 'Community management': '#4f8dff', Marketing: '#ff6b9a', 'Site web': '#4fd1e8', Automatisation: '#b28cff', Pack: '#e4e8ee' };
+const CAT_COLOR = { 'Community management': '#4f8dff', Marketing: '#ff6b9a', 'Site web': '#4fd1e8', Automatisation: '#b28cff', Pack: '#e4e8ee',
+  Commission: '#2fd47e', Formation: '#ffd166', 'Déplacement': '#ff8a5b', Intervention: '#5ad1c8', 'Autre revenu': '#c3c8d0' };
+// Revenus ponctuels saisis avec « + Revenu » (comptés dans les Prestations)
+const EXTRA = [
+  { id: 'commission', label: 'Commission', cat: 'Commission', name: 'Commission sur réservations' },
+  { id: 'formation', label: 'Formation', cat: 'Formation', name: 'Formation' },
+  { id: 'deplacement', label: 'Déplacement', cat: 'Déplacement', name: 'Frais de déplacement' },
+  { id: 'intervention', label: 'Intervention', cat: 'Intervention', name: 'Intervention' },
+  { id: 'autre', label: 'Autre', cat: 'Autre revenu', name: 'Autre revenu' },
+];
 const SERV = [
   { id: 'cm-presence', name: 'Réseaux sociaux · Présence', cat: 'Community management', mode: 'mensuel', price: 250000, desc: '2 posts / semaine, 1 réseau' },
   { id: 'cm-croissance', name: 'Réseaux sociaux · Croissance', cat: 'Community management', mode: 'mensuel', price: 450000, desc: '3 posts / semaine, Facebook + Instagram' },
@@ -391,6 +400,8 @@ const softById = id => db.catalog.software.find(s => s.id === id);
 const servById = id => db.catalog.services.find(s => s.id === id);
 const itemColor = it => it.kind === 'software' ? (softById(it.ref)?.color || '#f2b632') : (CAT_COLOR[it.cat] || '#e4e8ee');
 const itemGroup = it => it.kind === 'software' ? it.name.replace(/^Mise en service · /, '') : (it.cat || 'Autres');
+// Sous-titre d'une offre : formule, ou type de revenu saisi avec « + Revenu », suivi de la note éventuelle
+const itemSub = it => (it.extra ? esc(it.cat || 'Revenu') : MODE_LABEL[it.mode]) + (it.note ? ' · ' + esc(it.note) : '');
 const engEnd = it => it.eng > 0 && isRec(it) ? addM(it.start, it.eng - 1) : null;
 function avatar(c, cls = '') {
   const ini = (c.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -925,7 +936,7 @@ function drawDrawer(ov, c) {
   const itemRow = it => {
     const e = engEnd(it), stopped = it.end && it.end < now;
     return `<li class="row" style="${stopped ? 'opacity:.55' : ''}"><span class="dot" style="color:${itemColor(it)};background:${itemColor(it)}"></span>
-      <div class="row-main"><b>${esc(it.name)}</b><small>${MODE_LABEL[it.mode]} · ${isRec(it) ? 'depuis' : 'en'} ${esc(mLong(it.start))}${e ? ` · engagement jusqu'à ${esc(mShort(e))} ${e.slice(0, 4)}` : ''}${it.end ? ` · arrêté ${esc(mShort(it.end))} ${it.end.slice(0, 4)}` : ''}</small></div>
+      <div class="row-main"><b>${esc(it.name)}</b><small>${itemSub(it)} · ${isRec(it) ? 'depuis' : 'en'} ${esc(mLong(it.start))}${e ? ` · engagement jusqu'à ${esc(mShort(e))} ${e.slice(0, 4)}` : ''}${it.end ? ` · arrêté ${esc(mShort(it.end))} ${it.end.slice(0, 4)}` : ''}</small></div>
       <div class="row-end"><b class="num">${ar(it.price)}</b><small class="muted" style="display:block;font-size:11px">${isRec(it) ? '/ mois' : 'une fois'}</small></div>
       <button class="icon-btn sm" data-edit="${it.id}" aria-label="Modifier">${ic('edit')}</button></li>`;
   };
@@ -954,6 +965,7 @@ function drawDrawer(ov, c) {
     </div>
     <div class="drawer-f">
       ${waLink(c, '') ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${esc(waLink(c, o.total || clientMonth(c, now).exp > clientMonth(c, now).paid ? reminderText(c) : `Bonjour ${c.name}, `))}">${ic('wa')}${o.total ? 'Relancer' : 'WhatsApp'}</a>` : ''}
+      <button class="btn btn-sm" data-a="revenue">${ic('wallet')}Revenu</button>
       <button class="btn btn-sm" data-a="invoice">${ic('file')}Facture ${esc(mShort(ui.month))}</button>
       <button class="btn btn-sm" data-a="edit">${ic('edit')}Modifier</button>
       <span style="flex:1"></span>
@@ -964,6 +976,7 @@ function drawDrawer(ov, c) {
     const calm = e.target.closest('[data-m]')?.dataset.m;
     if (a === 'close') closeLayer(ov);
     else if (a === 'invoice') invoice(c, ui.month);
+    else if (a === 'revenue') revenueForm(c.id);
     else if (a === 'quote') quoteForm(null, c.id);
     else if (e.target.closest('[data-qopen]')) { const q = db.quotes.find(x => x.id === e.target.closest('[data-qopen]').dataset.qopen); if (q) quoteForm(q); }
     else if (a === 'edit') clientForm(c);
@@ -1191,6 +1204,85 @@ function itemForm(c, it, kindArg) {
   });
 }
 
+/* ================= « + Revenu » : commission, formation, déplacement, intervention ================= */
+function revenueForm(presetClient) {
+  if (!db.clients.length) {
+    toast('Ajoutez d’abord un client', 'ko');
+    return wizard();
+  }
+  const now = NOW(), prev = addM(now, -1);
+  const S = { clientId: presetClient && client(presetClient) ? presetClient : '', type: 'commission', month: now, paid: true, nameTouched: false, base: 0, rate: 0 };
+  const list = db.clients.slice().sort((a, b) => (a.status === 'prospect') - (b.status === 'prospect') || a.name.localeCompare(b.name));
+  const ov = openLayer(`<form class="modal glass" novalidate role="dialog" aria-modal="true">
+    <div class="modal-h"><span class="kpi-ic">${ic('wallet')}</span><h2>Ajouter un revenu</h2><button type="button" class="icon-btn" data-a="x" aria-label="Fermer">${ic('x')}</button></div>
+    <div class="modal-b">
+      <label class="field"><span class="field-label">Client *</span><select id="rvClient"><option value="">Choisir un client…</option>${list.map(c => `<option value="${c.id}" ${c.id === S.clientId ? 'selected' : ''}>${esc(c.name)}${c.status === 'prospect' ? ' (prospect)' : ''}</option>`).join('')}</select></label>
+      <div class="field"><span class="field-label">Type</span>${seg('rvType', EXTRA.map(t => [t.id, t.label]), S.type)}</div>
+      <div class="field"><span class="field-label">Mois</span>${seg('rvMonth', [[now, mLong(now)], [prev, mLong(prev)], ['other', 'Autre mois']], S.month)}</div>
+      <label class="field" id="rvOtherWrap" hidden style="max-width:240px"><span class="field-label">Autre mois</span><input type="month" id="rvOther" value="${addM(now, -2)}"></label>
+      <div class="rv-calc" id="rvCalc">
+        <label class="field money"><span class="field-label">Montant généré pour le client</span><input type="number" id="rvBase" min="0" step="${moneyStep()}" inputmode="decimal" placeholder="Ex. réservations apportées"></label>
+        <label class="field"><span class="field-label">Taux de commission (%)</span><input type="number" id="rvRate" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Ex. 10"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span class="field-label">Libellé</span><input id="rvName" value="${esc(EXTRA[0].name)}"></label>
+        <label class="field money"><span class="field-label">Montant gagné *</span><input type="number" id="rvAmount" min="0" step="${moneyStep()}" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <label class="field"><span class="field-label">Note (facultatif)</span><input id="rvNote" placeholder="Ex. 8 réservations directes via le site"></label>
+      <div class="field"><span class="field-label">Statut</span>${seg('rvPaid', [['1', 'Déjà payé'], ['0', 'À encaisser']], '1')}</div>
+    </div>
+    <div class="modal-f"><span class="grow" id="rvSum"></span><button type="button" class="btn btn-ghost" data-a="x">Annuler</button><button class="btn btn-gold">${ic('check')}Ajouter</button></div></form>`);
+  const $o = s => $(s, ov);
+  ['rvType', 'rvMonth'].forEach(k => $o(`[data-seg=${k}]`).classList.add('seg-chips'));
+  const monthOf = () => S.month === 'other' ? (okMonth($o('#rvOther').value) ? $o('#rvOther').value : prev) : S.month;
+  const summary = () => {
+    const c = client($o('#rvClient').value), amt = fromDisp($o('#rvAmount').value);
+    $o('#rvSum').innerHTML = c && amt ? `<b class="gold num">${ar(amt)}</b> · ${esc(c.name)} · ${esc(mLong(monthOf()))}` : '';
+  };
+  const calc = () => {
+    if (S.type !== 'commission') return;
+    const base = +$o('#rvBase').value || 0, rate = +$o('#rvRate').value || 0;
+    if (base && rate) $o('#rvAmount').value = Math.round(base * rate) / 100;
+    summary();
+  };
+  bindSeg(ov, (k, val) => {
+    if (k === 'rvType') {
+      S.type = val;
+      const t = EXTRA.find(x => x.id === val);
+      if (!S.nameTouched) $o('#rvName').value = t.name;
+      $o('#rvCalc').hidden = val !== 'commission';
+      $o('#rvNote').placeholder = val === 'commission' ? 'Ex. 8 réservations directes via le site' : val === 'deplacement' ? 'Ex. Hell-Ville → Ambatoloaka, aller-retour' : 'Détail, nombre d’heures…';
+    }
+    if (k === 'rvMonth') { S.month = val; $o('#rvOtherWrap').hidden = val !== 'other'; }
+    if (k === 'rvPaid') S.paid = val === '1';
+    summary();
+  });
+  $o('#rvName').addEventListener('input', () => { S.nameTouched = true; });
+  ['#rvBase', '#rvRate'].forEach(s => $o(s).addEventListener('input', calc));
+  ['#rvAmount', '#rvOther', '#rvClient'].forEach(s => { $o(s).addEventListener('input', summary); $o(s).addEventListener('change', summary); });
+  ov.addEventListener('click', e => { if (e.target.closest('[data-a=x]')) closeLayer(ov); });
+  $('form', ov).addEventListener('submit', e => {
+    e.preventDefault();
+    const c = client($o('#rvClient').value);
+    if (!c) { $o('#rvClient').focus(); return toast('Choisissez un client', 'ko'); }
+    const amt = fromDisp($o('#rvAmount').value);
+    if (!(amt > 0)) { $o('#rvAmount').focus(); return toast('Indiquez le montant gagné', 'ko'); }
+    const t = EXTRA.find(x => x.id === S.type), m = monthOf();
+    const note = $o('#rvNote').value.trim();
+    const base = fromDisp($o('#rvBase').value), rate = +$o('#rvRate').value || 0;
+    const it = { id: uid(), kind: 'service', ref: 'extra-' + t.id, name: $o('#rvName').value.trim() || t.name, cat: t.cat, mode: 'oneshot', price: amt, start: m, end: null, eng: 0, extra: t.id,
+      note: note || (t.id === 'commission' && base && rate ? `${rate} % de ${ar(base)}` : '') };
+    c.items.push(it);
+    if (S.paid) setPaid(it, m, true);
+    if (c.status === 'prospect') c.status = 'actif';
+    log(`Revenu ${t.label.toLowerCase()} : ${ar(amt)} · ${c.name} · ${mLong(m)}`); save();
+    closeLayer(ov);
+    toast(`${ar(amt)} ajouté à ${c.name} (${mLong(m)}${S.paid ? ', payé' : ', à encaisser'})`, 'ok');
+    render(); refreshDrawer();
+  });
+  requestAnimationFrame(() => (S.clientId ? $o('#rvAmount') : $o('#rvClient')).focus());
+}
+
 /* ================= Vue : Paiements (calendrier mensuel) ================= */
 function vPaiements(v) {
   if (!db.clients.length) { vDashboard(v); return; }
@@ -1260,7 +1352,7 @@ function pcardTop(c) {
 function pitemHtml(it, m) {
   const paid = isPaid(it, m), info = db.pay[pk(it, m)];
   return `<li class="pitem ${paid ? 'paid' : 'unpaid'}" data-it="${it.id}"><span class="dot" style="color:${itemColor(it)};background:${itemColor(it)}"></span>
-    <div class="row-main"><b>${esc(it.name)}</b><small class="muted">${MODE_LABEL[it.mode]}${paid && info?.d ? ` · payé le ${new Date(info.d).toLocaleDateString('fr-FR')}` : ''}</small></div>
+    <div class="row-main"><b>${esc(it.name)}</b><small class="muted">${itemSub(it)}${paid && info?.d ? ` · payé le ${new Date(info.d).toLocaleDateString('fr-FR')}` : ''}</small></div>
     <span class="pitem-price num">${ar(it.price)}</span>
     <button type="button" class="sw" role="switch" aria-checked="${paid}" aria-label="${esc(it.name)} : ${paid ? 'payé' : 'non payé'}"></button></li>`;
 }
@@ -1285,7 +1377,7 @@ function togglePay(sw, v) {
   save();
   sw.setAttribute('aria-checked', val); sw.classList.remove('pop'); void sw.offsetWidth; sw.classList.add('pop');
   li.classList.toggle('paid', val); li.classList.toggle('unpaid', !val);
-  li.querySelector('small').innerHTML = MODE_LABEL[it.mode] + (val ? ` · payé le ${new Date().toLocaleDateString('fr-FR')}` : '');
+  li.querySelector('small').innerHTML = itemSub(it) + (val ? ` · payé le ${new Date().toLocaleDateString('fr-FR')}` : '');
   if (val) burst(sw);
   const refresh = () => {
     const x = clientMonth(c, m);
@@ -1898,6 +1990,7 @@ function palette() {
   const acts = [
     { g: 'Actions', t: 'Nouveau client', i: 'plus', run: () => wizard() },
     { g: 'Actions', t: 'Nouveau devis', i: 'file', run: () => quoteForm() },
+    { g: 'Actions', t: 'Ajouter un revenu (commission, formation…)', i: 'wallet', run: () => revenueForm() },
     { g: 'Actions', t: 'Pointer les paiements du mois', i: 'calendar', run: () => { ui.month = NOW(); location.hash = '#/paiements'; } },
     { g: 'Actions', t: 'Exporter une sauvegarde', i: 'download', run: exportJson },
     { g: 'Actions', t: 'Changer de thème', i: 'moon', run: toggleTheme },
@@ -1940,6 +2033,7 @@ $('#themeBtn').addEventListener('click', toggleTheme);
 $('#lockBtn').addEventListener('click', () => lock());
 $('#addClientBtn').addEventListener('click', () => wizard());
 $('#searchBtn').addEventListener('click', palette);
+$('#revBtn').addEventListener('click', () => revenueForm());
 $('#curSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setCurrency(b.dataset.v); });
 $('#menuBtn').addEventListener('click', () => $('#app').classList.toggle('menu-open'));
 addEventListener('hashchange', () => { if (signedIn()) render(); });
