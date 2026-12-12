@@ -625,6 +625,7 @@ function vDashboard(v) {
         <div class="card-h"><h2>Répartition du récurrent</h2></div>
         ${donutSvg()}
       </div>
+      <div class="card glass" id="mixCard">${mixCardHtml()}</div>
       <div class="card glass">
         <div class="card-h"><h2>À relancer</h2><small>${late.length}</small></div>
         ${late.length ? `<ul class="list">${late.slice(0, 6).map(({ c, o }) => `
@@ -696,7 +697,72 @@ function bindRevCard(v) {
     ui.year = d === 0 ? cur : String(+ui.year + d);
     card.innerHTML = revCardHtml();
     bindChart(card);
+    drawMix();                                           // la répartition suit l'année choisie
   });
+  const mix = $('#mixCard', v);
+  if (mix) bindSeg(mix, (k, val) => { if (k === 'mixv') ui.mixView = val; if (k === 'mixb') ui.mixBase = val; drawMix(); });
+}
+
+/* Répartition de l'activité : sites web, logiciels, prestations (année de la carte Revenus) */
+const MIX = [
+  { key: 'site', label: 'Sites web', color: '#4fd1e8' },
+  { key: 'soft', label: 'Logiciels', color: '#f2b632' },
+  { key: 'serv', label: 'Prestations', color: '#b28cff' },
+];
+const mixKey = it => it.kind === 'software' ? 'soft' : it.cat === 'Site web' ? 'site' : 'serv';
+function mixStats(y, onlyOneShot, paidOnly) {
+  const g = { site: { one: 0, rec: 0 }, soft: { one: 0, rec: 0 }, serv: { one: 0, rec: 0 } };
+  for (const c of db.clients) {
+    if (!billable(c)) continue;
+    for (const it of c.items) {
+      const rec = isRec(it);
+      if (onlyOneShot && rec) continue;
+      for (let i = 1; i <= 12; i++) {
+        const m = y + '-' + String(i).padStart(2, '0');
+        if (!dueIn(it, m) || (paidOnly && !isPaid(it, m))) continue;
+        g[mixKey(it)][rec ? 'rec' : 'one'] += it.price;
+      }
+    }
+  }
+  const rows = MIX.map(d => ({ ...d, one: g[d.key].one, rec: g[d.key].rec, v: g[d.key].one + g[d.key].rec }));
+  return { rows, tot: sum(rows, r => r.v) };
+}
+function mixCardHtml() {
+  const view = ui.mixView || 'oneshot', base = ui.mixBase || 'billed', y = ui.year;
+  const { rows, tot } = mixStats(y, view === 'oneshot', base === 'paid');
+  const shown = rows.filter(r => r.v > 0).sort((a, b) => b.v - a.v);
+  // Arrondi au plus fort reste : les pourcentages affichés totalisent toujours 100 %
+  const raw = shown.map(r => tot ? r.v / tot * 100 : 0), base100 = raw.map(Math.floor);
+  let left = tot ? 100 - sum(base100) : 0;
+  raw.map((x, i) => [x - base100[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { base100[i]++; left--; } });
+  const pctOf = new Map(shown.map((r, i) => [r.key, base100[i]]));
+  const pctKey = k => pctOf.get(k) || 0;
+  let acc = 0;
+  const arcs = shown.map(r => { const p = r.v / tot * 100, g = shown.length > 1 ? .8 : 0; const s = `<circle class="seg-arc" cx="21" cy="21" r="15.915" fill="none" stroke="${r.color}" stroke-width="5" stroke-dasharray="0 100" data-dash="${Math.max(0, p - g)} ${100 - Math.max(0, p - g)}" stroke-dashoffset="${-acc}" stroke-linecap="${shown.length > 1 ? 'round' : 'butt'}"/>`; acc += p; return s; }).join('');
+  const what = view === 'oneshot' ? 'ventes ponctuelles' : 'chiffre d’affaires total';
+  return `
+    <div class="card-h mix-h"><div><h2>Répartition de l’activité</h2><small>${what} · ${base === 'paid' ? 'encaissé' : 'facturé'} en ${esc(y)}</small></div></div>
+    <div class="mix-ctrl">${seg('mixv', [['oneshot', 'Ponctuel'], ['all', 'Toute l’activité']], view)}${seg('mixb', [['billed', 'Facturé'], ['paid', 'Encaissé']], base)}</div>
+    <div class="mix-body mix-${view}">
+      ${tot ? `<div class="donut-wrap"><div class="donut"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--line)" stroke-width="5"/>${arcs}</svg>
+          <div class="donut-c"><div><b class="num">${arShort(tot)}</b><small>${SYM()} · ${esc(y)}</small></div></div></div>
+        <ul class="legend">${shown.map(r => `<li><i style="background:${r.color};box-shadow:0 0 8px ${r.color}"></i><span>${r.label}</span><b class="num">${pctKey(r.key)} %</b></li>`).join('')}</ul></div>
+        <div class="mix-bars">${rows.map(r => `
+          <div class="mix-row">
+            <div class="mix-row-h"><span><i style="background:${r.color}"></i>${r.label}</span><b class="num">${ar(r.v)}</b></div>
+            <div class="mix-track"><i class="mix-rec" style="--w:${tot ? r.rec / tot * 100 : 0}%;background:${r.color}"></i><i class="mix-one" style="--w:${tot ? r.one / tot * 100 : 0}%;background:${r.color}"></i></div>
+            ${view === 'all' && r.v ? `<small class="muted">${Math.round(r.rec / r.v * 100)} % récurrent · ${Math.round(r.one / r.v * 100)} % ponctuel</small>` : ''}
+          </div>`).join('')}
+          ${view === 'all' ? '<div class="mix-key"><span><i class="k-rec"></i>Récurrent</span><span><i class="k-one"></i>Ponctuel</span></div>' : ''}
+        </div>`
+      : `<div class="mini-empty">Aucun montant ${base === 'paid' ? 'encaissé' : 'facturé'} en ${esc(y)}${view === 'oneshot' ? ' sur des ventes ponctuelles' : ''}.</div>`}
+    </div>`;
+}
+function drawMix() {
+  const card = $('#mixCard'); if (!card) return;
+  card.innerHTML = mixCardHtml();
+  paintIcons(card);
+  requestAnimationFrame(() => { layoutSegs(card); setTimeout(animateArcs, 40); });
 }
 function kpi(i, label, val, fmt, sub, extra = '', tc = '', tint = '') {
   return `<div class="kpi glass" style="${tc ? `--tc:${tc};` : ''}${tint ? `--tint:${tint}` : ''}">
@@ -807,6 +873,7 @@ function upcomingHtml() {
 function animateArcs() {
   $$('.ring-v[data-off]').forEach(el => { el.style.strokeDashoffset = el.dataset.off; el.removeAttribute('data-off'); });
   $$('.seg-arc[data-dash]').forEach(el => { el.style.strokeDasharray = el.dataset.dash; el.removeAttribute('data-dash'); });
+  $$('.mix-track i').forEach(el => { el.style.width = el.style.getPropertyValue('--w'); });
 }
 
 /* ================= Vue : Clients ================= */
