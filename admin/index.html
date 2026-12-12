@@ -10,7 +10,7 @@
 <link rel="icon" href="../assets/brand/ya-mark.svg" type="image/svg+xml">
 <script>(function(){var t='dark';try{t=localStorage.getItem('yan-theme-or')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
 <link rel="stylesheet" href="../css/fonts.css">
-<link rel="stylesheet" href="./admin.css?v=20261212s">
+<link rel="stylesheet" href="./admin.css?v=20261213a">
 </head>
 <body>
 
@@ -57,10 +57,11 @@
 <!-- ============ Application ============ -->
 <div class="app" id="app" hidden>
   <aside class="side glass" id="side">
-    <a class="side-brand" href="#/dashboard">
+    <button class="side-brand" id="brandBtn" type="button" aria-haspopup="dialog" aria-label="Changer d'application" title="Changer d'application">
       <img src="../assets/brand/ya-mark.svg" alt="" width="46" height="19">
       <span><b>YAN AGENCY</b><small>Console</small></span>
-    </a>
+      <i class="side-brand-sw" data-ic="apps"></i>
+    </button>
     <nav class="side-nav" id="sideNav" aria-label="Menu">
       <a href="#/dashboard" data-view="dashboard"><i data-ic="grid"></i><span>Tableau de bord</span></a>
       <a href="#/clients" data-view="clients"><i data-ic="users"></i><span>Clients</span><em id="navCountClients"></em></a>
@@ -100,6 +101,6 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="./firebase-config.js?v=20261212c"></script>
-<script src="./admin.js?v=20261212r"></script>
+<script src="./admin.js?v=20261213b"></script>
 </body>
 </html>

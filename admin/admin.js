@@ -76,6 +76,8 @@ const P = {
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   repeat: '<path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
   star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  apps: '<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 const paintIcons = (root = document) => $$('i[data-ic]', root).forEach(el => { el.innerHTML = ic(el.dataset.ic); });
@@ -2271,7 +2273,36 @@ function toggleTheme() {
   syncThemeIcon();
 }
 
+/* ================= Sélecteur d'applications (clic sur le logo) ================= */
+// URLs à ajuster si une app change d'adresse.
+const APPS = [
+  { id: 'lemon', name: 'Lemon', desc: 'Gestion hôtelière', url: 'https://lemon-hotel.web.app', color: '#a8f800',
+    logo: '<img class="app-logo-img on-dark" src="../assets/lemon.png" alt="Lemon"><img class="app-logo-img on-light" src="../assets/lemon-dark.png" alt="Lemon">' },
+  { id: 'orbit', name: 'Orbit', desc: 'Caisse, stock et comptabilité', url: 'https://orbit-ia.cloud', color: '#70f868',
+    logo: '<img class="app-logo-img on-dark" src="../assets/orbit.png" alt="Orbit"><img class="app-logo-img on-light" src="../assets/orbit-dark.png" alt="Orbit">' },
+  { id: 'airbnb', name: 'Airbnb', desc: 'Espace hôte', url: 'https://www.airbnb.fr/hosting', color: '#ff385c', clear: true,
+    logo: '<svg class="app-mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#ff385c" stroke-width="2.6" stroke-linejoin="round"><path d="M16 3c-1.4 0-2.4.9-3.2 2.5L5.2 21.3c-.6 1.3-.8 2.2-.6 3.3.4 2.4 2.4 4.2 4.9 4.2 2.1 0 4.1-1.4 6.5-4 2.4 2.6 4.4 4 6.5 4 2.5 0 4.5-1.8 4.9-4.2.2-1.1 0-2-.6-3.3L19.2 5.5C18.4 3.9 17.4 3 16 3z"/><path d="M16 24.8c-2.4-3-3.8-5.4-3.8-7.4 0-2.1 1.6-3.5 3.8-3.5s3.8 1.4 3.8 3.5c0 2-1.4 4.4-3.8 7.4z"/></g></svg><span class="app-word" style="color:#ff385c">airbnb</span>' },
+  { id: 'booking', name: 'Booking.com', desc: 'Extranet partenaire', url: 'https://admin.booking.com/', color: '#2a7de1', clear: true,
+    logo: '<svg class="app-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#003580"/><text x="7" y="23.5" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#fff">B</text><circle cx="23.2" cy="21.6" r="2.3" fill="#009fe3"/></svg><span class="app-word"><b>Booking</b>.com</span>' },
+];
+function appSwitcher() {
+  if (layers.some(l => l.classList.contains('apps-layer'))) return;
+  const ov = openLayer(`<div class="modal sm glass apps-modal" role="dialog" aria-modal="true" aria-labelledby="appsTitle">
+    <div class="modal-h"><span class="kpi-ic">${ic('grid')}</span><h2 id="appsTitle">Mes applications</h2><button type="button" class="icon-btn" data-a="x" aria-label="Fermer">${ic('x')}</button></div>
+    <div class="modal-b"><div class="apps-grid">
+      ${APPS.map((a, i) => `<a class="app-tile${a.clear ? ' clear' : ''}" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="--app:${a.color};--i:${i}">
+        <span class="app-logo">${a.logo}</span>
+        <span class="app-meta"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span>
+        <span class="app-go">${ic('ext')}</span></a>`).join('')}
+    </div></div></div>`, 'apps-layer');
+  ov.addEventListener('click', e => {
+    if (e.target.closest('[data-a="x"]')) closeLayer(ov);
+    else if (e.target.closest('.app-tile')) setTimeout(() => closeLayer(ov), 120);
+  });
+}
+
 /* ================= Démarrage ================= */
+$('#brandBtn').addEventListener('click', appSwitcher);
 $('#loginForm').addEventListener('submit', onLogin);
 $('#passEye').addEventListener('click', () => { const i = $('#loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; });
 $('#themeBtn').addEventListener('click', toggleTheme);

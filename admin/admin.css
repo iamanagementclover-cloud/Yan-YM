@@ -676,3 +676,44 @@ kbd { font: 500 11px/1 'Space Grotesk', sans-serif; padding: 5px 7px; border-rad
   .prow-h { display: none; }
   .prow > span:not(.prow-name) { text-align: left; }
 }
+
+/* ---------- Sélecteur d'applications (logo) ---------- */
+button.side-brand { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; cursor: pointer; text-align: left; color: var(--ink); transition: background .25s; }
+.side-brand:hover { background: var(--panel-2); }
+.side-brand:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.side-brand > span { flex: 1; min-width: 0; }
+.side-brand-sw { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: var(--faint); border: 1px solid transparent; transition: color .25s, border-color .25s, background .25s; }
+.side-brand-sw svg { width: 15px; height: 15px; }
+.side-brand:hover .side-brand-sw { color: var(--or); border-color: var(--line-2); background: var(--panel-2); }
+
+.apps-modal { width: min(560px, 100%); }
+.apps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.app-tile {
+  --app: var(--or); position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px;
+  border-radius: 22px; border: 1px solid var(--line-2); overflow: hidden; isolation: isolate;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--app) 14%, transparent), transparent 70%), var(--panel-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+  transition: transform .35s var(--spring), border-color .3s, box-shadow .3s;
+  animation: rise .5s var(--ease) both; animation-delay: calc(var(--i) * 60ms);
+}
+.app-tile::after { content: ''; position: absolute; inset: auto -30% -60% auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: var(--app); opacity: .14; filter: blur(40px); z-index: -1; transition: opacity .3s; }
+.app-tile.clear { background: transparent; box-shadow: none; }
+.app-tile.clear::after { opacity: 0; }
+.app-tile:hover, .app-tile:focus-visible { transform: translateY(-3px); border-color: color-mix(in srgb, var(--app) 55%, transparent); box-shadow: 0 16px 40px -22px var(--app), inset 0 1px 0 rgba(255, 255, 255, .08); outline: none; }
+.app-tile:hover::after { opacity: .26; }
+.app-logo { height: 46px; display: flex; align-items: center; gap: 10px; padding-right: 26px; min-width: 0; }
+.app-logo-img { height: 100%; max-width: 100%; width: auto; object-fit: contain; object-position: left center; }
+.app-logo .on-light { display: none; }
+html[data-theme="light"] .app-logo .on-dark { display: none; }
+html[data-theme="light"] .app-logo .on-light { display: block; }
+.app-mark { width: 40px; height: 40px; stroke: none; }
+.app-word { font-size: 19px; white-space: nowrap; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.app-word b { color: #2a7de1; font-weight: 800; }
+html[data-theme="light"] .app-word b { color: #003580; }
+.app-meta { display: flex; flex-direction: column; gap: 2px; }
+.app-meta b { font-size: 14.5px; font-weight: 600; }
+.app-meta small { color: var(--muted); font-size: 12.5px; }
+.app-go { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--faint); transition: color .25s, transform .3s var(--spring); }
+.app-go svg { width: 15px; height: 15px; }
+.app-tile:hover .app-go { color: var(--app); transform: translate(2px, -2px); }
+@media (max-width: 480px) { .apps-grid { grid-template-columns: 1fr; } .app-logo { height: 40px; } }
