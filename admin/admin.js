@@ -10,8 +10,17 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const NF = new Intl.NumberFormat('fr-FR');
-const ar = n => NF.format(Math.round(n || 0)) + ' Ar';
-const arShort = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(Math.round(n));
+/* Devise : tout est stocké en ariary ; l'affichage et la saisie suivent la devise choisie (Ar ou €). */
+const NF2 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const CUR = () => (typeof db !== 'undefined' && db && db.settings && db.settings.currency === 'EUR') ? 'EUR' : 'MGA';
+const RATE = () => (typeof db !== 'undefined' && db && db.settings && +db.settings.rate > 0) ? +db.settings.rate : 5000;
+const SYM = () => CUR() === 'EUR' ? '€' : 'Ar';
+const toDisp = n => CUR() === 'EUR' ? (+n || 0) / RATE() : (+n || 0);
+const fromDisp = v => CUR() === 'EUR' ? Math.round((+v || 0) * RATE()) : Math.round(+v || 0);
+const dispVal = n => n ? Math.round(toDisp(n) * 100) / 100 : '';
+const moneyStep = () => CUR() === 'EUR' ? '1' : '1000';
+const ar = n => CUR() === 'EUR' ? NF2.format(Math.round(toDisp(n) * 100) / 100) + ' €' : NF.format(Math.round(n || 0)) + ' Ar';
+const arShort = n => { const v = toDisp(n); return v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + ' M' : v >= 1e4 ? Math.round(v / 1e3) + ' k' : NF.format(Math.round(v)); };
 const sum = (a, f = x => x) => a.reduce((s, x) => s + (+f(x) || 0), 0);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -143,7 +152,7 @@ async function loadDb(key) {
   return migrate(JSON.parse(dec.decode(pt)));
 }
 function defaults() {
-  return { v: 1, catalog: { software: SOFT.map(o => ({ ...o })), services: SERV.map(o => ({ ...o })) }, clients: [], pay: {}, log: [], settings: { lock: 30 } };
+  return { v: 1, catalog: { software: SOFT.map(o => ({ ...o })), services: SERV.map(o => ({ ...o })) }, clients: [], pay: {}, log: [], settings: { lock: 30, currency: 'MGA', rate: 5000 } };
 }
 function migrate(d) {
   const base = defaults();
@@ -152,7 +161,7 @@ function migrate(d) {
   d.catalog.services = d.catalog.services || base.catalog.services;
   d.clients = Array.isArray(d.clients) ? d.clients : [];
   d.clients.forEach(c => { c.items = Array.isArray(c.items) ? c.items : []; c.status = STATUS[c.status] ? c.status : 'actif'; });
-  d.pay = d.pay || {}; d.log = d.log || []; d.settings = Object.assign({ lock: 30 }, d.settings);
+  d.pay = d.pay || {}; d.log = d.log || []; d.settings = Object.assign({ lock: 30, currency: 'MGA', rate: 5000 }, d.settings);
   return d;
 }
 async function persistSession(remember) {
@@ -472,7 +481,7 @@ function bindSeg(root, fn) {
 function countUp(root) {
   $$('[data-count]', root).forEach(el => {
     const to = +el.dataset.count, fmt = el.dataset.fmt || 'n';
-    const out = v => fmt === 'ar' ? NF.format(Math.round(v)) : fmt === 'pct' ? Math.round(v) + ' %' : NF.format(Math.round(v));
+    const out = v => fmt === 'ar' ? (CUR() === 'EUR' ? NF2.format(Math.round(toDisp(v) * 100) / 100) : NF.format(Math.round(v))) : fmt === 'pct' ? Math.round(v) + ' %' : NF.format(Math.round(v));
     if (reduced || !to) { el.textContent = out(to); return; }
     const t0 = performance.now(), dur = 1100;
     const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4); el.textContent = out(to * e); if (p < 1) requestAnimationFrame(step); };
@@ -481,7 +490,7 @@ function countUp(root) {
 }
 
 /* ================= Navigation ================= */
-const ui = { month: NOW(), payFilter: 'all', payQ: '', clientQ: '', clientFilter: 'all' };
+const ui = { month: NOW(), year: NOW().slice(0, 4), payFilter: 'all', payQ: '', clientQ: '', clientFilter: 'all' };
 const VIEWS = {
   dashboard: { title: 'Tableau de bord', render: vDashboard },
   clients: { title: 'Clients', render: vClients },
@@ -490,8 +499,21 @@ const VIEWS = {
   parametres: { title: 'Paramètres', render: vParametres },
 };
 const route = () => { const r = (location.hash.match(/^#\/(\w+)/) || [])[1]; return VIEWS[r] ? r : 'dashboard'; };
+function applyCurrencyUI() {
+  const c = CUR();
+  $$('#curSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === c));
+  document.documentElement.style.setProperty('--cur', `'${SYM()}'`);
+  requestAnimationFrame(() => layoutSegs($('.top')));
+}
+function setCurrency(c) {
+  if (!db || CUR() === c) return;
+  db.settings.currency = c; save();
+  render(); refreshDrawer();
+  toast(c === 'EUR' ? `Montants en euros · 1 € = ${NF.format(RATE())} Ar` : 'Montants en ariary', 'ok');
+}
 function render() {
   if (!db) return;
+  applyCurrencyUI();
   const r = route(), old = $('#view');
   // Nouvel élément à chaque rendu : les écouteurs des vues précédentes disparaissent avec l'ancien
   // (sinon un clic sur un interrupteur se déclenchait une fois par mois consulté).
@@ -510,7 +532,7 @@ function refreshChrome() {
   $('#navCountClients').textContent = db.clients.filter(c => c.status === 'actif').length || '';
   $('#navCountLate').textContent = db.clients.filter(c => overdue(c).total > 0).length || '';
   const m = mrr();
-  $('#sideMrr').innerHTML = `<p>Récurrent mensuel</p><strong class="gold num">${ar(m)}</strong><small>Annuel projeté : ${arShort(m * 12)} Ar</small>`;
+  $('#sideMrr').innerHTML = `<p>Récurrent mensuel</p><strong class="gold num">${ar(m)}</strong><small>Annuel projeté : ${arShort(m * 12)} ${SYM()}</small>`;
 }
 function enterApp() {
   $('#login').hidden = true;
@@ -551,15 +573,11 @@ function vDashboard(v) {
     ${kpi('repeat', 'Récurrent mensuel (MRR)', m0, 'ar', `<span class="delta ${growth >= 0 ? 'up' : 'down'}">${ic(growth >= 0 ? 'trend' : 'trendDown')}${growth >= 0 ? '+' : ''}${growth.toFixed(1).replace('.', ',')} %</span> vs ${mShort(prev)}`, sparkSvg(spark))}
     ${kpi('wallet', 'Encaissé ce mois', S.paid, 'ar', `sur ${ar(S.exp)} attendus · ${Math.round(pct)} %`, '', '#2fd47e', 'rgba(47,212,126,.25)')}
     ${kpi('alert', 'Impayés en retard', lateTotal, 'ar', late.length ? `${late.length} client${late.length > 1 ? 's' : ''} à relancer` : 'Aucun retard, bravo', '', '#ff5470', 'rgba(255,84,112,.22)')}
-    ${kpi('users', 'Clients actifs', active.length, 'n', `Encaissé ${year} : ${arShort(ytd)} Ar`, '', '#6fa4ff', 'rgba(31,95,191,.3)')}
+    ${kpi('users', 'Clients actifs', active.length, 'n', `Encaissé ${year} : ${arShort(ytd)} ${SYM()}`, '', '#6fa4ff', 'rgba(31,95,191,.3)')}
   </div>
   <div class="dash">
     <div class="dash-col stagger">
-      <div class="card glass">
-        <div class="card-h"><div><h2>Revenus · attendu vs encaissé</h2><small>8 mois passés et 3 mois de prévision</small></div>
-          <div class="chart-legend"><span><i style="background:var(--metal-or)"></i>Encaissé</span><span><i style="background:rgba(242,182,50,.22);border:1px solid rgba(242,182,50,.5)"></i>Attendu</span><span><i style="background:#6fa4ff"></i>MRR</span></div></div>
-        <div class="chart" id="chart">${chartSvg()}<div class="chart-tip glass" id="chartTip"></div></div>
-      </div>
+      <div class="card glass" id="revCard">${revCardHtml()}</div>
       <div class="card glass">
         <div class="card-h"><h2>${ic('spark')} Analyse intelligente</h2><small>mise à jour en direct</small></div>
         <ul class="list">${insights().map(x => `<li class="row"><span class="kpi-ic" style="color:${x.c}">${ic(x.i)}</span><div class="row-main ins" style="white-space:normal"><span>${x.t}</span></div></li>`).join('')}</ul>
@@ -600,12 +618,68 @@ function vDashboard(v) {
     </div>
   </div>`;
   v.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openClient(el.dataset.open)));
-  bindChart(v);
+  bindRevCard(v);
+}
+/* Carte « Revenus » : une année complète (janvier → décembre), navigable d'une année à l'autre */
+function yearBounds() {
+  const cur = +NOW().slice(0, 4);
+  let min = cur;
+  for (const c of db.clients) {
+    if (okMonth(c.since)) min = Math.min(min, +c.since.slice(0, 4));
+    for (const it of c.items) if (okMonth(it.start)) min = Math.min(min, +it.start.slice(0, 4));
+  }
+  return { min, max: cur + 2 };
+}
+function yearStats(y) {
+  const now = NOW(), r = { exp: 0, paid: 0, rec: 0, due: 0, duePaid: 0, future: 0 };
+  for (let i = 1; i <= 12; i++) {
+    const m = y + '-' + String(i).padStart(2, '0'), s = monthStats(m);
+    r.exp += s.exp; r.paid += s.paid; r.rec += s.rec;
+    if (m <= now) { r.due += s.exp; r.duePaid += s.paid; } else r.future += s.exp;
+  }
+  r.rest = r.due - r.duePaid; r.one = r.exp - r.rec;
+  return r;
+}
+function revCardHtml() {
+  const y = ui.year, cur = NOW().slice(0, 4), b = yearBounds(), s = yearStats(y);
+  const pct = s.due ? Math.round(s.duePaid / s.due * 100) : 0;
+  const sub = y < cur ? 'Année terminée' : y > cur ? 'Prévision : contrats en cours' : 'Mois écoulés + prévision jusqu’à décembre';
+  return `
+    <div class="card-h rev-h">
+      <div><h2>Revenus ${esc(y)}</h2><small>${sub}</small></div>
+      <div class="year-nav">
+        <button class="icon-btn sm" data-year="-1" aria-label="Année précédente" ${+y <= b.min ? 'disabled' : ''}>${ic('left')}</button>
+        <b class="num">${esc(y)}</b>
+        <button class="icon-btn sm" data-year="1" aria-label="Année suivante" ${+y >= b.max ? 'disabled' : ''}>${ic('right')}</button>
+        ${y !== cur ? `<button class="btn btn-sm btn-ghost" data-year="0">${esc(cur)}</button>` : ''}
+      </div>
+    </div>
+    <div class="rev-body">
+      <div class="year-stats">
+        <div><small>Attendu ${esc(y)}</small><b class="num">${ar(s.exp)}</b><em>récurrent ${arShort(s.rec)} ${SYM()} · ponctuel ${arShort(s.one)} ${SYM()}</em></div>
+        <div><small>Encaissé</small><b class="num" style="color:var(--ok)">${ar(s.paid)}</b><em>${s.due ? pct + ' % des échéances passées' : '—'}</em></div>
+        <div><small>Reste à encaisser</small><b class="num" style="color:${s.rest ? 'var(--ko)' : 'var(--muted)'}">${ar(s.rest)}</b><em>échéances jusqu’à aujourd’hui</em></div>
+        <div><small>À venir</small><b class="num" style="color:#6fa4ff">${ar(s.future)}</b><em>${s.future ? 'mois restants de ' + esc(y) : 'aucun mois à venir'}</em></div>
+      </div>
+      <div class="chart-legend"><span><i style="background:var(--metal-or)"></i>Encaissé</span><span><i style="background:rgba(242,182,50,.22);border:1px solid rgba(242,182,50,.5)"></i>Attendu</span><span><i style="background:rgba(111,164,255,.15);border:1px dashed #6fa4ff"></i>Prévision</span><span><i style="background:#6fa4ff"></i>MRR</span></div>
+      <div class="chart" id="chart">${chartSvg()}<div class="chart-tip glass" id="chartTip"></div></div>
+    </div>`;
+}
+function bindRevCard(v) {
+  const card = $('#revCard', v); if (!card) return;
+  bindChart(card);
+  card.addEventListener('click', e => {
+    const b = e.target.closest('[data-year]'); if (!b || b.disabled) return;
+    const d = +b.dataset.year, cur = NOW().slice(0, 4);
+    ui.year = d === 0 ? cur : String(+ui.year + d);
+    card.innerHTML = revCardHtml();
+    bindChart(card);
+  });
 }
 function kpi(i, label, val, fmt, sub, extra = '', tc = '', tint = '') {
   return `<div class="kpi glass" style="${tc ? `--tc:${tc};` : ''}${tint ? `--tint:${tint}` : ''}">
     <div class="kpi-top"><span class="kpi-ic">${ic(i)}</span>${esc(label)}</div>
-    <div class="kpi-val num"><span data-count="${val}" data-fmt="${fmt}">0</span>${fmt === 'ar' ? '<small>Ar</small>' : ''}</div>
+    <div class="kpi-val num"><span data-count="${val}" data-fmt="${fmt}">0</span>${fmt === 'ar' ? `<small>${SYM()}</small>` : ''}</div>
     <div class="kpi-sub">${sub}</div>${extra ? `<div class="spark">${extra}</div>` : ''}</div>`;
 }
 function sparkSvg(vals) {
@@ -615,7 +689,7 @@ function sparkSvg(vals) {
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="spg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f2b632" stop-opacity=".4"/><stop offset="1" stop-color="#f2b632" stop-opacity="0"/></linearGradient></defs>
     <path d="${d} L${w} ${h} L0 ${h} Z" fill="url(#spg)" stroke="none"/><path class="line" d="${d}" stroke="#f2b632" stroke-width="2" fill="none"/></svg>`;
 }
-function chartMonths() { const now = NOW(); return Array.from({ length: 12 }, (_, i) => addM(now, i - 8)); }
+function chartMonths() { return Array.from({ length: 12 }, (_, i) => ui.year + '-' + String(i + 1).padStart(2, '0')); }
 function chartSvg() {
   const ms = chartMonths(), now = NOW(), st = ms.map(monthStats);
   const W = 720, H = 250, L = 46, B = 26, T = 10, iw = W - L - 6, ih = H - B - T;
@@ -671,7 +745,7 @@ function donutSvg() {
   let acc = 0;
   const arcs = arr.map(([, g]) => { const p = g.v / tot * 100; const s = `<circle class="seg-arc" cx="21" cy="21" r="15.915" fill="none" stroke="${g.c}" stroke-width="5" stroke-dasharray="0 100" data-dash="${Math.max(0, p - .8)} ${100 - Math.max(0, p - .8)}" stroke-dashoffset="${-acc}" stroke-linecap="round"/>`; acc += p; return s; }).join('');
   return `<div class="donut-wrap"><div class="donut"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--line)" stroke-width="5"/>${arcs}</svg>
-    <div class="donut-c"><div><b class="num">${arShort(tot)}</b><small>Ar / mois</small></div></div></div>
+    <div class="donut-c"><div><b class="num">${arShort(tot)}</b><small>${SYM()} / mois</small></div></div></div>
     <ul class="legend">${arr.map(([n, g]) => `<li><i style="background:${g.c};box-shadow:0 0 8px ${g.c}"></i><span>${esc(n)}</span><b class="num">${Math.round(g.v / tot * 100)} %</b></li>`).join('')}</ul></div>`;
 }
 function insights() {
@@ -688,8 +762,8 @@ function insights() {
   const cmNoSoft = db.clients.filter(c => c.status === 'actif' && c.items.some(i => i.kind === 'service') && !c.items.some(i => i.kind === 'software'));
   if (cmNoSoft.length) out.push({ i: 'zap', c: '#b28cff', t: `${cmNoSoft.length} client${cmNoSoft.length > 1 ? 's' : ''} en prestations sans logiciel : proposez Octo ou Orbit (+${ar(250000 * cmNoSoft.length)}/mois possible).` });
   const softNoCm = db.clients.filter(c => c.status === 'actif' && c.items.some(i => i.kind === 'software') && !c.items.some(i => i.kind === 'service' && i.cat === 'Community management'));
-  if (softNoCm.length) out.push({ i: 'mega', c: '#ff6b9a', t: `${softNoCm.length} client${softNoCm.length > 1 ? 's' : ''} logiciel sans community management : offre Présence à 250 000 Ar à proposer.` });
-  out.push({ i: 'spark', c: '#6fa4ff', t: `Prévision : <b>${ar(m3)}</b> de récurrent en ${esc(mLong(addM(now, 3)))}, soit ${arShort(m0 * 12)} Ar sur 12 mois au rythme actuel.` });
+  if (softNoCm.length) out.push({ i: 'mega', c: '#ff6b9a', t: `${softNoCm.length} client${softNoCm.length > 1 ? 's' : ''} logiciel sans community management : offre Présence à ${ar(250000)} à proposer.` });
+  out.push({ i: 'spark', c: '#6fa4ff', t: `Prévision : <b>${ar(m3)}</b> de récurrent en ${esc(mLong(addM(now, 3)))}, soit ${arShort(m0 * 12)} ${SYM()} sur 12 mois au rythme actuel.` });
   return out.slice(0, 6);
 }
 function upcomingHtml() {
@@ -867,10 +941,10 @@ function pickBody(kind, o, p) {
   const rec = p.mode === 'abonnement' || p.mode === 'mensuel';
   return `<div class="pick-in">
     <div class="field"><span class="field-label">Formule</span>${seg('mode', modes, p.mode)}</div>
-    <label class="field money"><span class="field-label">${rec ? 'Tarif mensuel' : 'Prix'}</span><input data-k="price" type="number" min="0" step="1000" inputmode="numeric" value="${p.price || ''}" placeholder="À définir"></label>
+    <label class="field money"><span class="field-label">${rec ? 'Tarif mensuel' : 'Prix'}</span><input data-k="price" type="number" min="0" step="${moneyStep()}" inputmode="decimal" value="${dispVal(p.price)}" placeholder="À définir"></label>
     <label class="field"><span class="field-label">${rec ? 'Début' : 'Mois de facturation'}</span><input data-k="start" type="month" value="${p.start}"></label>
     ${rec ? `<label class="field"><span class="field-label">Engagement</span><select data-k="eng">${[[0, 'Sans'], [3, '3 mois'], [6, '6 mois'], [12, '12 mois'], [24, '24 mois']].map(([v, l]) => `<option value="${v}" ${+p.eng === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
-    ${kind === 'software' && rec ? `<label class="field money"><span class="field-label">Mise en service</span><input data-k="setup" type="number" min="0" step="1000" value="${p.setup || ''}" placeholder="0"></label>` : ''}
+    ${kind === 'software' && rec ? `<label class="field money"><span class="field-label">Mise en service</span><input data-k="setup" type="number" min="0" step="${moneyStep()}" inputmode="decimal" value="${dispVal(p.setup)}" placeholder="0"></label>` : ''}
   </div>`;
 }
 function pickHtml(kind, o, p) {
@@ -904,7 +978,7 @@ function bindPicks(root, kind, list, state, onChange) {
     const k = e.target.dataset.k; if (!k) return;
     const el = e.target.closest('.pick'), p = el && state[el.dataset.pid];
     if (!p) return;
-    p[k] = k === 'start' ? e.target.value : +e.target.value || 0;
+    p[k] = k === 'start' ? e.target.value : (k === 'price' || k === 'setup') ? fromDisp(e.target.value) : +e.target.value || 0;
     onChange();
   });
 }
@@ -996,7 +1070,7 @@ function itemForm(c, it, kindArg) {
     $('#iname', ov).placeholder = o.name; redraw();
   });
   bindSeg(ib, (k, val) => { p.mode = val; if (kind === 'software' && o) p.price = (val === 'abonnement' ? o.sub : o.sale) || p.price; redraw(); });
-  ib.addEventListener('input', e => { const k = e.target.dataset.k; if (k) p[k] = k === 'start' ? e.target.value : +e.target.value || 0; });
+  ib.addEventListener('input', e => { const k = e.target.dataset.k; if (k) p[k] = k === 'start' ? e.target.value : (k === 'price' || k === 'setup') ? fromDisp(e.target.value) : +e.target.value || 0; });
   ov.addEventListener('click', async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'x') closeLayer(ov);
@@ -1148,16 +1222,16 @@ function vCatalogue(v) {
       <div class="cat-item glass" data-sid="${o.id}">
         <div class="cat-item-h"><input type="color" data-f="color" value="${esc(o.color)}" style="width:26px;height:26px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer" aria-label="Couleur"><input class="input" data-f="name" value="${esc(o.name)}" aria-label="Nom"><button class="icon-btn sm" data-del="${o.id}" aria-label="Supprimer">${ic('trash')}</button></div>
         <label class="field"><span class="field-label">Description</span><input data-f="desc" value="${esc(o.desc || '')}"></label>
-        <div class="grid3"><label class="field money"><span class="field-label">Abonnement</span><input data-f="sub" type="number" min="0" step="1000" value="${o.sub || ''}" placeholder="—"></label>
-        <label class="field money"><span class="field-label">Vente</span><input data-f="sale" type="number" min="0" step="1000" value="${o.sale || ''}" placeholder="—"></label>
-        <label class="field money"><span class="field-label">Mise en service</span><input data-f="setup" type="number" min="0" step="1000" value="${o.setup || ''}" placeholder="—"></label></div>
+        <div class="grid3"><label class="field money"><span class="field-label">Abonnement</span><input data-f="sub" type="number" min="0" step="${moneyStep()}" value="${dispVal(o.sub)}" placeholder="—"></label>
+        <label class="field money"><span class="field-label">Vente</span><input data-f="sale" type="number" min="0" step="${moneyStep()}" value="${dispVal(o.sale)}" placeholder="—"></label>
+        <label class="field money"><span class="field-label">Mise en service</span><input data-f="setup" type="number" min="0" step="${moneyStep()}" value="${dispVal(o.setup)}" placeholder="—"></label></div>
       </div>`).join('')}</div>
     <div class="section-t"><h2>Prestations</h2><button class="btn btn-sm" data-add="service">${ic('plus')}Ajouter une prestation</button></div>
     <div class="cat-grid stagger" id="catServ">${db.catalog.services.map(o => `
       <div class="cat-item glass" data-vid="${o.id}">
         <div class="cat-item-h"><span class="dot" style="color:${CAT_COLOR[o.cat]};background:${CAT_COLOR[o.cat]}"></span><input class="input" data-f="name" value="${esc(o.name)}" aria-label="Nom"><button class="icon-btn sm" data-del="${o.id}" aria-label="Supprimer">${ic('trash')}</button></div>
         <div class="grid2"><label class="field"><span class="field-label">Catégorie</span><select data-f="cat">${CATS.map(x => `<option ${x === o.cat ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-        <label class="field money"><span class="field-label">Tarif</span><input data-f="price" type="number" min="0" step="1000" value="${o.price || ''}"></label></div>
+        <label class="field money"><span class="field-label">Tarif</span><input data-f="price" type="number" min="0" step="${moneyStep()}" value="${dispVal(o.price)}"></label></div>
         <div class="field"><span class="field-label">Facturation par défaut</span>${seg('mode-' + o.id, [['mensuel', 'Mensuel'], ['oneshot', 'One-shot']], o.mode)}</div>
       </div>`).join('')}</div>
     <div style="margin-top:22px"><button class="btn btn-sm btn-ghost" id="catReset">${ic('repeat')}Rétablir les tarifs du site</button></div>`;
@@ -1167,7 +1241,7 @@ function vCatalogue(v) {
     const f = e.target.dataset.f; if (!f) return;
     const s = e.target.closest('[data-sid]'), w = e.target.closest('[data-vid]');
     const o = s ? softById(s.dataset.sid) : servById(w.dataset.vid);
-    o[f] = ['sub', 'sale', 'setup', 'price'].includes(f) ? +e.target.value || 0 : e.target.value;
+    o[f] = ['sub', 'sale', 'setup', 'price'].includes(f) ? fromDisp(e.target.value) : e.target.value;
     if (f === 'cat') { const d = w.querySelector('.dot'); d.style.color = d.style.background = CAT_COLOR[o.cat]; }
     later();
   });
@@ -1207,6 +1281,13 @@ function vParametres(v) {
     <div class="card glass"><div class="card-h"><h2>${ic('db')} Sauvegarde</h2></div>
       <p>${CLOUD_ON ? 'Données synchronisées dans Firebase (Firestore), réservées à votre compte et disponibles hors ligne. Un export de temps en temps reste une bonne assurance.' : 'Les données sont chiffrées dans ce navigateur uniquement. Exportez une sauvegarde régulièrement (fichier non chiffré : gardez-le en lieu sûr).'}</p>
       <div class="set-acts"><button class="btn btn-sm" id="exJson">${ic('download')}Exporter (.json)</button><label class="btn btn-sm">${ic('upload')}Importer<input type="file" id="imJson" accept="application/json,.json" hidden></label><button class="btn btn-sm" id="exCsv">${ic('download')}CSV du mois</button></div></div>
+    <div class="card glass"><div class="card-h"><h2>${ic('wallet')} Devise</h2></div>
+      <p>Les montants sont enregistrés en ariary. Choisissez la devise d’affichage et de saisie : tableaux, paiements, catalogue, factures et relances suivent.</p>
+      <div class="set-acts">${seg('currency', [['MGA', 'Ariary (Ar)'], ['EUR', 'Euro (€)']], CUR())}</div>
+      <div class="set-acts" style="margin-top:14px;align-items:flex-end">
+        <label class="field" style="width:170px"><span class="field-label">Taux : 1 € =</span><span class="money rate-in"><input id="rateIn" type="number" min="1" step="1" value="${RATE()}"></span></label>
+        <button class="btn btn-sm" id="rateLive">${ic('repeat')}Taux du jour</button>
+      </div></div>
     <div class="card glass"><div class="card-h"><h2>${ic('key')} Mot de passe</h2></div>
       <form id="pwForm" class="set-acts" style="flex-direction:column;align-items:stretch" novalidate>
         <input type="text" name="username" autocomplete="username" value="Yan Agency" hidden>
@@ -1226,7 +1307,23 @@ function vParametres(v) {
     <div class="card glass" style="grid-column:1/-1"><div class="card-h"><h2>${ic('clock')} Activité récente</h2></div>
       ${db.log.length ? `<ul class="list">${db.log.slice(0, 10).map(l => `<li class="row"><div class="row-main"><span>${esc(l.msg)}</span></div><small class="muted">${new Date(l.t).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</small></li>`).join('')}</ul>` : '<div class="mini-empty">Rien pour l’instant.</div>'}</div>
   </div>`;
-  bindSeg(v, (k, val) => { if (k === 'lock') { db.settings.lock = +val; save(); armIdle(); toast('Verrouillage : ' + (val === '0' ? 'désactivé' : val + ' min'), 'ok'); } });
+  $('#rateIn', v).addEventListener('change', e => {
+    const r = Math.round(+e.target.value);
+    if (!(r > 0)) { e.target.value = RATE(); return toast('Taux invalide', 'ko'); }
+    db.settings.rate = r; save(); refreshChrome(); toast(`Taux enregistré : 1 € = ${NF.format(r)} Ar`, 'ok');
+  });
+  $('#rateLive', v).addEventListener('click', async e => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      const j = await (await fetch('https://open.er-api.com/v6/latest/EUR')).json();
+      const r = Math.round(j && j.rates && j.rates.MGA);
+      if (!(r > 0)) throw 0;
+      db.settings.rate = r; save(); $('#rateIn', v).value = r; refreshChrome();
+      toast(`Taux du jour : 1 € = ${NF.format(r)} Ar`, 'ok');
+    } catch (x) { toast('Taux du jour indisponible : saisissez-le à la main', 'ko'); }
+    finally { btn.disabled = false; }
+  });
+  bindSeg(v, (k, val) => { if (k === 'currency') return setCurrency(val); if (k === 'lock') { db.settings.lock = +val; save(); armIdle(); toast('Verrouillage : ' + (val === '0' ? 'désactivé' : val + ' min'), 'ok'); } });
   $('#exJson', v).onclick = exportJson;
   $('#exCsv', v).onclick = exportCsv;
   $('#imJson', v).onchange = importJson;
@@ -1279,8 +1376,8 @@ function download(name, text, type) {
 }
 function exportJson() { download(`yan-agency-console-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ya-admin', exportedAt: new Date().toISOString(), data: db }, null, 2), 'application/json'); toast('Sauvegarde exportée', 'ok'); }
 function exportCsv() {
-  const m = ui.month, rows = [['Client', 'Offre', 'Type', 'Formule', 'Montant (Ar)', 'Mois', 'Statut', 'Payé le']];
-  for (const c of db.clients) for (const it of duesFor(c, m)) { const p = db.pay[pk(it, m)]; rows.push([c.name, it.name, it.kind === 'software' ? 'Logiciel' : 'Prestation', MODE_LABEL[it.mode], it.price, m, p ? 'Payé' : 'Non payé', p ? new Date(p.d).toLocaleDateString('fr-FR') : '']); }
+  const m = ui.month, rows = [['Client', 'Offre', 'Type', 'Formule', `Montant (${SYM()})`, 'Mois', 'Statut', 'Payé le']];
+  for (const c of db.clients) for (const it of duesFor(c, m)) { const p = db.pay[pk(it, m)]; rows.push([c.name, it.name, it.kind === 'software' ? 'Logiciel' : 'Prestation', MODE_LABEL[it.mode], String(Math.round(toDisp(it.price) * 100) / 100).replace('.', ','), m, p ? 'Payé' : 'Non payé', p ? new Date(p.d).toLocaleDateString('fr-FR') : '']); }
   download(`paiements-${m}.csv`, '﻿' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n'), 'text/csv');
   toast('CSV exporté', 'ok');
 }
@@ -1324,7 +1421,7 @@ function invoice(c, m) {
   <table><thead><tr><th>Désignation</th><th>Formule</th><th class="r">Montant</th></tr></thead><tbody>
   ${d.map(it => `<tr><td>${esc(it.name)}</td><td class="muted">${MODE_LABEL[it.mode]}</td><td class="r">${ar(it.price)}</td></tr>`).join('')}</tbody></table>
   <div class="tot"><div><div class="muted">Total</div><b>${ar(tot)}</b></div></div>
-  <footer>Paiement par Mobile Money (MVola, Orange Money, Airtel Money) ou virement. Merci pour votre confiance.</footer></body></html>`);
+  <footer>${CUR() === 'EUR' ? `Montants en euros, convertis au taux de 1 € = ${NF.format(RATE())} Ar (total : ${NF.format(Math.round(tot))} Ar).<br>` : ''}Paiement par Mobile Money (MVola, Orange Money, Airtel Money) ou virement. Merci pour votre confiance.</footer></body></html>`);
   w.document.close();
 }
 
@@ -1415,6 +1512,7 @@ $('#themeBtn').addEventListener('click', toggleTheme);
 $('#lockBtn').addEventListener('click', () => lock());
 $('#addClientBtn').addEventListener('click', () => wizard());
 $('#searchBtn').addEventListener('click', palette);
+$('#curSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setCurrency(b.dataset.v); });
 $('#menuBtn').addEventListener('click', () => $('#app').classList.toggle('menu-open'));
 addEventListener('hashchange', () => { if (signedIn()) render(); });
 addEventListener('keydown', e => {
