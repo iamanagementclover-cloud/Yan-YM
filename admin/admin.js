@@ -111,6 +111,7 @@ const SECTORS = ['Hôtel', 'Restaurant', 'Commerce', 'Excursions / Tourisme', 'I
 const AVS = ['linear-gradient(135deg,#ffe58a,#c98a1c)', 'linear-gradient(135deg,#9cc2ff,#1f5fbf)', 'linear-gradient(135deg,#ffc08a,#ff7a2e)', 'linear-gradient(135deg,#b6f5d2,#2fbf7a)', 'linear-gradient(135deg,#f3d1ff,#9a5cf0)', 'linear-gradient(135deg,#ffd0d8,#ff5470)', 'linear-gradient(135deg,#ffffff,#7c838e)'];
 const MODE_LABEL = { abonnement: 'Abonnement', vente: 'Vente', mensuel: 'Mensuel', oneshot: 'One-shot' };
 const STATUS = { actif: ['Actif', 'ok'], prospect: ['Prospect', 'info'], termine: ['Terminé', 'mute'] };
+const QSTATUS = { brouillon: ['Brouillon', 'mute'], envoye: ['Envoyé', 'info'], accepte: ['Accepté', 'ok'], refuse: ['Refusé', 'ko'] };
 
 /* ================= Sécurité ================= */
 const DB_KEY = 'ya-admin-db', CRED_KEY = 'ya-admin-cred', SES_KEY = 'ya-admin-session', FAIL_KEY = 'ya-admin-fail';
@@ -152,7 +153,7 @@ async function loadDb(key) {
   return migrate(JSON.parse(dec.decode(pt)));
 }
 function defaults() {
-  return { v: 1, catalog: { software: SOFT.map(o => ({ ...o })), services: SERV.map(o => ({ ...o })) }, clients: [], pay: {}, log: [], settings: { lock: 30, currency: 'MGA', rate: 5000 } };
+  return { v: 1, catalog: { software: SOFT.map(o => ({ ...o })), services: SERV.map(o => ({ ...o })) }, clients: [], quotes: [], pay: {}, log: [], settings: { lock: 30, currency: 'MGA', rate: 5000 } };
 }
 function migrate(d) {
   const base = defaults();
@@ -164,6 +165,8 @@ function migrate(d) {
   d.catalog.software.forEach(s => { if (OLD[s.id] && (s.color || '').toLowerCase() === OLD[s.id]) s.color = SOFT.find(x => x.id === s.id).color; });
   d.clients = Array.isArray(d.clients) ? d.clients : [];
   d.clients.forEach(c => { c.items = Array.isArray(c.items) ? c.items : []; c.status = STATUS[c.status] ? c.status : 'actif'; });
+  d.quotes = Array.isArray(d.quotes) ? d.quotes : [];
+  d.quotes.forEach(q => { q.lines = Array.isArray(q.lines) ? q.lines : []; q.status = QSTATUS[q.status] ? q.status : 'brouillon'; });
   d.pay = d.pay || {}; d.log = d.log || []; d.settings = Object.assign({ lock: 30, currency: 'MGA', rate: 5000 }, d.settings);
   return d;
 }
@@ -190,7 +193,7 @@ function clearSession() { sessionStorage.removeItem(SES_KEY); localStorage.remov
 const CFG = window.YA_FIREBASE || {};
 const CLOUD_ON = !!(CFG.enabled && CFG.config && CFG.config.apiKey);
 let cloud = null, UID = null, unwatch = null, syncT = 0, syncing = false;
-let synced = { meta: null, clients: {} };
+let synced = { meta: null, clients: {}, quotes: {} };
 // JSON à clés triées : Firestore ne garde pas l'ordre des clés, la comparaison doit en être indépendante.
 const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
 const metaDoc = () => ({ v: 1, catalog: db.catalog, settings: db.settings, log: db.log });
@@ -200,15 +203,17 @@ function clientDoc(c) {
   return JSON.parse(JSON.stringify({ ...c, pay }));
 }
 function fromCloud(snap) {
-  const d = migrate({ ...(snap.meta || {}), clients: [], pay: {} });
+  const d = migrate({ ...(snap.meta || {}), clients: [], quotes: [], pay: {} });
   delete d.updatedAt;
   d.clients = snap.clients.map(x => { const { pay, ...c } = x; Object.assign(d.pay, pay || {}); return c; })
     .sort((a, b) => (a.created || 0) - (b.created || 0));
+  d.quotes = (snap.quotes || []).slice().sort((a, b) => (a.created || 0) - (b.created || 0));
   return migrate(d);
 }
 function markSynced(snap) {
-  synced = { meta: snap.meta ? stable({ v: snap.meta.v, catalog: snap.meta.catalog, settings: snap.meta.settings, log: snap.meta.log }) : null, clients: {} };
+  synced = { meta: snap.meta ? stable({ v: snap.meta.v, catalog: snap.meta.catalog, settings: snap.meta.settings, log: snap.meta.log }) : null, clients: {}, quotes: {} };
   snap.clients.forEach(c => { synced.clients[c.id] = stable(c); });
+  (snap.quotes || []).forEach(q => { synced.quotes[q.id] = stable(q); });
 }
 function setSync(st) {
   const el = $('#syncState'); if (!el) return;
@@ -223,7 +228,7 @@ async function pushSync() {
   syncT = 0;
   if (!UID || !db) return;
   if (syncing) { syncT = setTimeout(pushSync, 300); return; }
-  const ops = [], next = { meta: synced.meta, clients: { ...synced.clients } };
+  const ops = [], next = { meta: synced.meta, clients: { ...synced.clients }, quotes: { ...synced.quotes } };
   const m = metaDoc(), ms = stable(m);
   if (ms !== synced.meta) { ops.push({ type: 'meta', data: JSON.parse(JSON.stringify(m)) }); next.meta = ms; }
   const seen = new Set();
@@ -233,11 +238,18 @@ async function pushSync() {
     if (s !== synced.clients[c.id]) { ops.push({ type: 'set', id: c.id, data: d }); next.clients[c.id] = s; }
   }
   for (const id in synced.clients) if (!seen.has(id)) { ops.push({ type: 'del', id }); delete next.clients[id]; }
+  const seenQ = new Set();
+  for (const q of db.quotes) {
+    seenQ.add(q.id);
+    const d = JSON.parse(JSON.stringify(q)), s = stable(d);
+    if (s !== synced.quotes[q.id]) { ops.push({ type: 'set', col: 'quotes', id: q.id, data: d }); next.quotes[q.id] = s; }
+  }
+  for (const id in synced.quotes) if (!seenQ.has(id)) { ops.push({ type: 'del', col: 'quotes', id }); delete next.quotes[id]; }
   if (!ops.length) return setSync('ok');
   synced = next; syncing = true;
   try { await cloud.write(UID, ops); setSync('ok'); }
   catch (e) {
-    console.error(e); synced = { meta: null, clients: {} }; setSync('error');
+    console.error(e); synced = { meta: null, clients: {}, quotes: {} }; setSync('error');
     toast(e.code === 'permission-denied' ? 'Accès refusé par Firebase (règles de sécurité)' : 'Synchronisation impossible, nouvel essai bientôt', 'ko');
     syncT = setTimeout(pushSync, 15000);
   } finally { syncing = false; }
@@ -250,24 +262,27 @@ async function openCloudSession(user, pass) {
     let local = null;
     if (pass && localStorage.getItem(DB_KEY)) { try { local = await loadDb(await dataKey(pass, getCred().salt)); } catch (e) { local = null; } }
     db = local || defaults();
-    synced = { meta: null, clients: {} };
+    synced = { meta: null, clients: {}, quotes: {} };
     await pushSync();
     if (local && local.clients.length) setTimeout(() => toast(`${local.clients.length} client(s) local(aux) transféré(s) dans le cloud`, 'ok'), 900);
     else if (!local && localStorage.getItem(DB_KEY) && !localStorage.getItem('ya-admin-migrated')) setTimeout(() => toast('Données de l’ancienne console trouvées : Paramètres → Importer dans le cloud'), 1200);
   } else { db = fromCloud(snap); markSynced(snap); setSync('ok'); }
   unwatch && unwatch();
   unwatch = cloud.watch(UID, s => {
-    if (syncT || syncing) return;                       // une modification locale est en route : elle gagne
+    wstat.calls++;
+    if (syncT || syncing) { wstat.busy++; return; }    // une modification locale est en route : elle gagne
     const same = stable({ v: s.meta?.v, catalog: s.meta?.catalog, settings: s.meta?.settings, log: s.meta?.log }) === synced.meta
-      && s.clients.length === Object.keys(synced.clients).length && s.clients.every(c => stable(c) === synced.clients[c.id]);
-    if (same) return;
+      && s.clients.length === Object.keys(synced.clients).length && s.clients.every(c => stable(c) === synced.clients[c.id])
+      && (s.quotes || []).length === Object.keys(synced.quotes).length && (s.quotes || []).every(q => stable(q) === synced.quotes[q.id]);
+    if (same) { wstat.same++; return; }
+    wstat.applied++;
     db = fromCloud(s); markSynced(s);
     render(); refreshDrawer();
     toast('Mis à jour depuis un autre appareil');
   });
 }
 async function cloudBoot() {
-  try { cloud = await (await import('./cloud.js?v=20261212a')).initCloud(CFG); }
+  try { cloud = await (await import('./cloud.js?v=20261212c')).initCloud(CFG); }
   catch (e) { console.error(e); showLogin('Connexion à Firebase impossible. Vérifiez internet puis rechargez.'); return; }
   let first = true;
   cloud.onUser(async user => {
@@ -277,6 +292,8 @@ async function cloudBoot() {
     first = false;
   });
 }
+const wstat = { calls: 0, busy: 0, same: 0, applied: 0 };
+if (CFG.emulator) window.__yaDebug = () => ({ UID, syncT: !!syncT, syncing, watching: !!unwatch, quotes: Object.keys(synced.quotes).length, clients: Object.keys(synced.clients).length, ...wstat });
 addEventListener('online', () => { if (UID) { setSync('pending'); pushSync(); } });
 addEventListener('offline', () => { if (UID) setSync('ok'); });
 
@@ -345,7 +362,7 @@ async function onLogin(e) {
 function lock(msg) {
   if (CLOUD_ON) {
     clearTimeout(syncT); unwatch && unwatch(); unwatch = null;
-    const out = () => { UID = null; db = null; synced = { meta: null, clients: {} }; cloud && cloud.signOut(); showLogin(msg || 'Console verrouillée.'); };
+    const out = () => { UID = null; db = null; synced = { meta: null, clients: {}, quotes: {} }; cloud && cloud.signOut(); showLogin(msg || 'Console verrouillée.'); };
     // On laisse partir une dernière synchronisation avant de fermer la session.
     if (syncT || syncing) pushSync().finally(out); else out();
     return;
@@ -493,11 +510,12 @@ function countUp(root) {
 }
 
 /* ================= Navigation ================= */
-const ui = { month: NOW(), year: NOW().slice(0, 4), payFilter: 'all', payQ: '', clientQ: '', clientFilter: 'all' };
+const ui = { month: NOW(), year: NOW().slice(0, 4), payFilter: 'all', payQ: '', clientQ: '', clientFilter: 'all', quoteQ: '', quoteFilter: 'all' };
 const VIEWS = {
   dashboard: { title: 'Tableau de bord', render: vDashboard },
   clients: { title: 'Clients', render: vClients },
   paiements: { title: 'Paiements', render: vPaiements },
+  devis: { title: 'Devis', render: vDevis },
   catalogue: { title: 'Catalogue', render: vCatalogue },
   parametres: { title: 'Paramètres', render: vParametres },
 };
@@ -534,6 +552,7 @@ function render() {
 function refreshChrome() {
   $('#navCountClients').textContent = db.clients.filter(c => c.status === 'actif').length || '';
   $('#navCountLate').textContent = db.clients.filter(c => overdue(c).total > 0).length || '';
+  $('#navCountQuotes').textContent = db.quotes.filter(qOpen).length || '';
   const m = mrr();
   $('#sideMrr').innerHTML = `<p>Récurrent mensuel</p><strong class="gold num">${ar(m)}</strong><small>Annuel projeté : ${arShort(m * 12)} ${SYM()}</small>`;
 }
@@ -859,6 +878,8 @@ function drawDrawer(ov, c) {
         ${soft.length ? `<ul class="list">${soft.map(itemRow).join('')}</ul>` : '<div class="mini-empty">Aucun logiciel.</div>'}</section>
       <section class="drawer-sec"><h3>${ic('mega')} Prestations <button class="btn btn-sm" data-add="service">${ic('plus')}Ajouter</button></h3>
         ${serv.length ? `<ul class="list">${serv.map(itemRow).join('')}</ul>` : '<div class="mini-empty">Aucune prestation.</div>'}</section>
+      <section class="drawer-sec"><h3>${ic('file')} Devis <button class="btn btn-sm" data-a="quote">${ic('plus')}Nouveau devis</button></h3>
+        ${(() => { const qs = db.quotes.filter(q => q.clientId === c.id).sort((a, b) => (b.created || 0) - (a.created || 0)); return qs.length ? `<ul class="list">${qs.map(q => { const [l, s] = QLABEL[qState(q)], t = qTotals(q); return `<li class="row" data-qopen="${q.id}" style="cursor:pointer"><div class="row-main"><b>${esc(q.num)}</b><small>${esc(dateFr(q.date))} · ${qTotalsTxt(t)}</small></div><span class="pill ${s}">${l}</span></li>`; }).join('')}</ul>` : '<div class="mini-empty">Aucun devis.</div>'; })()}</section>
       <section class="drawer-sec"><h3>${ic('users')} Coordonnées</h3><div class="info-grid">
         <div><small>Téléphone / WhatsApp</small>${esc(c.phone || '—')}</div><div><small>E-mail</small>${esc(c.email || '—')}</div>
         <div><small>Ville</small>${esc(c.city || '—')}</div><div><small>Client depuis</small>${c.since ? esc(mLong(c.since)) : '—'}</div>
@@ -876,10 +897,13 @@ function drawDrawer(ov, c) {
     const calm = e.target.closest('[data-m]')?.dataset.m;
     if (a === 'close') closeLayer(ov);
     else if (a === 'invoice') invoice(c, ui.month);
+    else if (a === 'quote') quoteForm(null, c.id);
+    else if (e.target.closest('[data-qopen]')) { const q = db.quotes.find(x => x.id === e.target.closest('[data-qopen]').dataset.qopen); if (q) quoteForm(q); }
     else if (a === 'edit') clientForm(c);
     else if (a === 'del') {
       if (await confirmBox('Supprimer ce client ?', `<b>${esc(c.name)}</b>, ses offres et son historique de paiements seront effacés. Action définitive, sauf si vous avez une sauvegarde.`, 'Supprimer')) {
         c.items.forEach(it => Object.keys(db.pay).forEach(k => { if (k.startsWith(it.id + '|')) delete db.pay[k]; }));
+        db.quotes.forEach(q => { if (q.clientId === c.id) { q.prospect = { name: c.name, company: c.company || '', sector: c.sector || 'Autre', phone: c.phone || '', email: c.email || '', city: c.city || '' }; q.clientId = null; } });
         db.clients = db.clients.filter(x => x !== c); log(`Client supprimé : ${c.name}`); save(); closeLayer(ov); render(); toast('Client supprimé', 'ok');
       }
     }
@@ -1217,6 +1241,327 @@ function burst(el) {
   }
 }
 
+/* ================= Devis ================= */
+const isoLocal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => isoLocal(new Date());
+const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return isoLocal(new Date(y, m - 1, d + n)); };
+const okDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const dateFr = iso => { if (!okDate(iso)) return '—'; const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const QLABEL = { ...QSTATUS, expire: ['Expiré', 'warn'] };
+const qExpiry = q => addDays(okDate(q.date) ? q.date : today(), +q.valid || 30);
+const qState = q => (q.status === 'brouillon' || q.status === 'envoye') && qExpiry(q) < today() ? 'expire' : q.status;
+const qOpen = q => ['brouillon', 'envoye'].includes(qState(q));
+const lineRec = l => l.mode === 'abonnement' || l.mode === 'mensuel';
+const lineQty = l => Math.max(1, Math.round(+l.qty || 1));
+const lineTotal = l => (+l.price || 0) * lineQty(l);
+function qTotals(q) {
+  const disc = Math.min(100, Math.max(0, +q.discount || 0)), f = 1 - disc / 100;
+  const one = sum(q.lines.filter(l => !lineRec(l)), lineTotal), rec = sum(q.lines.filter(lineRec), lineTotal);
+  return { one, rec, disc, oneNet: Math.round(one * f), recNet: Math.round(rec * f) };
+}
+const qWho = q => (q.clientId && client(q.clientId)) || q.prospect || { name: 'Prospect' };
+function nextQuoteNum() {
+  const y = today().slice(0, 4);
+  const n = db.quotes.filter(q => (q.num || '').startsWith('DV-' + y + '-')).map(q => +q.num.split('-')[2] || 0);
+  return `DV-${y}-${String(Math.max(0, ...n) + 1).padStart(3, '0')}`;
+}
+const QUOTE_NOTES = 'Acompte de 50 % à la commande, solde à la livraison. Abonnements payables en début de mois, sans engagement sauf mention contraire. Prix hors budget publicitaire.';
+const qTotalsTxt = t => [t.oneNet ? `${ar(t.oneNet)} ponctuel` : '', t.recNet ? `${ar(t.recNet)} / mois` : ''].filter(Boolean).join(' + ') || ar(0);
+
+function vDevis(v) {
+  const all = db.quotes, y = today().slice(0, 4);
+  const open = all.filter(qOpen), won = all.filter(q => q.status === 'accepte'), lost = all.filter(q => ['refuse', 'expire'].includes(qState(q)));
+  const wonY = won.filter(q => (q.date || '').startsWith(y));
+  const conv = won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) : 0;
+  v.innerHTML = `
+    <div class="kpis stagger">
+      ${kpi('file', 'Devis en cours', open.length, 'n', open.length ? `${open.filter(q => q.status === 'envoye').length} envoyé(s) · ${open.filter(q => q.status === 'brouillon').length} brouillon(s)` : 'Aucun devis en attente', '', '#6fa4ff', 'rgba(31,95,191,.3)')}
+      ${kpi('wallet', 'Montant en attente', sum(open, q => qTotals(q).oneNet), 'ar', `+ ${ar(sum(open, q => qTotals(q).recNet))} / mois de récurrent`)}
+      ${kpi('target', 'Taux de signature', conv, 'pct', `${won.length} accepté(s) · ${lost.length} refusé(s) ou expiré(s)`, '', '#2fd47e', 'rgba(47,212,126,.25)')}
+      ${kpi('check', `Signé en ${y}`, sum(wonY, q => qTotals(q).oneNet), 'ar', `+ ${ar(sum(wonY, q => qTotals(q).recNet))} / mois`, '', '#2fd47e', 'rgba(47,212,126,.25)')}
+    </div>
+    <div class="toolbar">
+      <label class="search-in">${ic('search')}<input class="input" id="qq" placeholder="Rechercher un devis, un client…" value="${esc(ui.quoteQ || '')}"></label>
+      ${seg('qf', [['all', 'Tous'], ['open', 'En cours'], ['accepte', 'Acceptés'], ['refuse', 'Refusés'], ['expire', 'Expirés']], ui.quoteFilter || 'all')}
+      <span class="grow"></span><button class="btn btn-gold" id="qNew">${ic('plus')}Nouveau devis</button>
+    </div>
+    <div class="qlist stagger" id="qlist"></div>`;
+  const draw = () => {
+    const q = (ui.quoteQ || '').toLowerCase(), f = ui.quoteFilter || 'all';
+    const list = all.filter(x => {
+      const st = qState(x);
+      if (f === 'open' && !qOpen(x)) return false;
+      if (['accepte', 'refuse', 'expire'].includes(f) && st !== f) return false;
+      const who = qWho(x);
+      return !q || [x.num, who.name, who.company, ...x.lines.map(l => l.name)].join(' ').toLowerCase().includes(q);
+    }).sort((a, b) => (b.created || 0) - (a.created || 0));
+    $('#qlist', v).innerHTML = list.length ? list.map(quoteCard).join('')
+      : all.length ? '<div class="mini-empty">Aucun devis ne correspond.</div>'
+        : `<div class="empty glass"><div class="empty-ic">${ic('file')}</div><h2>Aucun devis pour l’instant</h2><p>Composez un devis à partir de votre catalogue, envoyez-le en PDF ou sur WhatsApp, puis transformez-le en client en un clic quand il est signé.</p><div class="acts"><button class="btn btn-gold" data-qa="new">${ic('plus')}Créer un devis</button></div></div>`;
+    paintIcons($('#qlist', v));
+  };
+  draw();
+  $('#qq', v).addEventListener('input', e => { ui.quoteQ = e.target.value; draw(); });
+  bindSeg(v, (k, val) => { if (k === 'qf') { ui.quoteFilter = val; draw(); } });
+  $('#qNew', v).onclick = () => quoteForm();
+  v.addEventListener('click', e => {
+    const a = e.target.closest('[data-qa]'); if (!a) return;
+    e.preventDefault();
+    const q = db.quotes.find(x => x.id === a.closest('[data-qid]')?.dataset.qid);
+    quoteAction(a.dataset.qa, q);
+  });
+}
+function quoteCard(q) {
+  const who = qWho(q), st = qState(q), [sl, sc] = QLABEL[st], t = qTotals(q);
+  const isClient = !!(q.clientId && client(q.clientId));
+  return `<article class="qcard glass" data-qid="${q.id}">
+    <div class="qcard-main" data-qa="edit">${avatar(who)}
+      <div class="row-main"><b>${esc(who.name || 'Prospect')} <span class="qnum">${esc(q.num)}</span></b>
+        <small class="muted">${isClient ? 'Client' : 'Prospect'} · ${esc(dateFr(q.date))} · ${st === 'accepte' ? 'accepté' : st === 'expire' ? 'expiré le ' + esc(dateFr(qExpiry(q))) : 'valable jusqu’au ' + esc(dateFr(qExpiry(q)))} · ${q.lines.length} ligne${q.lines.length > 1 ? 's' : ''}</small></div>
+      <span class="pill ${sc}">${sl}</span>
+      <div class="qcard-tot"><b class="num">${ar(t.oneNet)}</b><small>${t.recNet ? '+ ' + ar(t.recNet) + ' / mois' : 'ponctuel'}${t.disc ? ` · remise ${t.disc} %` : ''}</small></div>
+    </div>
+    <div class="qcard-acts">
+      <button class="btn btn-sm" data-qa="pdf">${ic('file')}PDF</button>
+      ${(who.phone) ? `<button class="btn btn-sm btn-wa" data-qa="wa">${ic('wa')}WhatsApp</button>` : ''}
+      ${q.convertedAt ? `<button class="btn btn-sm" data-qa="client">${ic('users')}Voir le client</button>` : st !== 'refuse' ? `<button class="btn btn-sm btn-gold" data-qa="convert">${ic('check')}Accepté → client</button>` : ''}
+      <span class="grow"></span>
+      <button class="icon-btn sm" data-qa="edit" aria-label="Modifier">${ic('edit')}</button>
+      <button class="icon-btn sm" data-qa="dup" aria-label="Dupliquer">${ic('repeat')}</button>
+      <button class="icon-btn sm" data-qa="del" aria-label="Supprimer">${ic('trash')}</button>
+    </div></article>`;
+}
+async function quoteAction(a, q) {
+  if (a === 'new') return quoteForm();
+  if (!q) return;
+  if (a === 'edit') return quoteForm(q);
+  if (a === 'pdf') return quotePrint(q);
+  if (a === 'wa') return quoteWhatsApp(q);
+  if (a === 'convert') return quoteConvert(q);
+  if (a === 'client') return openClient(q.clientId);
+  if (a === 'dup') {
+    const c = JSON.parse(JSON.stringify(q));
+    Object.assign(c, { id: uid(), num: nextQuoteNum(), date: today(), status: 'brouillon', created: Date.now(), convertedAt: null });
+    if (c.clientId && !client(c.clientId)) c.clientId = null;
+    c.lines.forEach(l => { l.id = uid(); });
+    db.quotes.push(c); log(`Devis dupliqué : ${q.num} → ${c.num}`); save(); render(); toast(`Devis ${c.num} créé`, 'ok');
+    return quoteForm(c);
+  }
+  if (a === 'del' && await confirmBox('Supprimer ce devis ?', `Le devis <b>${esc(q.num)}</b> sera effacé définitivement. Les clients et offres déjà créés à partir de lui ne sont pas touchés.`, 'Supprimer')) {
+    db.quotes = db.quotes.filter(x => x !== q); log(`Devis supprimé : ${q.num}`); save(); render(); refreshDrawer(); toast('Devis supprimé', 'ok');
+  }
+}
+
+/* Éditeur de devis */
+function catalogLine(ref) {
+  const [kind, id] = ref.split(':');
+  if (kind === 'software') {
+    const o = softById(id); if (!o) return [];
+    const mode = o.sub ? 'abonnement' : 'vente';
+    const out = [{ id: uid(), kind, ref: id, name: o.name, mode, price: (mode === 'abonnement' ? o.sub : o.sale) || 0, qty: 1 }];
+    if (mode === 'abonnement' && o.setup > 0) out.push({ id: uid(), kind, ref: id, name: 'Mise en service · ' + o.name, mode: 'vente', price: o.setup, qty: 1 });
+    return out;
+  }
+  const o = servById(id); if (!o) return [];
+  return [{ id: uid(), kind: 'service', ref: id, name: o.name, cat: o.cat, mode: o.mode, price: o.price || 0, qty: 1 }];
+}
+function qLineHtml(l) {
+  const modes = l.kind === 'software' ? [['abonnement', 'Abonnement / mois'], ['vente', 'Vente']] : [['mensuel', 'Mensuel'], ['oneshot', 'One-shot']];
+  const col = l.kind === 'custom' ? '#e4e8ee' : itemColor(l);
+  return `<div class="qline" data-lid="${l.id}">
+    <span class="dot" style="color:${col};background:${col}"></span>
+    <input class="input" data-lk="name" value="${esc(l.name)}" placeholder="Désignation" aria-label="Désignation">
+    <select class="input" data-lk="mode" aria-label="Formule">${modes.map(([v, t]) => `<option value="${v}" ${l.mode === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <input class="input" data-lk="qty" type="number" min="1" step="1" value="${lineQty(l)}" aria-label="Quantité">
+    <span class="money"><input class="input" data-lk="price" type="number" min="0" step="${moneyStep()}" inputmode="decimal" value="${dispVal(l.price)}" placeholder="Prix" aria-label="Prix unitaire"></span>
+    <b class="num qline-tot">${ar(lineTotal(l))}</b>
+    <button type="button" class="icon-btn sm" data-ldel aria-label="Retirer la ligne">${ic('x')}</button>
+  </div>`;
+}
+function quoteForm(src, presetClient) {
+  const isNew = !src;
+  const Q = src ? JSON.parse(JSON.stringify(src)) : {
+    id: uid(), num: nextQuoteNum(), date: today(), valid: 30, status: 'brouillon', discount: 0, notes: QUOTE_NOTES,
+    clientId: presetClient || null, prospect: { name: '', company: '', sector: 'Hôtel', phone: '', email: '', city: 'Nosy Be' }, lines: [], created: Date.now(),
+  };
+  Q.prospect = Object.assign({ name: '', company: '', sector: 'Hôtel', phone: '', email: '', city: 'Nosy Be' }, Q.prospect);
+  if (Q.clientId && !client(Q.clientId)) Q.clientId = null;
+  let mode = Q.clientId ? 'client' : 'prospect';
+  const catOptions = `<optgroup label="Logiciels">${db.catalog.software.map(o => `<option value="software:${o.id}">${esc(o.name)}</option>`).join('')}</optgroup>`
+    + CATS.map(cat => { const l = db.catalog.services.filter(o => o.cat === cat); return l.length ? `<optgroup label="${esc(cat)}">${l.map(o => `<option value="service:${o.id}">${esc(o.name)} · ${ar(o.price)}${o.mode === 'mensuel' ? '/mois' : ''}</option>`).join('')}</optgroup>` : ''; }).join('');
+  const ov = openLayer(`<form class="modal glass modal-xl" novalidate role="dialog" aria-modal="true">
+    <div class="modal-h"><span class="kpi-ic">${ic('file')}</span><h2>${isNew ? 'Nouveau devis' : 'Devis'} <span class="qnum">${esc(Q.num)}</span></h2><button type="button" class="icon-btn" data-a="x" aria-label="Fermer">${ic('x')}</button></div>
+    <div class="modal-b">
+      <div class="qhead">
+        <label class="field"><span class="field-label">Date</span><input type="date" id="qDate" value="${esc(Q.date)}"></label>
+        <label class="field"><span class="field-label">Validité</span><select id="qValid">${[15, 30, 45, 60, 90].map(n => `<option value="${n}" ${+Q.valid === n ? 'selected' : ''}>${n} jours</option>`).join('')}</select></label>
+        <div class="field field-status"><span class="field-label">Statut</span>${seg('qstatus', [['brouillon', 'Brouillon'], ['envoye', 'Envoyé'], ['accepte', 'Accepté'], ['refuse', 'Refusé']], Q.status)}</div>
+      </div>
+      <div class="qsec"><div class="qsec-h"><h3>${ic('users')} Destinataire</h3>${seg('qwho', [['client', 'Client existant'], ['prospect', 'Nouveau prospect']], mode)}</div><div id="qWho"></div></div>
+      <div class="qsec"><div class="qsec-h"><h3>${ic('box')} Lignes</h3>
+          <div class="qadd"><select class="input" id="qAddCat"><option value="">Ajouter depuis le catalogue…</option>${catOptions}</select><button type="button" class="btn btn-sm" id="qAddFree">${ic('plus')}Ligne libre</button></div></div>
+        <div class="qline qline-head"><span></span><span>Désignation</span><span>Formule</span><span>Qté</span><span>Prix unitaire</span><span>Total</span><span></span></div>
+        <div id="qLines"></div></div>
+      <div class="grid2">
+        <label class="field"><span class="field-label">Remise (%)</span><input type="number" id="qDisc" min="0" max="100" step="1" value="${+Q.discount || 0}"></label>
+        <div class="summary-tot" id="qTot"></div>
+      </div>
+      <label class="field"><span class="field-label">Conditions et notes (imprimées sur le devis)</span><textarea id="qNotes">${esc(Q.notes || '')}</textarea></label>
+    </div>
+    <div class="modal-f">${isNew ? '' : `<button type="button" class="btn btn-sm" data-a="pdf">${ic('file')}Aperçu PDF</button>`}<span class="grow"></span><button type="button" class="btn btn-ghost" data-a="x">Annuler</button><button class="btn btn-gold">${ic('check')}Enregistrer</button></div></form>`);
+  const linesEl = $('#qLines', ov), whoEl = $('#qWho', ov);
+  const drawWho = () => {
+    whoEl.innerHTML = mode === 'client'
+      ? (db.clients.length ? `<label class="field"><span class="field-label">Client</span><select id="qClient">${db.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.id}" ${c.id === Q.clientId ? 'selected' : ''}>${esc(c.name)}${c.company ? ' · ' + esc(c.company) : ''}</option>`).join('')}</select></label>` : '<div class="mini-empty">Aucun client enregistré : choisissez « Nouveau prospect ».</div>')
+      : `<div class="grid3">
+          <label class="field"><span class="field-label">Nom *</span><input data-pk="name" value="${esc(Q.prospect.name)}" placeholder="Ex. Hôtel Ravinala"></label>
+          <label class="field"><span class="field-label">Contact</span><input data-pk="company" value="${esc(Q.prospect.company)}"></label>
+          <label class="field"><span class="field-label">Secteur</span><select data-pk="sector">${SECTORS.map(s => `<option ${s === Q.prospect.sector ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+          <label class="field"><span class="field-label">Téléphone WhatsApp</span><input data-pk="phone" type="tel" value="${esc(Q.prospect.phone)}" placeholder="032 00 000 00"></label>
+          <label class="field"><span class="field-label">E-mail</span><input data-pk="email" type="email" value="${esc(Q.prospect.email)}"></label>
+          <label class="field"><span class="field-label">Ville</span><input data-pk="city" value="${esc(Q.prospect.city)}"></label></div>`;
+    if (mode === 'client' && !Q.clientId && db.clients.length) Q.clientId = $('#qClient', ov)?.value || null;
+  };
+  const drawTot = () => {
+    const t = qTotals(Q);
+    $('#qTot', ov).innerHTML = `<div><small>Ponctuel${t.disc ? ` (remise ${t.disc} %)` : ''}</small><b class="num gold">${ar(t.oneNet)}</b></div><div><small>Récurrent / mois</small><b class="num">${ar(t.recNet)}</b></div>`;
+  };
+  const drawLines = () => {
+    linesEl.innerHTML = Q.lines.length ? Q.lines.map(qLineHtml).join('') : '<div class="mini-empty">Ajoutez des lignes depuis le catalogue ou une ligne libre.</div>';
+    paintIcons(linesEl); drawTot();
+  };
+  drawWho(); drawLines();
+  bindSeg(ov, (k, val) => {
+    if (k === 'qwho') { mode = val; if (val === 'prospect') Q.clientId = null; drawWho(); }
+    if (k === 'qstatus') Q.status = val;
+  });
+  whoEl.addEventListener('input', e => { const k = e.target.dataset.pk; if (k) Q.prospect[k] = e.target.value; });
+  whoEl.addEventListener('change', e => { if (e.target.id === 'qClient') Q.clientId = e.target.value; const k = e.target.dataset.pk; if (k) Q.prospect[k] = e.target.value; });
+  $('#qAddCat', ov).addEventListener('change', e => {
+    if (!e.target.value) return;
+    Q.lines.push(...catalogLine(e.target.value)); e.target.value = '';
+    drawLines(); linesEl.lastElementChild?.querySelector('[data-lk=price]')?.focus();
+  });
+  $('#qAddFree', ov).addEventListener('click', () => {
+    Q.lines.push({ id: uid(), kind: 'custom', ref: 'custom', name: '', mode: 'oneshot', price: 0, qty: 1 });
+    drawLines(); linesEl.lastElementChild?.querySelector('[data-lk=name]')?.focus();
+  });
+  const onLine = e => {
+    const row = e.target.closest('[data-lid]'), k = e.target.dataset.lk; if (!row || !k) return;
+    const l = Q.lines.find(x => x.id === row.dataset.lid); if (!l) return;
+    l[k] = k === 'price' ? fromDisp(e.target.value) : k === 'qty' ? Math.max(1, Math.round(+e.target.value || 1)) : e.target.value;
+    row.querySelector('.qline-tot').textContent = ar(lineTotal(l)); drawTot();
+  };
+  linesEl.addEventListener('input', onLine);
+  linesEl.addEventListener('change', onLine);
+  linesEl.addEventListener('click', e => {
+    const d = e.target.closest('[data-ldel]'); if (!d) return;
+    Q.lines = Q.lines.filter(x => x.id !== d.closest('[data-lid]').dataset.lid); drawLines();
+  });
+  $('#qDisc', ov).addEventListener('input', e => { Q.discount = Math.min(100, Math.max(0, +e.target.value || 0)); drawTot(); });
+  ov.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'x') closeLayer(ov);
+    if (a === 'pdf') { collect(); quotePrint(Q); }
+  });
+  const collect = () => {
+    Q.date = okDate($('#qDate', ov).value) ? $('#qDate', ov).value : today();
+    Q.valid = +$('#qValid', ov).value || 30;
+    Q.notes = $('#qNotes', ov).value.trim();
+    Q.discount = Math.min(100, Math.max(0, +$('#qDisc', ov).value || 0));
+    if (mode === 'client') Q.clientId = $('#qClient', ov)?.value || null; else Q.clientId = null;
+  };
+  $('form', ov).addEventListener('submit', e => {
+    e.preventDefault();
+    collect();
+    if (mode === 'client' && !Q.clientId) return toast('Choisissez un client ou un prospect', 'ko');
+    if (mode === 'prospect' && !Q.prospect.name.trim()) { whoEl.querySelector('[data-pk=name]')?.focus(); return toast('Le nom du prospect est requis', 'ko'); }
+    Q.lines = Q.lines.filter(l => (l.name || '').trim() || l.price);
+    if (!Q.lines.length) return toast('Ajoutez au moins une ligne', 'ko');
+    Q.lines.forEach(l => { l.name = (l.name || '').trim() || 'Prestation'; l.qty = lineQty(l); l.price = Math.max(0, +l.price || 0); });
+    Q.prospect.name = Q.prospect.name.trim();
+    const i = db.quotes.findIndex(x => x.id === Q.id);
+    if (i > -1) db.quotes[i] = Q; else db.quotes.push(Q);
+    log(`${isNew ? 'Nouveau devis' : 'Devis modifié'} : ${Q.num} · ${qWho(Q).name}`); save();
+    closeLayer(ov); toast(`Devis ${Q.num} enregistré`, 'ok');
+    if (route() === 'devis') render(); else refreshDrawer();
+    refreshChrome();
+  });
+}
+
+/* Devis imprimable (PDF via l'impression du navigateur) */
+function quotePrint(q) {
+  const who = qWho(q), t = qTotals(q), one = q.lines.filter(l => !lineRec(l)), rec = q.lines.filter(lineRec);
+  const logo = new URL('../assets/brand/ya-logo.svg', location.href).href;
+  const w = window.open('', '_blank');
+  if (!w) return toast('Autorisez les fenêtres pop-up pour le devis', 'ko');
+  const rows = l => `<tr><td>${esc(l.name)}</td><td class="muted">${MODE_LABEL[l.mode] || ''}</td><td class="r">${lineQty(l)}</td><td class="r">${ar(l.price)}</td><td class="r">${ar(lineTotal(l))}</td></tr>`;
+  const block = (title, lines, gross, net, suffix) => lines.length ? `<h3>${title}</h3><table><thead><tr><th>Désignation</th><th>Formule</th><th class="r">Qté</th><th class="r">Prix unitaire</th><th class="r">Total</th></tr></thead><tbody>${lines.map(rows).join('')}</tbody></table>
+    <div class="sub">${t.disc ? `<div>Sous-total : ${ar(gross)}${suffix}</div><div>Remise ${t.disc} % : − ${ar(gross - net)}${suffix}</div>` : ''}<div class="net">Total : ${ar(net)}${suffix}</div></div>` : '';
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Devis ${esc(q.num)}</title><meta name="robots" content="noindex">
+  <style>@page{margin:16mm}body{font:14px/1.5 'Space Grotesk',system-ui,sans-serif;color:#15120c;max-width:780px;margin:30px auto;padding:0 20px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #f2b632;padding-bottom:18px}header img{height:40px}
+  h1{font-size:28px;margin:0;letter-spacing:-.02em}h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a5a12;margin:26px 0 4px}.muted{color:#6d737d}
+  .grid{display:flex;justify-content:space-between;margin:26px 0 6px;gap:30px}.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6d737d}
+  table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6d737d;border-bottom:1px solid #ddd;padding:8px 6px}
+  td{padding:10px 6px;border-bottom:1px solid #eee;vertical-align:top}td.r,th.r{text-align:right;white-space:nowrap}
+  .sub{text-align:right;margin-top:8px;color:#444}.net{font-weight:700;font-size:16px;color:#15120c;margin-top:4px}
+  .tot{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}.tot div{background:#fbf5e6;border:1px solid #f2d58a;border-radius:14px;padding:12px 20px;text-align:right}.tot b{font-size:20px}
+  .notes{margin-top:24px;padding:14px 16px;background:#f7f7f5;border-radius:12px;font-size:13px;white-space:pre-line}
+  .sign{display:flex;justify-content:space-between;gap:30px;margin-top:34px}.sign div{flex:1;border:1px dashed #bbb;border-radius:12px;padding:12px 14px;height:110px;font-size:12px;color:#6d737d}
+  footer{margin-top:30px;font-size:12px;color:#6d737d;border-top:1px solid #eee;padding-top:12px}.btn{position:fixed;top:16px;right:16px;padding:10px 18px;border-radius:999px;border:0;background:#f2b632;font-weight:600;cursor:pointer}@media print{.btn{display:none}}</style></head><body>
+  <button class="btn" onclick="print()">Imprimer / PDF</button>
+  <header><div><img src="${logo}" alt="YAN AGENCY"><div class="muted" style="margin-top:8px">Agence digitale · Nosy Be, Madagascar<br>yanagency-nosybe@proton.me · +261 32 19 266 59</div></div>
+  <div style="text-align:right"><h1>Devis</h1><div class="muted">N° ${esc(q.num)}</div><div class="muted">Émis le ${esc(dateFr(q.date))}</div><div class="muted">Valable jusqu’au ${esc(dateFr(qExpiry(q)))}</div></div></header>
+  <div class="grid"><div><div class="lbl">Destinataire</div><b style="font-size:16px">${esc(who.name || '')}</b><br>${esc(who.company || '')}${who.company ? '<br>' : ''}${esc(who.city || '')}${who.phone ? '<br>' + esc(who.phone) : ''}${who.email ? '<br>' + esc(who.email) : ''}</div></div>
+  ${block('Prestations ponctuelles', one, t.one, t.oneNet, '')}
+  ${block('Abonnements mensuels', rec, t.rec, t.recNet, ' / mois')}
+  <div class="tot">${one.length ? `<div><div class="muted">Total ponctuel</div><b>${ar(t.oneNet)}</b></div>` : ''}${rec.length ? `<div><div class="muted">Total mensuel</div><b>${ar(t.recNet)}</b></div>` : ''}</div>
+  ${q.notes ? `<div class="notes"><b>Conditions</b><br>${esc(q.notes)}</div>` : ''}
+  <div class="sign"><div>YAN AGENCY</div><div>Bon pour accord — date et signature du client</div></div>
+  <footer>${CUR() === 'EUR' ? `Montants en euros, convertis au taux de 1 € = ${NF.format(RATE())} Ar.<br>` : ''}Paiement par Mobile Money (MVola, Orange Money, Airtel Money) ou virement.</footer></body></html>`);
+  w.document.close();
+}
+function quoteWhatsApp(q) {
+  const who = qWho(q), t = qTotals(q);
+  const lines = q.lines.map(l => `• ${l.name}${lineQty(l) > 1 ? ' × ' + lineQty(l) : ''} : ${ar(lineTotal(l))}${lineRec(l) ? ' / mois' : ''}`).join('\n');
+  const text = `Bonjour ${who.name || ''},\n\nVoici votre devis YAN AGENCY n° ${q.num} :\n${lines}\n${t.disc ? `Remise : ${t.disc} %\n` : ''}\nTotal : ${qTotalsTxt(t)}\nValable jusqu’au ${dateFr(qExpiry(q))}.\n\nJe vous envoie le PDF juste après. Avez-vous des questions ?`;
+  const url = waLink(who, text);
+  if (!url) return toast('Ajoutez un numéro WhatsApp au destinataire', 'ko');
+  window.open(url, '_blank', 'noopener');
+  if (q.status === 'brouillon') { q.status = 'envoye'; log(`Devis envoyé sur WhatsApp : ${q.num}`); save(); if (route() === 'devis') render(); else refreshDrawer(); refreshChrome(); }
+}
+function quoteConvert(q) {
+  const who = qWho(q), t = qTotals(q), existing = q.clientId && client(q.clientId);
+  const hasRec = q.lines.some(lineRec);
+  const ov = openLayer(`<form class="modal sm glass" novalidate><div class="modal-h"><span class="kpi-ic">${ic('check')}</span><h2>Devis accepté</h2><button type="button" class="icon-btn" data-a="x">${ic('x')}</button></div>
+    <div class="modal-b"><p style="margin:0;color:var(--muted)">${existing ? `Les ${q.lines.length} ligne(s) du devis <b>${esc(q.num)}</b> seront ajoutées aux offres de <b>${esc(who.name)}</b>.` : `<b>${esc(who.name)}</b> devient client avec les ${q.lines.length} ligne(s) du devis <b>${esc(q.num)}</b>.`} Total : ${qTotalsTxt(t)}${t.disc ? ` (remise ${t.disc} % appliquée)` : ''}.</p>
+      <div class="grid2"><label class="field"><span class="field-label">Début de facturation</span><input type="month" id="cvStart" value="${NOW()}"></label>
+      ${hasRec ? `<label class="field"><span class="field-label">Engagement des abonnements</span><select id="cvEng">${[[0, 'Sans'], [3, '3 mois'], [6, '6 mois'], [12, '12 mois'], [24, '24 mois']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>` : ''}</div></div>
+    <div class="modal-f"><button type="button" class="btn btn-ghost" data-a="x">Annuler</button><button class="btn btn-gold">${ic('check')}${existing ? 'Ajouter au client' : 'Créer le client'}</button></div></form>`);
+  ov.addEventListener('click', e => { if (e.target.closest('[data-a=x]')) closeLayer(ov); });
+  $('form', ov).addEventListener('submit', e => {
+    e.preventDefault();
+    const start = okMonth($('#cvStart', ov).value) ? $('#cvStart', ov).value : NOW();
+    const eng = +($('#cvEng', ov)?.value || 0), f = 1 - t.disc / 100;
+    let c = existing;
+    if (!c) {
+      const p = q.prospect || {};
+      c = { id: uid(), name: p.name || 'Client', company: p.company || '', sector: p.sector || 'Autre', city: p.city || 'Nosy Be', phone: p.phone || '', email: p.email || '', since: start, notes: `Créé depuis le devis ${q.num}`, status: 'actif', created: Date.now(), items: [] };
+      db.clients.push(c);
+    } else if (c.status === 'prospect') c.status = 'actif';
+    for (const l of q.lines) {
+      const kind = l.kind === 'software' ? 'software' : 'service', rec = lineRec(l);
+      c.items.push({ id: uid(), kind, ref: l.ref || 'custom', name: lineQty(l) > 1 ? `${l.name} × ${lineQty(l)}` : l.name, cat: kind === 'service' ? (l.cat || 'Autres') : undefined,
+        mode: l.mode, price: Math.round(lineTotal(l) * f), start, end: null, eng: rec ? eng : 0 });
+    }
+    Object.assign(q, { status: 'accepte', clientId: c.id, convertedAt: Date.now() });
+    log(`Devis ${q.num} accepté → ${c.name}`); save();
+    closeLayer(ov); toast(`${c.name} : offres créées depuis ${q.num}`, 'ok');
+    render(); setTimeout(() => openClient(c.id), 260);
+  });
+}
+
 /* ================= Vue : Catalogue ================= */
 function vCatalogue(v) {
   v.innerHTML = `
@@ -1463,7 +1808,18 @@ async function loadDemo() {
     }
   }
   const keep = db.settings;
-  db = defaults(); db.settings = keep; db.clients = clients; db.pay = pay; log('Données de démo chargées');
+  db = defaults(); db.settings = keep; db.clients = clients; db.pay = pay;
+  const ql = (ref, extra = {}) => { const l = catalogLine(ref); l.forEach(x => Object.assign(x, extra)); return l; };
+  const y = today().slice(0, 4);
+  db.quotes = [
+    { id: uid(), num: `DV-${y}-001`, date: addDays(today(), -20), valid: 30, status: 'envoye', discount: 10, notes: QUOTE_NOTES, clientId: null, created: Date.now() - 3e6,
+      prospect: { name: 'Lodge Ankarana', company: 'Mme Voahangy', sector: 'Hôtel', phone: '032 00 000 09', email: '', city: 'Nosy Be' }, lines: [...ql('service:site-hotel'), ...ql('service:cm-croissance'), ...ql('software:lemon')] },
+    { id: uid(), num: `DV-${y}-002`, date: addDays(today(), -3), valid: 30, status: 'brouillon', discount: 0, notes: QUOTE_NOTES, clientId: clients[1].id, created: Date.now() - 2e6,
+      prospect: {}, lines: [...ql('service:ads'), ...ql('service:emails')] },
+    { id: uid(), num: `DV-${y}-003`, date: addDays(today(), -75), valid: 30, status: 'envoye', discount: 0, notes: QUOTE_NOTES, clientId: null, created: Date.now() - 1e6,
+      prospect: { name: 'Ambanja Café', company: 'Rado', sector: 'Restaurant', phone: '', email: '', city: 'Ambanja' }, lines: [...ql('service:site-vitrine'), ...ql('service:intervention', { qty: 4 })] },
+  ];
+  log('Données de démo chargées');
   save(); render(); toast('Démo chargée : 8 clients fictifs', 'ok');
 }
 
@@ -1474,6 +1830,7 @@ function palette() {
   ov.dataset.pal = 1;
   const acts = [
     { g: 'Actions', t: 'Nouveau client', i: 'plus', run: () => wizard() },
+    { g: 'Actions', t: 'Nouveau devis', i: 'file', run: () => quoteForm() },
     { g: 'Actions', t: 'Pointer les paiements du mois', i: 'calendar', run: () => { ui.month = NOW(); location.hash = '#/paiements'; } },
     { g: 'Actions', t: 'Exporter une sauvegarde', i: 'download', run: exportJson },
     { g: 'Actions', t: 'Changer de thème', i: 'moon', run: toggleTheme },

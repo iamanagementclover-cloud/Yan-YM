@@ -17,6 +17,10 @@ service cloud.firestore {
       match /clients/{clientId} {
         allow read, write: if isAdmin(uid);
       }
+
+      match /quotes/{quoteId} {
+        allow read, write: if isAdmin(uid);
+      }
     }
 
     match /{document=**} {

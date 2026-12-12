@@ -565,3 +565,47 @@ kbd { font: 500 11px/1 'Space Grotesk', sans-serif; padding: 5px 7px; border-rad
 .cur-seg button { min-width: 38px; padding: 7px 12px; font-weight: 600; }
 .rate-in::after { content: 'Ar' !important; }
 @media (max-width: 640px) { .cur-seg button { min-width: 30px; padding: 6px 9px; } }
+
+/* ---------- Devis ---------- */
+.qlist { display: flex; flex-direction: column; gap: 12px; }
+.qcard { border-radius: var(--r-lg); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; transition: box-shadow .35s, border-color .35s, transform .35s var(--ease); }
+.qcard:hover { box-shadow: var(--glow); border-color: rgba(242, 182, 50, .25); }
+.qcard-main { display: flex; align-items: center; gap: 12px; cursor: pointer; flex-wrap: wrap; }
+.qcard-main .row-main { flex: 1 1 220px; }
+.qcard-main .row-main b { font-size: 15px; }
+.qcard-tot { text-align: right; margin-left: auto; }
+.qcard-tot b { font-size: 17px; display: block; }
+.qcard-tot small { color: var(--muted); font-size: 12px; }
+.qcard-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+.qcard-acts .grow { flex: 1; }
+.qnum { font: 500 12px/1 'Space Grotesk', sans-serif; color: var(--or); letter-spacing: .04em; margin-left: 6px; padding: 3px 8px; border-radius: 8px; background: rgba(242, 182, 50, .1); border: 1px solid rgba(242, 182, 50, .22); vertical-align: middle; }
+.modal.modal-xl { width: min(980px, 100%); }
+.qsec { display: flex; flex-direction: column; gap: 10px; }
+.qsec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.qsec-h h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.qadd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.qadd select { width: 280px; height: 36px; border-radius: 999px; padding: 0 14px; }
+.qline { display: grid; grid-template-columns: 12px minmax(120px, 1fr) 132px 58px 132px 112px 32px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); animation: rise .35s var(--ease) both; }
+.qline .input { height: 38px; padding: 0 10px; }
+.qline select.input { padding-right: 8px; }
+.qline .money input { padding-right: 34px; }
+.qline .money::after { bottom: 11px; right: 10px; }
+.qline-tot { text-align: right; white-space: nowrap; }
+.qline-head { border: 0; padding: 0; font-size: 11.5px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; animation: none; }
+.qline-head span:nth-child(6) { text-align: right; }
+#qLines .mini-empty { margin-top: 4px; }
+@media (max-width: 860px) {
+  .qline { grid-template-columns: 12px 1fr 1fr 32px; }
+  .qline [data-lk=name] { grid-column: 2 / 4; }
+  .qline [data-lk=mode] { grid-column: 2; }
+  .qline [data-lk=qty] { grid-column: 3; }
+  .qline .money { grid-column: 2; }
+  .qline .qline-tot { grid-column: 3; }
+  .qline [data-ldel] { grid-column: 4; grid-row: 1; }
+  .qline-head { display: none; }
+  .qadd select { width: 100%; }
+}
+.qline > * { min-width: 0; }
+.qhead { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.qhead .field-status { grid-column: 1 / -1; }
+.qhead .seg { flex-wrap: wrap; }
