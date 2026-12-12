@@ -647,3 +647,25 @@ kbd { font: 500 11px/1 'Space Grotesk', sans-serif; padding: 5px 7px; border-rad
   .btn-rev { width: 42px; padding: 0; }
   .rv-calc { grid-template-columns: 1fr; }
 }
+
+/* Dépenses et marge : tableaux de rentabilité */
+.ptable { display: flex; flex-direction: column; gap: 4px; }
+.prow { display: grid; grid-template-columns: minmax(0, 1.6fr) 1fr 1fr 1.1fr; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 12px; position: relative; font-size: 13px; transition: background .25s; }
+.prow:not(.prow-h):hover { background: var(--panel-2); }
+.prow > span:not(.prow-name) { text-align: right; white-space: nowrap; }
+.prow-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.prow-name .av { width: 30px; height: 30px; border-radius: 10px; font-size: 11px; }
+.prow-name .row-main b { font-size: 13px; }
+.prow-m small { display: block; font-size: 11px; color: var(--muted); }
+.prow-h { font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; padding-top: 0; padding-bottom: 2px; }
+.prow-x { border-top: 1px dashed var(--line-2); border-radius: 0; margin-top: 4px; }
+.prow-bar { position: absolute; left: 10px; right: 10px; bottom: 2px; height: 3px; display: flex; flex-direction: column; gap: 1px; pointer-events: none; opacity: .75; }
+.prow-bar b { display: block; height: 2px; border-radius: 2px; background: var(--or); }
+.prow-bar b.neg { background: var(--ko); }
+.exp-list { margin-top: 4px; }
+@media (max-width: 640px) {
+  .prow { grid-template-columns: 1fr 1fr; }
+  .prow-name { grid-column: 1 / -1; }
+  .prow-h { display: none; }
+  .prow > span:not(.prow-name) { text-align: left; }
+}

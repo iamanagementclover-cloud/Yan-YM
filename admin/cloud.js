@@ -23,11 +23,13 @@ export async function initCloud(opts) {
   const root = uid => F.doc(fs, 'consoles', uid);
   const col = (uid, name = 'clients') => F.collection(fs, 'consoles', uid, name);
   const docs = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  const unpack = (metaSnap, clientsSnap, quotesSnap) => ({
-    meta: metaSnap.exists() ? metaSnap.data() : null,
-    clients: docs(clientsSnap),
-    quotes: quotesSnap ? docs(quotesSnap) : [],
-  });
+  // Collections synchronisées sous consoles/{uid}
+  const COLS = ['clients', 'quotes', 'expenses'];
+  const unpack = (metaSnap, snaps) => {
+    const out = { meta: metaSnap.exists() ? metaSnap.data() : null };
+    COLS.forEach((n, i) => { out[n] = snaps[i] ? docs(snaps[i]) : []; });
+    return out;
+  };
 
   return {
     user: () => auth.currentUser,
@@ -44,22 +46,25 @@ export async function initCloud(opts) {
       await U.updatePassword(u, next);
     },
     async load(uid) {
-      const [m, c, q] = await Promise.all([F.getDoc(root(uid)), F.getDocs(col(uid)), F.getDocs(col(uid, 'quotes'))]);
-      return unpack(m, c, q);
+      const [m, ...snaps] = await Promise.all([F.getDoc(root(uid)), ...COLS.map(n => F.getDocs(col(uid, n)))]);
+      return unpack(m, snaps);
     },
-    /* Appelle cb({meta, clients, quotes}) à chaque changement confirmé par le serveur (pas sur nos propres écritures en attente). */
-    // includeMetadataChanges : sans lui, la confirmation serveur d'une écriture locale (métadonnées seules)
-    // n'est pas signalée, l'écouteur reste « en attente » et n'émet plus rien ensuite.
+    /* Appelle cb({meta, clients, quotes, expenses}) à chaque changement confirmé par le serveur
+       (pas sur nos propres écritures en attente).
+       includeMetadataChanges : sans lui, la confirmation serveur d'une écriture locale (métadonnées seules)
+       n'est pas signalée, l'écouteur reste « en attente » et n'émet plus rien ensuite. */
     watch(uid, cb) {
       const META = { includeMetadataChanges: true };
-      let m = null, c = null, q = null;
-      const emit = () => { if (m && c && q && !m.metadata.hasPendingWrites && !c.metadata.hasPendingWrites && !q.metadata.hasPendingWrites) cb(unpack(m, c, q)); };
-      const u1 = F.onSnapshot(root(uid), META, s => { m = s; emit(); }, e => console.warn(e));
-      const u2 = F.onSnapshot(col(uid), META, s => { c = s; emit(); }, e => console.warn(e));
-      const u3 = F.onSnapshot(col(uid, 'quotes'), META, s => { q = s; emit(); }, e => console.warn(e));
-      return () => { u1(); u2(); u3(); };
+      let m = null; const snaps = COLS.map(() => null);
+      const emit = () => {
+        if (!m || m.metadata.hasPendingWrites || snaps.some(s => !s || s.metadata.hasPendingWrites)) return;
+        cb(unpack(m, snaps));
+      };
+      const subs = [F.onSnapshot(root(uid), META, s => { m = s; emit(); }, e => console.warn(e))];
+      COLS.forEach((n, i) => subs.push(F.onSnapshot(col(uid, n), META, s => { snaps[i] = s; emit(); }, e => console.warn(e))));
+      return () => subs.forEach(u => u());
     },
-    /* ops : [{ type: 'meta', data } | { type: 'set', col, id, data } | { type: 'del', col, id }] — col : 'clients' (défaut) ou 'quotes' ; par lots de 450 */
+    /* ops : [{ type: 'meta', data } | { type: 'set', col, id, data } | { type: 'del', col, id }] — col par défaut 'clients' ; par lots de 450 */
     async write(uid, ops) {
       for (let i = 0; i < ops.length; i += 450) {
         const b = F.writeBatch(fs);

@@ -68,6 +68,7 @@ const P = {
   cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
   mega: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  pie: '<path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
   key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
   db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
@@ -162,7 +163,7 @@ async function loadDb(key) {
   return migrate(JSON.parse(dec.decode(pt)));
 }
 function defaults() {
-  return { v: 1, catalog: { software: SOFT.map(o => ({ ...o })), services: SERV.map(o => ({ ...o })) }, clients: [], quotes: [], pay: {}, log: [], settings: { lock: 30, currency: 'MGA', rate: 5000 } };
+  return { v: 1, catalog: { software: SOFT.map(o => ({ ...o })), services: SERV.map(o => ({ ...o })) }, clients: [], quotes: [], expenses: [], pay: {}, log: [], settings: { lock: 30, currency: 'MGA', rate: 5000 } };
 }
 function migrate(d) {
   const base = defaults();
@@ -176,6 +177,8 @@ function migrate(d) {
   d.clients.forEach(c => { c.items = Array.isArray(c.items) ? c.items : []; c.status = STATUS[c.status] ? c.status : 'actif'; });
   d.quotes = Array.isArray(d.quotes) ? d.quotes : [];
   d.quotes.forEach(q => { q.lines = Array.isArray(q.lines) ? q.lines : []; q.status = QSTATUS[q.status] ? q.status : 'brouillon'; });
+  d.expenses = Array.isArray(d.expenses) ? d.expenses : [];
+  d.expenses.forEach(x => { x.amount = Math.max(0, +x.amount || 0); x.freq = x.freq === 'mensuel' ? 'mensuel' : 'ponctuel'; if (!okMonth(x.start)) x.start = NOW(); });
   d.pay = d.pay || {}; d.log = d.log || []; d.settings = Object.assign({ lock: 30, currency: 'MGA', rate: 5000 }, d.settings);
   return d;
 }
@@ -202,7 +205,9 @@ function clearSession() { sessionStorage.removeItem(SES_KEY); localStorage.remov
 const CFG = window.YA_FIREBASE || {};
 const CLOUD_ON = !!(CFG.enabled && CFG.config && CFG.config.apiKey);
 let cloud = null, UID = null, unwatch = null, syncT = 0, syncing = false;
-let synced = { meta: null, clients: {}, quotes: {} };
+// Collections enregistrées telles quelles (les clients, eux, emportent leurs paiements)
+const PLAIN_COLS = ['quotes', 'expenses'];
+let synced = { meta: null, clients: {}, quotes: {}, expenses: {} };
 // JSON à clés triées : Firestore ne garde pas l'ordre des clés, la comparaison doit en être indépendante.
 const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
 const metaDoc = () => ({ v: 1, catalog: db.catalog, settings: db.settings, log: db.log });
@@ -212,17 +217,17 @@ function clientDoc(c) {
   return JSON.parse(JSON.stringify({ ...c, pay }));
 }
 function fromCloud(snap) {
-  const d = migrate({ ...(snap.meta || {}), clients: [], quotes: [], pay: {} });
+  const d = migrate({ ...(snap.meta || {}), clients: [], quotes: [], expenses: [], pay: {} });
   delete d.updatedAt;
   d.clients = snap.clients.map(x => { const { pay, ...c } = x; Object.assign(d.pay, pay || {}); return c; })
     .sort((a, b) => (a.created || 0) - (b.created || 0));
-  d.quotes = (snap.quotes || []).slice().sort((a, b) => (a.created || 0) - (b.created || 0));
+  PLAIN_COLS.forEach(n => { d[n] = (snap[n] || []).slice().sort((a, b) => (a.created || 0) - (b.created || 0)); });
   return migrate(d);
 }
 function markSynced(snap) {
-  synced = { meta: snap.meta ? stable({ v: snap.meta.v, catalog: snap.meta.catalog, settings: snap.meta.settings, log: snap.meta.log }) : null, clients: {}, quotes: {} };
+  synced = { meta: snap.meta ? stable({ v: snap.meta.v, catalog: snap.meta.catalog, settings: snap.meta.settings, log: snap.meta.log }) : null, clients: {}, quotes: {}, expenses: {} };
   snap.clients.forEach(c => { synced.clients[c.id] = stable(c); });
-  (snap.quotes || []).forEach(q => { synced.quotes[q.id] = stable(q); });
+  PLAIN_COLS.forEach(n => (snap[n] || []).forEach(x => { synced[n][x.id] = stable(x); }));
 }
 function setSync(st) {
   const el = $('#syncState'); if (!el) return;
@@ -237,7 +242,7 @@ async function pushSync() {
   syncT = 0;
   if (!UID || !db) return;
   if (syncing) { syncT = setTimeout(pushSync, 300); return; }
-  const ops = [], next = { meta: synced.meta, clients: { ...synced.clients }, quotes: { ...synced.quotes } };
+  const ops = [], next = { meta: synced.meta, clients: { ...synced.clients }, quotes: { ...synced.quotes }, expenses: { ...synced.expenses } };
   const m = metaDoc(), ms = stable(m);
   if (ms !== synced.meta) { ops.push({ type: 'meta', data: JSON.parse(JSON.stringify(m)) }); next.meta = ms; }
   const seen = new Set();
@@ -247,18 +252,20 @@ async function pushSync() {
     if (s !== synced.clients[c.id]) { ops.push({ type: 'set', id: c.id, data: d }); next.clients[c.id] = s; }
   }
   for (const id in synced.clients) if (!seen.has(id)) { ops.push({ type: 'del', id }); delete next.clients[id]; }
-  const seenQ = new Set();
-  for (const q of db.quotes) {
-    seenQ.add(q.id);
-    const d = JSON.parse(JSON.stringify(q)), s = stable(d);
-    if (s !== synced.quotes[q.id]) { ops.push({ type: 'set', col: 'quotes', id: q.id, data: d }); next.quotes[q.id] = s; }
+  for (const n of PLAIN_COLS) {
+    const seenN = new Set();
+    for (const x of db[n]) {
+      seenN.add(x.id);
+      const d = JSON.parse(JSON.stringify(x)), s = stable(d);
+      if (s !== synced[n][x.id]) { ops.push({ type: 'set', col: n, id: x.id, data: d }); next[n][x.id] = s; }
+    }
+    for (const id in synced[n]) if (!seenN.has(id)) { ops.push({ type: 'del', col: n, id }); delete next[n][id]; }
   }
-  for (const id in synced.quotes) if (!seenQ.has(id)) { ops.push({ type: 'del', col: 'quotes', id }); delete next.quotes[id]; }
   if (!ops.length) return setSync('ok');
   synced = next; syncing = true;
   try { await cloud.write(UID, ops); setSync('ok'); }
   catch (e) {
-    console.error(e); synced = { meta: null, clients: {}, quotes: {} }; setSync('error');
+    console.error(e); synced = { meta: null, clients: {}, quotes: {}, expenses: {} }; setSync('error');
     toast(e.code === 'permission-denied' ? 'Accès refusé par Firebase (règles de sécurité)' : 'Synchronisation impossible, nouvel essai bientôt', 'ko');
     syncT = setTimeout(pushSync, 15000);
   } finally { syncing = false; }
@@ -271,7 +278,7 @@ async function openCloudSession(user, pass) {
     let local = null;
     if (pass && localStorage.getItem(DB_KEY)) { try { local = await loadDb(await dataKey(pass, getCred().salt)); } catch (e) { local = null; } }
     db = local || defaults();
-    synced = { meta: null, clients: {}, quotes: {} };
+    synced = { meta: null, clients: {}, quotes: {}, expenses: {} };
     await pushSync();
     if (local && local.clients.length) setTimeout(() => toast(`${local.clients.length} client(s) local(aux) transféré(s) dans le cloud`, 'ok'), 900);
     else if (!local && localStorage.getItem(DB_KEY) && !localStorage.getItem('ya-admin-migrated')) setTimeout(() => toast('Données de l’ancienne console trouvées : Paramètres → Importer dans le cloud'), 1200);
@@ -282,7 +289,7 @@ async function openCloudSession(user, pass) {
     if (syncT || syncing) { wstat.busy++; return; }    // une modification locale est en route : elle gagne
     const same = stable({ v: s.meta?.v, catalog: s.meta?.catalog, settings: s.meta?.settings, log: s.meta?.log }) === synced.meta
       && s.clients.length === Object.keys(synced.clients).length && s.clients.every(c => stable(c) === synced.clients[c.id])
-      && (s.quotes || []).length === Object.keys(synced.quotes).length && (s.quotes || []).every(q => stable(q) === synced.quotes[q.id]);
+      && PLAIN_COLS.every(n => (s[n] || []).length === Object.keys(synced[n]).length && (s[n] || []).every(x => stable(x) === synced[n][x.id]));
     if (same) { wstat.same++; return; }
     wstat.applied++;
     db = fromCloud(s); markSynced(s);
@@ -291,7 +298,7 @@ async function openCloudSession(user, pass) {
   });
 }
 async function cloudBoot() {
-  try { cloud = await (await import('./cloud.js?v=20261212c')).initCloud(CFG); }
+  try { cloud = await (await import('./cloud.js?v=20261212d')).initCloud(CFG); }
   catch (e) { console.error(e); showLogin('Connexion à Firebase impossible. Vérifiez internet puis rechargez.'); return; }
   let first = true;
   cloud.onUser(async user => {
@@ -302,7 +309,7 @@ async function cloudBoot() {
   });
 }
 const wstat = { calls: 0, busy: 0, same: 0, applied: 0 };
-if (CFG.emulator) window.__yaDebug = () => ({ UID, syncT: !!syncT, syncing, watching: !!unwatch, quotes: Object.keys(synced.quotes).length, clients: Object.keys(synced.clients).length, ...wstat });
+if (CFG.emulator) window.__yaDebug = () => ({ UID, syncT: !!syncT, syncing, watching: !!unwatch, quotes: Object.keys(synced.quotes).length, expenses: Object.keys(synced.expenses).length, clients: Object.keys(synced.clients).length, ...wstat });
 addEventListener('online', () => { if (UID) { setSync('pending'); pushSync(); } });
 addEventListener('offline', () => { if (UID) setSync('ok'); });
 
@@ -371,7 +378,7 @@ async function onLogin(e) {
 function lock(msg) {
   if (CLOUD_ON) {
     clearTimeout(syncT); unwatch && unwatch(); unwatch = null;
-    const out = () => { UID = null; db = null; synced = { meta: null, clients: {}, quotes: {} }; cloud && cloud.signOut(); showLogin(msg || 'Console verrouillée.'); };
+    const out = () => { UID = null; db = null; synced = { meta: null, clients: {}, quotes: {}, expenses: {} }; cloud && cloud.signOut(); showLogin(msg || 'Console verrouillée.'); };
     // On laisse partir une dernière synchronisation avant de fermer la session.
     if (syncT || syncing) pushSync().finally(out); else out();
     return;
@@ -521,12 +528,13 @@ function countUp(root) {
 }
 
 /* ================= Navigation ================= */
-const ui = { month: NOW(), year: NOW().slice(0, 4), payFilter: 'all', payQ: '', clientQ: '', clientFilter: 'all', quoteQ: '', quoteFilter: 'all' };
+const ui = { month: NOW(), year: NOW().slice(0, 4), payFilter: 'all', payQ: '', clientQ: '', clientFilter: 'all', quoteQ: '', quoteFilter: 'all', expQ: '', margeBase: 'billed' };
 const VIEWS = {
   dashboard: { title: 'Tableau de bord', render: vDashboard },
   clients: { title: 'Clients', render: vClients },
   paiements: { title: 'Paiements', render: vPaiements },
   devis: { title: 'Devis', render: vDevis },
+  depenses: { title: 'Dépenses et marge', render: vDepenses },
   catalogue: { title: 'Catalogue', render: vCatalogue },
   parametres: { title: 'Paramètres', render: vParametres },
 };
@@ -863,6 +871,7 @@ function insights() {
   if (cmNoSoft.length) out.push({ i: 'zap', c: '#b28cff', t: `${cmNoSoft.length} client${cmNoSoft.length > 1 ? 's' : ''} en prestations sans logiciel : proposez Octo ou Orbit (+${ar(250000 * cmNoSoft.length)}/mois possible).` });
   const softNoCm = db.clients.filter(c => c.status === 'actif' && c.items.some(i => i.kind === 'software') && !c.items.some(i => i.kind === 'service' && i.cat === 'Community management'));
   if (softNoCm.length) out.push({ i: 'mega', c: '#ff6b9a', t: `${softNoCm.length} client${softNoCm.length > 1 ? 's' : ''} logiciel sans community management : offre Présence à ${ar(250000)} à proposer.` });
+  if (db.expenses.length) { const P = profitStats(now.slice(0, 4), false); out.push({ i: P.margin < 0 ? 'alert' : 'pie', c: P.margin < 0 ? 'var(--ko)' : 'var(--ok)', t: `Marge nette ${now.slice(0, 4)} : <b>${ar(P.margin)}</b>${P.rev ? ` (${Math.round(P.rate)} % du chiffre d’affaires)` : ''}, après ${ar(P.exp)} de dépenses.` }); }
   out.push({ i: 'spark', c: '#6fa4ff', t: `Prévision : <b>${ar(m3)}</b> de récurrent en ${esc(mLong(addM(now, 3)))}, soit ${arShort(m0 * 12)} ${SYM()} sur 12 mois au rythme actuel.` });
   return out.slice(0, 6);
 }
@@ -956,6 +965,10 @@ function drawDrawer(ov, c) {
         ${soft.length ? `<ul class="list">${soft.map(itemRow).join('')}</ul>` : '<div class="mini-empty">Aucun logiciel.</div>'}</section>
       <section class="drawer-sec"><h3>${ic('mega')} Prestations <button class="btn btn-sm" data-add="service">${ic('plus')}Ajouter</button></h3>
         ${serv.length ? `<ul class="list">${serv.map(itemRow).join('')}</ul>` : '<div class="mini-empty">Aucune prestation.</div>'}</section>
+      <section class="drawer-sec"><h3>${ic('pie')} Rentabilité ${esc(ui.year)} <button class="btn btn-sm" data-a="expense">${ic('plus')}Dépense</button></h3>
+        ${(() => { const P = profitStats(ui.year, false), s = P.clients[c.id] || { rev: 0, exp: 0 }, m = s.rev - s.exp, xs = db.expenses.filter(x => x.clientId === c.id && yearMonths(ui.year).some(mm => expIn(x, mm)));
+          return `<div class="drawer-stats" style="margin:0 0 10px"><div><small>CA facturé</small><b class="num">${ar(s.rev)}</b></div><div><small>Dépenses</small><b class="num" style="color:${s.exp ? 'var(--ko)' : 'var(--muted)'}">${ar(s.exp)}</b></div><div><small>Marge${s.rev ? ' · ' + marginPct(s.rev, s.exp) + ' %' : ''}</small><b class="num" style="color:${m < 0 ? 'var(--ko)' : 'var(--ok)'}">${ar(m)}</b></div></div>`
+            + (xs.length ? `<ul class="list">${xs.map(x => expenseRow(x, ui.year)).join('')}</ul>` : '<div class="mini-empty">Aucune dépense rattachée à ce client.</div>'); })()}</section>
       <section class="drawer-sec"><h3>${ic('file')} Devis <button class="btn btn-sm" data-a="quote">${ic('plus')}Nouveau devis</button></h3>
         ${(() => { const qs = db.quotes.filter(q => q.clientId === c.id).sort((a, b) => (b.created || 0) - (a.created || 0)); return qs.length ? `<ul class="list">${qs.map(q => { const [l, s] = QLABEL[qState(q)], t = qTotals(q); return `<li class="row" data-qopen="${q.id}" style="cursor:pointer"><div class="row-main"><b>${esc(q.num)}</b><small>${esc(dateFr(q.date))} · ${qTotalsTxt(t)}</small></div><span class="pill ${s}">${l}</span></li>`; }).join('')}</ul>` : '<div class="mini-empty">Aucun devis.</div>'; })()}</section>
       <section class="drawer-sec"><h3>${ic('users')} Coordonnées</h3><div class="info-grid">
@@ -966,6 +979,7 @@ function drawDrawer(ov, c) {
     <div class="drawer-f">
       ${waLink(c, '') ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${esc(waLink(c, o.total || clientMonth(c, now).exp > clientMonth(c, now).paid ? reminderText(c) : `Bonjour ${c.name}, `))}">${ic('wa')}${o.total ? 'Relancer' : 'WhatsApp'}</a>` : ''}
       <button class="btn btn-sm" data-a="revenue">${ic('wallet')}Revenu</button>
+      <button class="btn btn-sm" data-a="expense">${ic('trendDown')}Dépense</button>
       <button class="btn btn-sm" data-a="invoice">${ic('file')}Facture ${esc(mShort(ui.month))}</button>
       <button class="btn btn-sm" data-a="edit">${ic('edit')}Modifier</button>
       <span style="flex:1"></span>
@@ -977,12 +991,15 @@ function drawDrawer(ov, c) {
     if (a === 'close') closeLayer(ov);
     else if (a === 'invoice') invoice(c, ui.month);
     else if (a === 'revenue') revenueForm(c.id);
+    else if (a === 'expense') expenseForm(null, c.id);
+    else if (e.target.closest('[data-xedit]')) { const x = db.expenses.find(z => z.id === e.target.closest('[data-xedit]').dataset.xedit); if (x) expenseForm(x); }
     else if (a === 'quote') quoteForm(null, c.id);
     else if (e.target.closest('[data-qopen]')) { const q = db.quotes.find(x => x.id === e.target.closest('[data-qopen]').dataset.qopen); if (q) quoteForm(q); }
     else if (a === 'edit') clientForm(c);
     else if (a === 'del') {
       if (await confirmBox('Supprimer ce client ?', `<b>${esc(c.name)}</b>, ses offres et son historique de paiements seront effacés. Action définitive, sauf si vous avez une sauvegarde.`, 'Supprimer')) {
         c.items.forEach(it => Object.keys(db.pay).forEach(k => { if (k.startsWith(it.id + '|')) delete db.pay[k]; }));
+        db.expenses.forEach(x => { if (x.clientId === c.id) x.clientId = null; });
         db.quotes.forEach(q => { if (q.clientId === c.id) { q.prospect = { name: c.name, company: c.company || '', sector: c.sector || 'Autre', phone: c.phone || '', email: c.email || '', city: c.city || '' }; q.clientId = null; } });
         db.clients = db.clients.filter(x => x !== c); log(`Client supprimé : ${c.name}`); save(); closeLayer(ov); render(); toast('Client supprimé', 'ok');
       }
@@ -1721,6 +1738,224 @@ function quoteConvert(q) {
   });
 }
 
+/* ================= Dépenses et marge ================= */
+const EXP_CATS = [
+  { id: 'pub', label: 'Budget pub', color: '#ff6b9a' },
+  { id: 'ia', label: 'IA / API', color: '#b28cff' },
+  { id: 'hosting', label: 'Hébergement & domaine', color: '#4fd1e8' },
+  { id: 'tools', label: 'Outils & abonnements', color: '#6fa4ff' },
+  { id: 'freelance', label: 'Sous-traitance', color: '#ffb547' },
+  { id: 'travel', label: 'Déplacement', color: '#ff8a5b' },
+  { id: 'material', label: 'Matériel', color: '#c3c8d0' },
+  { id: 'other', label: 'Autre', color: '#7c838e' },
+];
+const expCat = id => EXP_CATS.find(c => c.id === id) || EXP_CATS[EXP_CATS.length - 1];
+const expIn = (x, m) => x.freq === 'mensuel' ? x.start <= m && (!x.end || m <= x.end) : x.start === m;
+const yearMonths = y => Array.from({ length: 12 }, (_, i) => y + '-' + String(i + 1).padStart(2, '0'));
+// Offres pour la rentabilité : mêmes regroupements que « Répartition du récurrent » (logiciel par nom, prestation par catégorie)
+function offerGroups() {
+  const set = new Set([...db.catalog.software.map(s => s.name), ...CATS, ...EXTRA.map(e => e.cat)]);
+  db.clients.forEach(c => c.items.forEach(it => set.add(itemGroup(it))));
+  return [...set];
+}
+const groupColor = g => (db.catalog.software.find(s => s.name === g) || {}).color || CAT_COLOR[g] || '#c3c8d0';
+function profitStats(y, paidOnly) {
+  const ms = yearMonths(y);
+  const r = { rev: 0, exp: 0, months: ms.map(m => ({ m, rev: 0, exp: 0 })), clients: {}, groups: {}, cats: {}, general: 0, unassigned: 0 };
+  const C = id => (r.clients[id] = r.clients[id] || { rev: 0, exp: 0 });
+  const G = g => (r.groups[g] = r.groups[g] || { rev: 0, exp: 0 });
+  for (const c of db.clients) {
+    if (!billable(c)) continue;
+    for (const it of c.items) ms.forEach((m, i) => {
+      if (!dueIn(it, m) || (paidOnly && !isPaid(it, m))) return;
+      r.rev += it.price; r.months[i].rev += it.price; C(c.id).rev += it.price; G(itemGroup(it)).rev += it.price;
+    });
+  }
+  for (const x of db.expenses) ms.forEach((m, i) => {
+    if (!expIn(x, m)) return;
+    const a = x.amount;
+    r.exp += a; r.months[i].exp += a; r.cats[x.cat] = (r.cats[x.cat] || 0) + a;
+    if (x.clientId && client(x.clientId)) C(x.clientId).exp += a; else r.general += a;
+    if (x.offer) G(x.offer).exp += a; else r.unassigned += a;
+  });
+  r.margin = r.rev - r.exp; r.rate = r.rev ? r.margin / r.rev * 100 : 0;
+  return r;
+}
+const marginPct = (rev, exp) => rev ? Math.round((rev - exp) / rev * 100) : (exp ? -100 : 0);
+const expYearTotal = (x, y) => sum(yearMonths(y).filter(m => expIn(x, m)), () => x.amount);
+
+function vDepenses(v) {
+  const y = ui.year, cur = NOW().slice(0, 4), b = yearBounds(), paid = ui.margeBase === 'paid';
+  const P = profitStats(y, paid);
+  const neg = P.margin < 0;
+  v.innerHTML = `
+    <div class="toolbar">
+      <div class="year-nav"><button class="icon-btn sm" data-year="-1" aria-label="Année précédente" ${+y <= Math.min(b.min, ...db.expenses.map(x => +x.start.slice(0, 4))) ? 'disabled' : ''}>${ic('left')}</button><b class="num">${esc(y)}</b><button class="icon-btn sm" data-year="1" aria-label="Année suivante" ${+y >= b.max ? 'disabled' : ''}>${ic('right')}</button>${y !== cur ? `<button class="btn btn-sm btn-ghost" data-year="0">${esc(cur)}</button>` : ''}</div>
+      ${seg('mb', [['billed', 'Facturé'], ['paid', 'Encaissé']], paid ? 'paid' : 'billed')}
+      <span class="grow"></span><button class="btn btn-gold" id="expNew">${ic('plus')}Nouvelle dépense</button>
+    </div>
+    <div class="kpis stagger">
+      ${kpi('wallet', `Chiffre d'affaires ${y}`, P.rev, 'ar', paid ? 'encaissé' : 'facturé, payé ou non')}
+      ${kpi('trendDown', `Dépenses ${y}`, P.exp, 'ar', `${db.expenses.filter(x => yearMonths(y).some(m => expIn(x, m))).length} dépense(s) sur l'année`, '', '#ff5470', 'rgba(255,84,112,.22)')}
+      ${kpi(neg ? 'alert' : 'trend', 'Marge nette', P.margin, 'ar', neg ? 'les dépenses dépassent le chiffre d’affaires' : 'chiffre d’affaires − dépenses', '', neg ? '#ff5470' : '#2fd47e', neg ? 'rgba(255,84,112,.22)' : 'rgba(47,212,126,.25)')}
+      ${kpi('target', 'Taux de marge', Math.max(0, Math.round(P.rate)), 'pct', P.rev ? (neg ? `négatif : ${Math.round(P.rate)} %` : `sur ${ar(P.rev)}`) : 'pas de chiffre d’affaires', '', '#6fa4ff', 'rgba(31,95,191,.3)')}
+    </div>
+    <div class="dash">
+      <div class="dash-col stagger">
+        <div class="card glass"><div class="card-h"><div><h2>Chiffre d’affaires, dépenses et marge</h2><small>par mois · ${esc(y)}</small></div>
+          <div class="chart-legend"><span><i style="background:var(--metal-or)"></i>CA</span><span><i style="background:#ff5470"></i>Dépenses</span><span><i style="background:#2fd47e"></i>Marge</span></div></div>
+          <div class="chart" id="pChart">${profitChartSvg(P)}<div class="chart-tip glass" id="pTip"></div></div></div>
+        <div class="card glass"><div class="card-h"><h2>Rentabilité par client</h2><small>${esc(y)}</small></div>${profitTable(
+          Object.entries(P.clients).map(([id, s]) => ({ c: client(id), ...s })).filter(x => x.c).sort((a, b) => (b.rev - b.exp) - (a.rev - a.exp)).map(x => ({ head: `${avatar(x.c)}<div class="row-main"><b>${esc(x.c.name)}</b></div>`, id: x.c.id, rev: x.rev, exp: x.exp })),
+          P.general ? { label: 'Frais généraux (sans client)', exp: P.general } : null, 'Aucun chiffre d’affaires ni dépense client cette année.')}</div>
+      </div>
+      <div class="dash-col stagger">
+        <div class="card glass"><div class="card-h"><h2>Rentabilité par offre</h2><small>${esc(y)}</small></div>${profitTable(
+          Object.entries(P.groups).sort((a, b) => (b[1].rev - b[1].exp) - (a[1].rev - a[1].exp)).map(([g, s]) => ({ head: `<span class="dot" style="color:${groupColor(g)};background:${groupColor(g)}"></span><div class="row-main"><b>${esc(g)}</b></div>`, rev: s.rev, exp: s.exp })),
+          P.unassigned ? { label: 'Dépenses sans offre', exp: P.unassigned } : null, 'Rien à afficher pour cette année.')}</div>
+        <div class="card glass"><div class="card-h"><h2>Dépenses par catégorie</h2></div>
+          ${P.exp ? `<div class="mix-bars">${EXP_CATS.filter(c => P.cats[c.id]).sort((a, b) => P.cats[b.id] - P.cats[a.id]).map(c => `<div class="mix-row"><div class="mix-row-h"><span><i style="background:${c.color}"></i>${c.label}</span><b class="num">${ar(P.cats[c.id])} · ${Math.round(P.cats[c.id] / P.exp * 100)} %</b></div><div class="mix-track"><i style="--w:${P.cats[c.id] / P.exp * 100}%;background:${c.color}"></i></div></div>`).join('')}</div>` : '<div class="mini-empty">Aucune dépense cette année.</div>'}</div>
+      </div>
+    </div>
+    <div class="section-t" style="margin-top:22px"><h2>Dépenses ${esc(y)}</h2>
+      <label class="search-in" style="max-width:300px">${ic('search')}<input class="input" id="expQ" placeholder="Filtrer…" value="${esc(ui.expQ || '')}"></label></div>
+    <div class="list exp-list" id="expList"></div>`;
+  const drawList = () => {
+    const q = (ui.expQ || '').toLowerCase();
+    const list = db.expenses.filter(x => yearMonths(y).some(m => expIn(x, m))).filter(x => {
+      const c = x.clientId && client(x.clientId);
+      return !q || [x.label, expCat(x.cat).label, c && c.name, x.offer, x.note].join(' ').toLowerCase().includes(q);
+    }).sort((a, b) => b.start.localeCompare(a.start) || (b.created || 0) - (a.created || 0));
+    $('#expList', v).innerHTML = list.length ? list.map(x => expenseRow(x, y)).join('') : `<div class="mini-empty">${db.expenses.length ? 'Aucune dépense ne correspond.' : 'Aucune dépense saisie. Ajoutez vos frais (pub, IA, hébergement, sous-traitance…) pour voir votre marge réelle.'}</div>`;
+    paintIcons($('#expList', v));
+  };
+  drawList();
+  $('#expQ', v).addEventListener('input', e => { ui.expQ = e.target.value; drawList(); });
+  $('#expNew', v).onclick = () => expenseForm();
+  bindSeg(v, (k, val) => { if (k === 'mb') { ui.margeBase = val; render(); } });
+  bindProfitChart(v, P);
+  v.addEventListener('click', e => {
+    const yb = e.target.closest('[data-year]');
+    if (yb && !yb.disabled) { const d = +yb.dataset.year; ui.year = d === 0 ? cur : String(+ui.year + d); return render(); }
+    const ed = e.target.closest('[data-xedit]'); if (ed) return expenseForm(db.expenses.find(x => x.id === ed.dataset.xedit));
+    const op = e.target.closest('[data-popen]'); if (op) return openClient(op.dataset.popen);
+  });
+}
+function profitTable(rows, extra, empty) {
+  if (!rows.length && !extra) return `<div class="mini-empty">${empty}</div>`;
+  const maxRev = Math.max(1, ...rows.map(r => r.rev));
+  return `<div class="ptable"><div class="prow prow-h"><span></span><span>CA</span><span>Dépenses</span><span>Marge</span></div>
+    ${rows.map(r => { const m = r.rev - r.exp, pc = marginPct(r.rev, r.exp); return `<div class="prow" ${r.id ? `data-popen="${r.id}" style="cursor:pointer"` : ''}>
+      <span class="prow-name">${r.head}</span><span class="num">${ar(r.rev)}</span><span class="num" style="color:${r.exp ? 'var(--ko)' : 'var(--faint)'}">${r.exp ? '− ' + ar(r.exp) : '—'}</span>
+      <span class="num prow-m" style="color:${m < 0 ? 'var(--ko)' : 'var(--ok)'}">${ar(m)}<small>${r.rev ? pc + ' %' : ''}</small></span>
+      <i class="prow-bar"><b style="width:${Math.max(0, r.rev / maxRev * 100)}%"></b><b class="neg" style="width:${Math.min(100, r.exp / maxRev * 100)}%"></b></i></div>`; }).join('')}
+    ${extra ? `<div class="prow prow-x"><span class="prow-name"><span class="dot" style="color:#7c838e;background:#7c838e"></span><div class="row-main"><b>${extra.label}</b></div></span><span class="num">—</span><span class="num" style="color:var(--ko)">− ${ar(extra.exp)}</span><span class="num prow-m" style="color:var(--ko)">${ar(-extra.exp)}</span></div>` : ''}</div>`;
+}
+function expenseRow(x, y) {
+  const c = x.clientId && client(x.clientId), cat = expCat(x.cat);
+  const when = x.freq === 'mensuel' ? `Mensuel depuis ${mLong(x.start)}${x.end ? ' jusqu’à ' + mLong(x.end) : ''}` : mLong(x.start);
+  return `<li class="row" data-xedit="${x.id}" style="cursor:pointer"><span class="dot" style="color:${cat.color};background:${cat.color}"></span>
+    <div class="row-main"><b>${esc(x.label)}</b><small>${esc(cat.label)} · ${esc(when)}${c ? ' · ' + esc(c.name) : ' · frais généraux'}${x.offer ? ' · ' + esc(x.offer) : ''}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
+    <div class="row-end"><b class="num" style="color:var(--ko)">− ${ar(x.amount)}${x.freq === 'mensuel' ? '<small class="muted"> /mois</small>' : ''}</b>${x.freq === 'mensuel' ? `<small class="muted" style="display:block;font-size:11px">${ar(expYearTotal(x, y))} en ${esc(y)}</small>` : ''}</div>
+    <button class="icon-btn sm" aria-label="Modifier">${ic('edit')}</button></li>`;
+}
+function profitChartSvg(P) {
+  const W = 720, H = 230, L = 50, B = 26, T = 10, iw = W - L - 6, ih = H - B - T, ms = P.months, now = NOW();
+  const max = Math.max(1, ...ms.map(x => Math.max(x.rev, x.exp))) * 1.15, min = Math.min(0, ...ms.map(x => x.rev - x.exp)) * 1.15;
+  const span = max - min, y = v => T + (max - v) / span * ih, bw = iw / 12, w = Math.min(14, bw * .3);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const val = min + span / 4 * i, yy = y(val); g += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="3 5"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="10.5" fill="var(--faint)">${val < 0 ? '−' : ''}${arShort(Math.abs(val))}</text>`; }
+  const y0 = y(0);
+  let bars = '', lbl = '', hit = '';
+  ms.forEach((x, i) => {
+    const cx = L + bw * i + bw / 2, d = (i * .04).toFixed(2);
+    bars += `<rect class="bar" style="animation-delay:${d}s" x="${cx - w - 1}" y="${y(x.rev)}" width="${w}" height="${Math.max(0, y0 - y(x.rev))}" rx="4" fill="url(#gBar)"/>
+      <rect class="bar" style="animation-delay:${d}s" x="${cx + 1}" y="${y(x.exp)}" width="${w}" height="${Math.max(0, y0 - y(x.exp))}" rx="4" fill="#ff5470" opacity=".85"/>`;
+    lbl += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${x.m === now ? 'var(--or)' : 'var(--faint)'}" font-weight="${x.m === now ? 600 : 400}">${mShort(x.m)}</text>`;
+    hit += `<rect data-i="${i}" x="${L + bw * i}" y="${T}" width="${bw}" height="${ih}" fill="transparent"/>`;
+  });
+  const pts = ms.map((x, i) => [L + bw * i + bw / 2, y(x.rev - x.exp)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="gBar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".5" stop-color="#f2b632"/><stop offset="1" stop-color="#b07a16"/></linearGradient></defs>
+    ${g}<line x1="${L}" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--line-2)"/>${bars}<path class="line" d="${line}" fill="none" stroke="#2fd47e" stroke-width="2.2"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--bg)" stroke="#2fd47e" stroke-width="2"/>`).join('')}${lbl}<g>${hit}</g></svg>`;
+}
+function bindProfitChart(v, P) {
+  const ch = $('#pChart', v); if (!ch) return;
+  const tip = $('#pTip', v);
+  ch.addEventListener('mousemove', e => {
+    const r = e.target.closest('[data-i]'); if (!r) { tip.classList.remove('on'); return; }
+    const x = P.months[+r.dataset.i], m = x.rev - x.exp;
+    tip.innerHTML = `<b style="text-transform:capitalize">${esc(mLong(x.m))}</b>CA : ${ar(x.rev)}<br>Dépenses : <span style="color:var(--ko)">${ar(x.exp)}</span><br>Marge : <span style="color:${m < 0 ? 'var(--ko)' : 'var(--ok)'}">${ar(m)}</span>`;
+    const b = ch.getBoundingClientRect(); let px = e.clientX - b.left + 14; if (px > b.width - 190) px -= 210;
+    tip.style.left = px + 'px'; tip.style.top = Math.max(0, e.clientY - b.top - 60) + 'px'; tip.classList.add('on');
+  });
+  ch.addEventListener('mouseleave', () => tip.classList.remove('on'));
+}
+
+/* Saisie / modification d'une dépense */
+function expenseForm(src, presetClient) {
+  const isNew = !src;
+  const X = src ? JSON.parse(JSON.stringify(src)) : { id: uid(), label: '', cat: 'pub', amount: 0, freq: 'ponctuel', start: NOW(), end: null, clientId: presetClient || null, offer: '', note: '', created: Date.now() };
+  const groups = offerGroups();
+  const ov = openLayer(`<form class="modal glass" novalidate role="dialog" aria-modal="true">
+    <div class="modal-h"><span class="kpi-ic" style="color:var(--ko)">${ic('trendDown')}</span><h2>${isNew ? 'Nouvelle dépense' : 'Modifier la dépense'}</h2><button type="button" class="icon-btn" data-a="x" aria-label="Fermer">${ic('x')}</button></div>
+    <div class="modal-b">
+      <div class="field"><span class="field-label">Catégorie</span>${seg('xCat', EXP_CATS.map(c => [c.id, c.label]), X.cat)}</div>
+      <div class="grid2">
+        <label class="field"><span class="field-label">Libellé *</span><input id="xLabel" value="${esc(X.label)}" placeholder="Ex. Campagne Facebook décembre"></label>
+        <label class="field money"><span class="field-label">Montant *</span><input id="xAmount" type="number" min="0" step="${moneyStep()}" inputmode="decimal" value="${dispVal(X.amount)}" placeholder="0"></label>
+      </div>
+      <div class="field"><span class="field-label">Fréquence</span>${seg('xFreq', [['ponctuel', 'Ponctuelle'], ['mensuel', 'Tous les mois']], X.freq)}</div>
+      <div class="grid2">
+        <label class="field"><span class="field-label" id="xStartL">${X.freq === 'mensuel' ? 'Depuis' : 'Mois'}</span><input id="xStart" type="month" value="${esc(X.start)}"></label>
+        <label class="field" id="xEndWrap" ${X.freq === 'mensuel' ? '' : 'hidden'}><span class="field-label">Jusqu’à (facultatif)</span><input id="xEnd" type="month" value="${esc(X.end || '')}"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span class="field-label">Client concerné</span><select id="xClient"><option value="">Aucun · frais généraux</option>${db.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.id}" ${c.id === X.clientId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+        <label class="field"><span class="field-label">Offre concernée</span><select id="xOffer"><option value="">Aucune</option>${groups.map(g => `<option ${g === X.offer ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
+      </div>
+      <label class="field"><span class="field-label">Note (facultatif)</span><input id="xNote" value="${esc(X.note || '')}" placeholder="Ex. facture n°, fournisseur…"></label>
+    </div>
+    <div class="modal-f">${isNew ? '' : `<button type="button" class="btn btn-sm btn-danger" data-a="del">${ic('trash')}Supprimer</button>`}<span class="grow"></span><button type="button" class="btn btn-ghost" data-a="x">Annuler</button><button class="btn btn-gold">${ic('check')}${isNew ? 'Ajouter' : 'Enregistrer'}</button></div></form>`);
+  const $o = s => $(s, ov);
+  $o('[data-seg=xCat]').classList.add('seg-chips');
+  // Suggestion d'offre selon la catégorie, tant que l'utilisateur n'a rien choisi
+  const SUGGEST = { pub: 'Marketing', hosting: 'Site web', ia: 'Automatisation' };
+  let offerTouched = !!X.offer;
+  $o('#xOffer').addEventListener('change', () => { offerTouched = true; });
+  bindSeg(ov, (k, val) => {
+    if (k === 'xCat') { X.cat = val; if (!offerTouched && SUGGEST[val] && groups.includes(SUGGEST[val])) $o('#xOffer').value = SUGGEST[val]; }
+    if (k === 'xFreq') { X.freq = val; $o('#xEndWrap').hidden = val !== 'mensuel'; $o('#xStartL').textContent = val === 'mensuel' ? 'Depuis' : 'Mois'; }
+  });
+  ov.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'x') closeLayer(ov);
+    if (a === 'del' && await confirmBox('Supprimer cette dépense ?', `<b>${esc(X.label)}</b> sera retirée de vos comptes.`, 'Supprimer')) {
+      db.expenses = db.expenses.filter(x => x.id !== X.id); log(`Dépense supprimée : ${X.label}`); save();
+      closeLayer(ov); render(); refreshDrawer(); toast('Dépense supprimée', 'ok');
+    }
+  });
+  $('form', ov).addEventListener('submit', e => {
+    e.preventDefault();
+    X.label = $o('#xLabel').value.trim();
+    X.amount = fromDisp($o('#xAmount').value);
+    X.start = okMonth($o('#xStart').value) ? $o('#xStart').value : NOW();
+    X.end = X.freq === 'mensuel' && okMonth($o('#xEnd').value) ? $o('#xEnd').value : null;
+    X.clientId = $o('#xClient').value || null;
+    X.offer = $o('#xOffer').value || '';
+    X.note = $o('#xNote').value.trim();
+    if (!X.label) { $o('#xLabel').focus(); return toast('Le libellé est requis', 'ko'); }
+    if (!(X.amount > 0)) { $o('#xAmount').focus(); return toast('Indiquez le montant', 'ko'); }
+    if (X.end && X.end < X.start) return toast('La fin doit être après le début', 'ko');
+    const i = db.expenses.findIndex(x => x.id === X.id);
+    if (i > -1) db.expenses[i] = X; else db.expenses.push(X);
+    log(`${isNew ? 'Dépense ajoutée' : 'Dépense modifiée'} : ${X.label} · ${ar(X.amount)}${X.freq === 'mensuel' ? '/mois' : ''}`); save();
+    closeLayer(ov); toast(isNew ? 'Dépense ajoutée' : 'Dépense enregistrée', 'ok');
+    render(); refreshDrawer();
+  });
+  requestAnimationFrame(() => $o('#xLabel').focus());
+}
+
 /* ================= Vue : Catalogue ================= */
 function vCatalogue(v) {
   v.innerHTML = `
@@ -1778,7 +2013,6 @@ function vParametres(v) {
     ['Portail client', 'Lien privé où le client voit ses factures, ses publications prévues et peut valider.'],
     ['Planning CM intégré', 'Calendrier des publications par client, relié à Octo, avec statut de validation.'],
     ['Suivi du temps', 'Chronomètre par prestation pour mesurer la rentabilité réelle de chaque client.'],
-    ['Dépenses et marge', 'Budget pub, IA, hébergement par client : marge nette et rentabilité par offre.'],
   ];
   v.innerHTML = `<div class="set-grid stagger">
     ${CLOUD_ON && localStorage.getItem(DB_KEY) && !localStorage.getItem('ya-admin-migrated') ? `<div class="card glass"><div class="card-h"><h2>${ic('upload')} Ancienne console</h2></div>
@@ -1978,6 +2212,15 @@ async function loadDemo() {
     { id: uid(), num: `DV-${y}-003`, date: addDays(today(), -75), valid: 30, status: 'envoye', discount: 0, notes: QUOTE_NOTES, clientId: null, created: Date.now() - 1e6,
       prospect: { name: 'Ambanja Café', company: 'Rado', sector: 'Restaurant', phone: '', email: '', city: 'Ambanja' }, lines: [...ql('service:site-vitrine'), ...ql('service:intervention', { qty: 4 })] },
   ];
+  const X = (label, cat, amount, freq, ago, clientIdx, offer, note = '') => ({ id: uid(), label, cat, amount, freq, start: addM(now, -ago), end: null, clientId: clientIdx == null ? null : clients[clientIdx].id, offer, note, created: Date.now() - ago * 1e5 });
+  db.expenses = [
+    X('Hébergement des sites', 'hosting', 60000, 'mensuel', 11, null, 'Site web'),
+    X('Abonnements outils (Canva, Meta Business…)', 'tools', 90000, 'mensuel', 11, null, 'Community management'),
+    X('Budget pub Facebook Tsara Kite', 'pub', 300000, 'mensuel', 4, 2, 'Pack'),
+    X('API IA Jarvis', 'ia', 80000, 'mensuel', 3, 5, 'Jarvis'),
+    X('Photographe shooting villa', 'freelance', 400000, 'ponctuel', 10, 0, 'Site web', 'Shooting 2 jours'),
+    X('Déplacement Ambatoloaka', 'travel', 45000, 'ponctuel', 1, 4, ''),
+  ];
   log('Données de démo chargées');
   save(); render(); toast('Démo chargée : 8 clients fictifs', 'ok');
 }
@@ -1991,6 +2234,7 @@ function palette() {
     { g: 'Actions', t: 'Nouveau client', i: 'plus', run: () => wizard() },
     { g: 'Actions', t: 'Nouveau devis', i: 'file', run: () => quoteForm() },
     { g: 'Actions', t: 'Ajouter un revenu (commission, formation…)', i: 'wallet', run: () => revenueForm() },
+    { g: 'Actions', t: 'Nouvelle dépense', i: 'trendDown', run: () => expenseForm() },
     { g: 'Actions', t: 'Pointer les paiements du mois', i: 'calendar', run: () => { ui.month = NOW(); location.hash = '#/paiements'; } },
     { g: 'Actions', t: 'Exporter une sauvegarde', i: 'download', run: exportJson },
     { g: 'Actions', t: 'Changer de thème', i: 'moon', run: toggleTheme },
