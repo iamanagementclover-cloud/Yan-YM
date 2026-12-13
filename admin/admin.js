@@ -2473,6 +2473,30 @@ addEventListener('scroll', () => $('.top')?.classList.toggle('stuck', scrollY > 
 addEventListener('resize', () => layoutSegs());
 addEventListener('storage', e => { if (e.key === DB_KEY && KEY) loadDb(KEY).then(d => { db = d; render(); }).catch(() => { }); });
 
+/* ================= Application installable (PWA) ================= */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => { }));
+}
+let installPrompt = null;
+const installBtns = () => $$('[data-install]');
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  installBtns().forEach(b => { b.hidden = false; });
+});
+addEventListener('appinstalled', () => {
+  installPrompt = null;
+  installBtns().forEach(b => { b.hidden = true; });
+  toast('Console installée sur cet appareil', 'ok');
+});
+installBtns().forEach(b => b.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice.catch(() => { });
+  installPrompt = null;
+  installBtns().forEach(x => { x.hidden = true; });
+}));
+
 (async () => {
   if (CLOUD_ON) {
     $('.login-foot').textContent = 'Connexion sécurisée Firebase · synchronisée';

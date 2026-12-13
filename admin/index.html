@@ -7,10 +7,17 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#05070d">
 <title>YAN AGENCY · Console</title>
-<link rel="icon" href="../assets/brand/ya-mark.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Console YA">
 <script>(function(){var t='dark';try{t=localStorage.getItem('yan-theme-or')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
 <link rel="stylesheet" href="../css/fonts.css">
-<link rel="stylesheet" href="./admin.css?v=20261213f">
+<link rel="stylesheet" href="./admin.css?v=20261213g">
 </head>
 <body>
 
@@ -51,6 +58,9 @@
       <span>Se connecter</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
     <p class="login-foot">Connexion chiffrée · verrouillage automatique</p>
+    <button type="button" class="login-install" data-install hidden>
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Installer l'application
+    </button>
   </form>
 </main>
 
@@ -76,6 +86,7 @@
     <div class="side-foot">
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Changer de thème"><i data-ic="moon"></i></button>
       <button class="icon-btn" id="lockBtn" type="button" aria-label="Verrouiller"><i data-ic="lock"></i></button>
+      <button class="icon-btn" type="button" data-install aria-label="Installer l'application" title="Installer l'application" hidden><i data-ic="download"></i></button>
       <a class="icon-btn" href="../index.html" aria-label="Voir le site"><i data-ic="globe"></i></a>
     </div>
   </aside>
@@ -104,6 +115,6 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="./firebase-config.js?v=20261212c"></script>
-<script src="./admin.js?v=20261213f"></script>
+<script src="./admin.js?v=20261213g"></script>
 </body>
 </html>
