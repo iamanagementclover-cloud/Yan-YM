@@ -791,3 +791,25 @@ html[data-theme="light"] .app-word b { color: #003580; }
 .rail-btn:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
 .app.rail-collapsed .rail-btn span { display: none; }
 .app.rail-collapsed .rail-btn { padding: 0; }
+
+/* ---------- Barre droite : masquée, apparaît au bord droit ---------- */
+.app, .app.rail-collapsed { grid-template-columns: var(--side-w) minmax(0, 1fr); }
+.rail {
+  position: fixed; right: 14px; top: 14px; margin: 0; width: 248px; height: calc(100vh - 28px); z-index: 60;
+  transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none;
+  transition: transform .4s var(--ease), opacity .25s, width .3s var(--ease);
+  box-shadow: -24px 0 60px -30px rgba(0, 0, 0, .7), var(--shadow);
+}
+.rail.show { transform: none; opacity: 1; pointer-events: auto; }
+.rail.editing { width: 300px; }
+.rail-head { cursor: default; }
+.rail-head:hover { color: var(--muted); background: none; }
+/* Zone sensible : bande de 10 px sur le bord droit, avec un repère discret. */
+.rail-edge { position: fixed; top: 0; right: 0; width: 10px; height: 100vh; z-index: 59; }
+.rail-edge::after {
+  content: ''; position: absolute; right: 3px; top: 50%; width: 4px; height: 64px; margin-top: -32px; border-radius: 4px;
+  background: var(--metal-or); opacity: .22; transition: opacity .25s, height .25s, margin .25s;
+}
+.rail-edge:hover::after { opacity: .7; height: 96px; margin-top: -48px; }
+@media (max-width: 900px), (hover: none) { .rail, .rail-edge { display: none; } }
+.rail.glass { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(26px) saturate(140%); -webkit-backdrop-filter: blur(26px) saturate(140%); }

@@ -2308,10 +2308,11 @@ function appSwitcher() {
 }
 
 /* ================= Barre droite rétractable : accès permanent aux apps ================= */
+// Masquée par défaut : elle glisse depuis le bord droit quand la souris le
+// touche, et se range quand la souris la quitte (sauf en mode Organiser).
 // Ordre et liens ajoutés : mémorisés sur cet appareil (localStorage).
-const RAIL_KEY = 'yan-rail-open', RAIL_CFG = 'yan-rail-apps';
-let railEdit = false, railDrag = null;
-function railOpen() { try { return localStorage.getItem(RAIL_KEY) !== '0'; } catch (e) { return true; } }
+const RAIL_CFG = 'yan-rail-apps';
+let railEdit = false, railDrag = null, railHideTimer = 0;
 function railCfg() {
   try { const c = JSON.parse(localStorage.getItem(RAIL_CFG) || '{}'); return { order: Array.isArray(c.order) ? c.order : [], custom: Array.isArray(c.custom) ? c.custom : [] }; }
   catch (e) { return { order: [], custom: [] }; }
@@ -2335,13 +2336,10 @@ function moveRailApp(id, toIndex) {
   const c = railCfg(); c.order = ids; saveRailCfg(c); renderRail();
 }
 function renderRail() {
-  const open = railOpen() || railEdit, apps = railApps();
-  $('#app').classList.toggle('rail-collapsed', !open);
+  const apps = railApps();
   $('#rail').classList.toggle('editing', railEdit);
   $('#rail').innerHTML = `
-    <button class="rail-toggle" id="railToggle" type="button" aria-expanded="${open}" aria-controls="railList"
-      aria-label="${open ? 'Replier' : 'Déplier'} la barre des applications" title="${open ? 'Replier' : 'Déplier'}" ${railEdit ? 'disabled' : ''}>
-      ${ic(open ? 'right' : 'left')}<span>Applications</span></button>
+    <div class="rail-toggle rail-head"><span>Applications</span></div>
     <nav class="rail-list" id="railList" aria-label="Applications">
       ${apps.map((a, i) => `<div class="rail-row" data-id="${esc(a.id)}" draggable="${railEdit}">
         <a class="rail-item" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="--app:${a.color}"
@@ -2393,13 +2391,27 @@ function addRailLink() {
     saveRailCfg(c); closeLayer(ov); renderRail(); toast(`« ${name} » ajouté à la barre`, 'ok');
   });
 }
+function showRail() { clearTimeout(railHideTimer); $('#rail').classList.add('show'); }
+function hideRail(delay = 350) {
+  clearTimeout(railHideTimer);
+  railHideTimer = setTimeout(() => {
+    const rail = $('#rail');
+    // Reste ouverte en mode Organiser, pendant un glisser, ou pendant une navigation au clavier.
+    if (railEdit || railDrag || rail.matches(':hover') || rail.querySelector(':focus-visible')) return;
+    rail.classList.remove('show');
+  }, delay);
+}
 function initRail() {
-  const rail = $('#rail');
+  const rail = $('#rail'), edge = $('#railEdge');
   const rows = () => rail.querySelectorAll('.rail-row');
+  edge.addEventListener('mouseenter', showRail);
+  rail.addEventListener('mouseenter', showRail);
+  rail.addEventListener('mouseleave', () => hideRail());
+  rail.addEventListener('focusin', showRail);
+  rail.addEventListener('focusout', () => hideRail(150));
   rail.addEventListener('click', e => {
-    if (e.target.closest('#railToggle')) { try { localStorage.setItem(RAIL_KEY, railOpen() ? '0' : '1'); } catch (x) { } return renderRail(); }
     if (e.target.closest('#railEditBtn')) { railEdit = true; return renderRail(); }
-    if (e.target.closest('#railDone')) { railEdit = false; return renderRail(); }
+    if (e.target.closest('#railDone')) { railEdit = false; renderRail(); return hideRail(600); }
     if (e.target.closest('#railAdd')) return addRailLink();
     const row = e.target.closest('.rail-row');
     if (!row || !railEdit) return;
