@@ -527,6 +527,81 @@ html[data-theme="light"] .rz-btn { background: var(--lt-ink, #0c1222); color: #f
 .rz-pill[data-filter="logiciels"] { --rz-c: var(--rz-soft); }
 .rz-item[data-cat="logiciels"] { --rz-c: var(--rz-soft); }
 .rz-item[data-cat="logiciels"] .rz-logo img { max-height: 40px; width: auto; }
+/* Bandes de logos : deux rangées de capsules en sens opposés (construites par script à partir de .rz-grid).
+   Au repos, le logo seul ; la carte complète se déplie depuis la capsule au survol, au toucher ou au focus. */
+.rz-bands {
+    --rz-cap-w: clamp(216px, 21.7vw, 344px); --rz-cap-gap: clamp(14px, 1.7vw, 26px); --rz-cap-r: clamp(24px, 2.1vw, 34px);
+    position: relative; z-index: 2; display: grid; gap: var(--rz-cap-gap);
+    margin: 0 calc(50% - 50vw) 28px; overflow-x: clip;   /* clip et non hidden : la carte dépasse en hauteur */
+    transition: opacity 0.35s var(--rz-ease), translate 0.35s var(--rz-ease), height 0.35s var(--rz-ease);
+}
+.rz-bands.is-waiting { opacity: 0; translate: 0 18px; }
+.rz-bands.is-switching { opacity: 0; translate: 0 8px; }
+.rz-bands.is-resizing { overflow: clip; }
+.rz-band {
+    position: relative; z-index: 1; list-style: none; display: flex; gap: var(--rz-cap-gap); width: max-content;
+    margin: 0; padding: 0; cursor: grab; touch-action: pan-y; will-change: transform;
+}
+.rz-band.is-front { z-index: 2; }
+.rz-band.is-static { width: auto; justify-content: center; cursor: auto; }
+.rz-bands.is-dragging .rz-band { cursor: grabbing; }
+.rz-cell { position: relative; flex: 0 0 var(--rz-cap-w); }
+.rz-cell.is-open { z-index: 3; }
+.rz-cell[data-cat="hotellerie"] { --rz-c: var(--rz-hotel); }
+.rz-cell[data-cat="tourisme"] { --rz-c: var(--rz-tour); }
+.rz-cell[data-cat="commerce"] { --rz-c: var(--rz-shop); }
+.rz-cell[data-cat="logiciels"] { --rz-c: var(--rz-soft); }
+
+/* Capsule : fond teinté à la couleur du projet */
+.rz-cap {
+    display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 344 / 248; padding: 0;
+    border: 0; border-radius: var(--rz-cap-r); cursor: inherit; -webkit-tap-highlight-color: transparent;
+    background: #17181d; background: color-mix(in oklab, var(--rz-t, #8a8f98) 24%, #101116);
+}
+.rz-cap * { user-select: none; -webkit-user-select: none; pointer-events: none; }
+.rz-cap .rz-logo { justify-content: center; width: 100%; height: 100%; max-width: none; margin: 0; transition: opacity 0.2s var(--rz-ease); }
+.rz-cap .rz-logo img { height: auto; max-height: 62%; object-position: center; }
+.rz-cell.is-open .rz-cap .rz-logo { opacity: 0; }
+.rz-cell[data-slug="maxi-market"] { --rz-t: #ff4a3a; }
+.rz-cell[data-slug="fleur-dylang"] { --rz-t: #c8742a; }
+.rz-cell[data-slug="nosy-mitsio"] { --rz-t: #2b86b8; }
+.rz-cell[data-slug="vaovao-hotel"] { --rz-t: #7f9c10; }
+.rz-cell[data-slug="akonba-kite"] { --rz-t: #a05a9c; }
+.rz-cell[data-slug="bat-store"] { --rz-t: #8a8f98; }
+.rz-cell[data-slug="villa-telococo"] { --rz-t: #2f9e44; }
+.rz-cell[data-slug="immersion-evasion"] { --rz-t: #1f9aa0; }
+.rz-cell[data-slug="lemon"] { --rz-t: #b9a51c; }
+.rz-cell[data-slug="orbit"] { --rz-t: #35a85f; }
+.rz-cell[data-slug="jarvis"] { --rz-t: #2fa6c4; }
+.rz-cell[data-slug="tany3d"] { --rz-t: #2a62c8; }
+.rz-cell[data-slug="mahay-ia"] { --rz-t: #d62f6e; }
+.rz-cell[data-slug="octo"] { --rz-t: #7a35d8; }
+
+/* Carte dépliée : la découpe part du contour de la capsule (--rz-ct/cr/cb/cl, calculés par le script) */
+.rz-cell .rz-card {
+    position: absolute; left: 0; top: 0; width: min(380px, 100vw - 32px); border-radius: 28px;
+    border-color: var(--yx-line-strong); background: #0b0c10; -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9); cursor: auto; visibility: hidden; opacity: 0;
+    clip-path: inset(var(--rz-ct, 0) var(--rz-cr, 0) var(--rz-cb, 0) var(--rz-cl, 0) round var(--rz-cap-r));
+    transition: opacity 0.16s linear, visibility 0s linear 0.16s, clip-path 0.16s var(--rz-ease);
+}
+.rz-cell .rz-card.is-open {
+    visibility: visible; opacity: 1; clip-path: inset(-90px round 60px);
+    transition: opacity 0.14s linear, visibility 0s, clip-path 0.5s var(--rz-ease);
+}
+.rz-cell .rz-card:hover, .rz-cell .rz-card:focus-within { transform: none; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9); }
+.rz-cell .rz-shot { border-radius: 19px; }
+.rz-cell .rz-body { padding: 16px 24px 22px; }
+.rz-cell .rz-body .rz-logo { margin-bottom: 10px; }
+.rz-cell .rz-result { margin-bottom: 16px; }
+.rz-cell .rz-link::after { border-radius: 28px; }
+html[data-theme="light"] .rz-cap { background: #f1f2f5; background: color-mix(in oklab, var(--rz-t, #8a8f98) 15%, #fff); }
+html[data-theme="light"] .rz-cell .rz-card { background: #fff; box-shadow: 0 40px 80px -34px rgba(20, 30, 60, 0.5); }
+@media (max-width: 640px) { .rz-bands { margin-bottom: 22px; } }
+@media (prefers-reduced-motion: reduce) {
+    .rz-bands, .rz-cap .rz-logo, .rz-cell .rz-card, .rz-cell .rz-card.is-open { transition: none; }
+}
+
 /* Titre qui change selon le filtre : fondu court */
 #rz-title { transition: opacity .2s ease, transform .2s ease; }
 #rz-title.is-swapping { opacity: 0; transform: translateY(6px); }

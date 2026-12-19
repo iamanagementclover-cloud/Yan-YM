@@ -140,8 +140,8 @@
 })();
 
 /* ── realisations ── */
-// Réalisations : filtres par secteur (compteurs, annonce vocale, transition douce), apparition des cartes,
-// capture « vivante » sur écran tactile, témoignages rendus seulement s'ils existent, suivi des clics.
+// Réalisations : bandes de logos en sens opposés, carte dépliée au survol, filtres par secteur (compteurs,
+// annonce vocale, transition douce), témoignages rendus seulement s'ils existent, suivi des clics.
 (function () {
     'use strict';
     var root = document.getElementById('realisations');
@@ -191,170 +191,293 @@
 
     var items = Array.prototype.slice.call(grid.querySelectorAll('.rz-item'));
 
-    // 0. Bandeau en boucle : une copie de chaque carte suit les originales. Copies muettes pour les lecteurs
-    //    d'écran et hors de la tabulation : seules les originales sont annoncées et atteignables au clavier.
-    var clones = items.map(function (it) {
-        var c = it.cloneNode(true);
-        c.classList.add('rz-clone');
-        c.setAttribute('aria-hidden', 'true');
-        c.setAttribute('inert', '');
-        each(c.querySelectorAll('a, button'), function (el) { el.tabIndex = -1; });
-        grid.appendChild(c);
-        return c;
-    });
-    var all = items.concat(clones);
-
-    // 1. Apparition en cascade : les cartes arrivent quand le bandeau entre à l'écran.
-    //    Sans JS ou en mouvement réduit : tout est visible d'emblée.
-    var revealer = null;
-    if (!reduced() && 'IntersectionObserver' in window) {
-        root.classList.add('rz-wait');
-        revealer = new IntersectionObserver(function (entries) {
-            if (!entries.some(function (e) { return e.isIntersecting; })) return;
-            revealer.disconnect();
-            var n = 0;
-            all.forEach(function (it) {
-                if (it.hidden) return;
-                it.style.setProperty('--rz-i', Math.min(n++, 5));
-                it.classList.add('is-seen', 'is-entering');
-            });
-        }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
-        revealer.observe(grid);
-    }
-    function stopReveal() {
-        if (revealer) { revealer.disconnect(); revealer = null; }
-        root.classList.remove('rz-wait');
-    }
-
-    // 2 bis. Défilement du bandeau : avance seul de droite à gauche, en boucle.
-    //    Pause au survol, au focus clavier, pendant un geste du visiteur (reprise 2,5 s après), hors écran,
-    //    onglet caché, bouton pause, ou mouvement réduit (le visiteur fait alors défiler lui-même).
-    //    Défilement manuel : glisser à la souris, balayer au doigt, pavé tactile, flèches précédent / suivant.
+    // 1. Bandes de logos : deux rangées de capsules qui défilent en sens opposés. Une capsule ne montre que le logo ;
+    //    la carte complète (capture, secteur, texte, lien) se déplie au survol, au toucher ou au focus clavier.
+    //    Les cartes restent écrites dans .rz-grid : sans JavaScript, la grille d'origine s'affiche. Ici elle sert
+    //    de réserve, et chaque carte n'existe qu'une fois : elle est déplacée dans la capsule ouverte.
     var strip = (function () {
-        var SPEED = 40;          // px par seconde
+        var SPEED = 38;          // px par seconde
         var IDLE = 2500;         // reprise après un geste du visiteur (ms)
+        var OPEN_DELAY = 110;    // survol bref en traversant les bandes : rien ne s'ouvre
+        var CLOSE_DELAY = 140;
+        var MIN_TWO_ROWS = 8;    // en dessous (choix d'un secteur) : une seule bande
         var nav = root.querySelector('.rz-nav');
         var playBtn = nav && nav.querySelector('.rz-play');
-        var loop = 0, gap = 24, pos = 0, last = 0, raf = 0, idleUntil = 0, nudge = 0;
-        var hover = false, focus = false, onScreen = false, userPaused = false, isStatic = true, drag = null;
+        var stage = document.createElement('div');
+        stage.className = 'rz-bands';
+        stage.id = 'rz-bands';
+        grid.parentNode.insertBefore(stage, grid);
+        grid.hidden = true;
+
+        var bands = [], list = items, raf = 0, last = 0, width = 0, idleUntil = 0;
+        var onScreen = false, userPaused = false, drag = null;
+        var open = null, openTimer = 0, closeTimer = 0, muteFocus = false;
 
         function now() { return window.performance ? performance.now() : Date.now(); }
-        function visible(list) { return list.filter(function (it) { return !it.hidden; }); }
-        function wrap(p) {
-            if (loop <= 0) return p;
-            while (p >= loop) p -= loop;
-            while (p < 0) p += loop;
-            return p;
-        }
-        function set(p) { pos = p; grid.scrollLeft = p; }
         function idle(ms) { idleUntil = now() + (ms || IDLE); }
+        function text(item, sel) { var el = item.querySelector(sel); return el ? el.textContent.trim() : ''; }
 
-        // Longueur d'un tour = écart entre la première carte et sa copie. Trop court pour remplir
-        // le bandeau et boucler : rangée centrée, sans copies ni défilement.
+        // ── Construction ──
+        function makeCell(item, isCopy) {
+            var cell = document.createElement('li');
+            cell.className = 'rz-cell';
+            cell.setAttribute('data-cat', item.getAttribute('data-cat'));
+            cell.setAttribute('data-slug', item.getAttribute('data-slug'));
+            var cap = document.createElement('button');
+            cap.type = 'button';
+            cap.className = 'rz-cap';
+            cap.setAttribute('aria-expanded', 'false');
+            cap.setAttribute('aria-label', text(item, '.rz-name') + ', ' + text(item, '.chip') + ' : voir le détail');
+            var logo = item.querySelector('.rz-logo').cloneNode(true);
+            each(logo.querySelectorAll('img'), function (img) {
+                // Même surface visuelle pour tous : un logo carré est plus étroit qu'un logo tout en longueur.
+                var ratio = (img.getAttribute('width') || 3) / (img.getAttribute('height') || 1);
+                img.style.width = Math.min(68, 34 * Math.sqrt(ratio)).toFixed(1) + '%';
+                img.loading = 'eager';
+            });
+            cap.appendChild(logo);
+            cell.appendChild(cap);
+            if (isCopy) {   // copies de la boucle : muettes pour les lecteurs d'écran et hors tabulation
+                cell.setAttribute('aria-hidden', 'true');
+                cap.tabIndex = -1;
+            }
+            cell.rzItem = item;
+            cell.addEventListener('pointerenter', function (e) {
+                if (e.pointerType !== 'mouse' || drag) return;
+                clearTimeout(closeTimer);
+                clearTimeout(openTimer);
+                if (open !== cell) openTimer = setTimeout(function () { show(cell); }, OPEN_DELAY);
+            });
+            cell.addEventListener('pointerleave', function (e) {
+                if (e.pointerType !== 'mouse') return;
+                clearTimeout(openTimer);
+                if (open === cell) { clearTimeout(closeTimer); closeTimer = setTimeout(hide, CLOSE_DELAY); }
+            });
+            cap.addEventListener('click', function () { clearTimeout(openTimer); show(cell); });
+            cap.addEventListener('focus', function () {
+                if (muteFocus || !cap.matches(':focus-visible')) return;
+                bring(cell);
+                show(cell);
+            });
+            cell.addEventListener('focusout', function (e) {
+                if (open === cell && !cell.contains(e.relatedTarget) && !cell.matches(':hover')) hide();
+            });
+            return cell;
+        }
+
+        function makeBand(rowItems, dir) {
+            var ul = document.createElement('ul');
+            ul.className = 'rz-band';
+            ul.setAttribute('role', 'list');
+            var band = { el: ul, items: rowItems, dir: dir, pos: 0, loop: 0, vel: 0, nudge: 0, hover: false, copies: 0 };
+            rowItems.forEach(function (it) { ul.appendChild(makeCell(it, false)); });
+            stage.appendChild(ul);
+            ul.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') band.hover = true; });
+            ul.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') band.hover = false; });
+            ul.addEventListener('dragstart', function (e) { e.preventDefault(); });
+            ul.addEventListener('pointerdown', function (e) {
+                if (!band.loop || e.button !== 0 || (e.target.closest && e.target.closest('.rz-card'))) return;
+                band.nudge = 0;
+                drag = { band: band, x: e.clientX, from: band.pos, moved: false, lastX: e.clientX, lastT: now(), v: 0 };
+            });
+            ul.addEventListener('wheel', function (e) {
+                if (!band.loop || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+                e.preventDefault();
+                hide();
+                idle();
+                place(band, band.pos + e.deltaX);
+            }, { passive: false });
+            return band;
+        }
+
+        function build() {
+            hide(true);
+            stage.textContent = '';
+            var two = list.length >= MIN_TWO_ROWS;
+            bands = two
+                ? [makeBand(list.filter(function (_, i) { return i % 2 === 0; }), 1),
+                   makeBand(list.filter(function (_, i) { return i % 2 === 1; }), -1)]
+                : [makeBand(list, 1)];
+            measure();
+        }
+
+        // Longueur d'un tour, et assez de copies pour remplir l'écran. Une bande seule trop courte reste centrée.
         function measure() {
-            grid.classList.remove('is-static');
-            var o = visible(items), c = visible(clones);
-            gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-            loop = o.length && c.length ? c[0].offsetLeft - o[0].offsetLeft : 0;
-            isStatic = loop < grid.clientWidth + gap + 2;
-            grid.classList.toggle('is-static', isStatic);
-            if (nav) nav.hidden = isStatic;
-            if (isStatic) { loop = 0; set(0); }
-            else set(wrap(pos));
+            width = stage.clientWidth;
+            bands.forEach(function (band) {
+                var first = band.el.firstElementChild;
+                if (!first) return;
+                var gap = parseFloat(getComputedStyle(band.el).columnGap) || 0;
+                band.step = first.offsetWidth + gap;
+                var loop = band.items.length * band.step;
+                var still = bands.length === 1 && loop - gap <= width;
+                var copies = still ? 0 : Math.ceil(width / loop);
+                while (band.copies < copies) {
+                    band.items.forEach(function (it) { band.el.appendChild(makeCell(it, true)); });
+                    band.copies++;
+                }
+                while (band.copies > copies) {
+                    band.items.forEach(function () {
+                        if (open === band.el.lastElementChild) hide(true);
+                        band.el.removeChild(band.el.lastElementChild);
+                    });
+                    band.copies--;
+                }
+                band.loop = still ? 0 : loop;
+                band.el.classList.toggle('is-static', still);
+                place(band, still ? 0 : band.pos);
+            });
+            if (nav) nav.hidden = !bands.some(function (b) { return b.loop; });
         }
 
-        function running() {
-            return !isStatic && !reduced() && !userPaused && !hover && !focus && !drag && onScreen &&
-                !document.hidden && now() >= idleUntil;
+        function place(band, p) {
+            if (band.loop) p = ((p % band.loop) + band.loop) % band.loop;
+            band.pos = p;
+            band.el.style.transform = band.loop ? 'translate3d(' + (-p).toFixed(2) + 'px,0,0)' : '';
         }
+        // Focus clavier : amène la capsule (toujours une originale) dans l'écran.
+        function bring(cell) {
+            var band = bandOf(cell);
+            if (!band || !band.loop) return;
+            var i = Array.prototype.indexOf.call(band.el.children, cell);
+            band.nudge = 0;
+            place(band, Math.max(0, i * band.step - (width - cell.offsetWidth) / 2));
+        }
+        function bandOf(cell) {
+            return bands.filter(function (b) { return b.el === cell.parentNode; })[0];
+        }
+
+        // ── Carte dépliée ──
+        function show(cell) {
+            clearTimeout(closeTimer);
+            if (open === cell || !cell.isConnected) return;
+            hide();
+            var band = bandOf(cell);
+            var card = cell.rzItem.rzCard || (cell.rzItem.rzCard = cell.rzItem.querySelector('.rz-card'));
+            clearTimeout(card.rzBack);
+            card.classList.remove('is-open', 'is-live');
+            cell.appendChild(card);
+            open = cell;
+            if (band) { band.vel = 0; band.nudge = 0; }
+
+            // La carte part de la capsule, reste dans l'écran et recouvre toujours la capsule.
+            var box = cell.getBoundingClientRect();
+            var w = card.offsetWidth, h = card.offsetHeight, edge = 16, header = 76;
+            var left = Math.max(edge, Math.min(window.innerWidth - edge - w, box.left + (box.width - w) / 2));
+            var up = bands.length > 1 && band === bands[1];
+            var top = up ? box.height - h : 0;
+            top = Math.min(top, window.innerHeight - 12 - h - box.top);
+            top = Math.max(top, header - box.top);
+            top = Math.max(Math.min(box.height - h, 0), Math.min(0, top));
+            var dx = left - box.left;
+            var s = card.style;
+            s.left = dx.toFixed(1) + 'px';
+            s.top = top.toFixed(1) + 'px';
+            s.setProperty('--rz-ct', Math.max(0, -top).toFixed(1) + 'px');
+            s.setProperty('--rz-cb', Math.max(0, h + top - box.height).toFixed(1) + 'px');
+            s.setProperty('--rz-cl', Math.max(0, -dx).toFixed(1) + 'px');
+            s.setProperty('--rz-cr', Math.max(0, w + dx - box.width).toFixed(1) + 'px');
+            void card.offsetWidth;   // fixe le point de départ avant la transition
+            card.classList.add('is-open', 'is-live');
+            cell.classList.add('is-open');
+            if (band) band.el.classList.add('is-front');
+            cell.firstElementChild.setAttribute('aria-expanded', 'true');
+        }
+        function hide(now_) {
+            clearTimeout(openTimer);
+            clearTimeout(closeTimer);
+            if (!open) return;
+            var cell = open, card = cell.rzItem.rzCard;
+            open = null;
+            cell.classList.remove('is-open');
+            if (cell.parentNode) cell.parentNode.classList.remove('is-front');
+            cell.firstElementChild.setAttribute('aria-expanded', 'false');
+            card.classList.remove('is-open', 'is-live');
+            function back() { cell.rzItem.appendChild(card); }
+            if (now_ === true) back();
+            else card.rzBack = setTimeout(back, 260);
+        }
+        document.addEventListener('pointerdown', function (e) { if (open && !open.contains(e.target)) hide(); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || !open) return;
+            var cell = open;
+            if (cell.contains(document.activeElement)) {
+                muteFocus = true;
+                cell.firstElementChild.focus({ preventScroll: true });
+                muteFocus = false;
+            }
+            hide();
+        });
+
+        // ── Mouvement ──
         function tick(t) {
             raf = 0;
+            if (!onScreen) return;
+            raf = requestAnimationFrame(tick);
             var dt = Math.min(64, t - (last || t)) / 1000;
             last = t;
-            if (isStatic || !onScreen) return;
-            raf = requestAnimationFrame(tick);
-            if (drag) return;
-            var cur = grid.scrollLeft;
-            if (Math.abs(cur - pos) > 1.5) pos = cur;   // le visiteur a fait défiler lui-même
-            var p = pos;
-            if (nudge) {
-                var move = Math.abs(nudge) < 0.5 ? nudge : nudge * (1 - Math.exp(-dt * 9));
-                p += move; nudge -= move;
-            }
-            if (running()) p += SPEED * dt;
-            if (p !== pos) set(wrap(p));
+            var go = !reduced() && !userPaused && !open && !drag && now() >= idleUntil;
+            bands.forEach(function (band) {
+                if (!band.loop || (drag && drag.band === band)) return;
+                var target = go && !band.hover ? band.dir * SPEED : 0;
+                band.vel += (target - band.vel) * (1 - Math.exp(-dt * 5));   // ralentit et repart en douceur
+                if (Math.abs(band.vel) < 0.5 && !target) band.vel = 0;
+                var move = band.vel * dt;
+                if (band.nudge) {
+                    var n = Math.abs(band.nudge) < 0.5 ? band.nudge : band.nudge * (1 - Math.exp(-dt * 9));
+                    move += n; band.nudge -= n;
+                }
+                if (move) place(band, band.pos + move);
+            });
         }
-        function start() {
-            if (!raf && onScreen && !isStatic) { last = 0; raf = requestAnimationFrame(tick); }
-        }
+        function start() { if (!raf && onScreen) { last = 0; raf = requestAnimationFrame(tick); } }
 
-        // Geste natif (doigt, pavé tactile, clavier) : suspend l'avance et garde la boucle sans fin.
-        grid.addEventListener('scroll', function () {
-            var cur = grid.scrollLeft;
-            if (isStatic || drag || Math.abs(cur - pos) <= 1.5) return;
-            idle();
-            if (cur >= loop) set(cur - loop);
-            else if (cur <= 0) set(cur + loop);
-            else pos = cur;
-        }, { passive: true });
-        grid.addEventListener('wheel', function (e) {
-            if (isStatic || !e.deltaX) return;
-            idle();
-            if (e.deltaX < 0 && grid.scrollLeft + e.deltaX <= 0) set(grid.scrollLeft + loop);
-        }, { passive: true });
-        grid.addEventListener('touchstart', function () { idle(); }, { passive: true });
-
-        // Survol (souris) et focus clavier : pause.
-        grid.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
-        grid.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hover = false; });
-        grid.addEventListener('focusin', function () { focus = true; });
-        grid.addEventListener('focusout', function (e) { if (!grid.contains(e.relatedTarget)) focus = false; });
-
-        // Glisser à la souris. Un glisser n'ouvre pas le site de la carte.
-        grid.addEventListener('dragstart', function (e) { e.preventDefault(); });
-        grid.addEventListener('pointerdown', function (e) {
-            if (isStatic || e.pointerType !== 'mouse' || e.button !== 0) return;
-            nudge = 0;
-            drag = { x: e.clientX, from: grid.scrollLeft, moved: false };
-        });
+        // Glisser à la souris ou au doigt. Un glisser n'ouvre pas de carte.
         window.addEventListener('pointermove', function (e) {
             if (!drag) return;
             var dx = e.clientX - drag.x;
-            if (!drag.moved && Math.abs(dx) < 5) return;
-            if (!drag.moved) { drag.moved = true; grid.classList.add('is-dragging'); }
-            var p = drag.from - dx;
-            while (p >= loop) { p -= loop; drag.from -= loop; }
-            while (p < 0) { p += loop; drag.from += loop; }
-            set(p);
+            if (!drag.moved) {
+                if (Math.abs(dx) < 6) return;
+                drag.moved = true;
+                hide();
+                stage.classList.add('is-dragging');
+            }
+            var t = now();
+            if (t > drag.lastT) drag.v = (drag.lastX - e.clientX) / (t - drag.lastT) * 1000;
+            drag.lastX = e.clientX; drag.lastT = t;
+            place(drag.band, drag.from - dx);
         });
         function endDrag() {
             if (!drag) return;
             if (drag.moved) {
                 var block = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
-                grid.addEventListener('click', block, true);
-                setTimeout(function () { grid.removeEventListener('click', block, true); }, 0);
+                stage.addEventListener('click', block, true);
+                setTimeout(function () { stage.removeEventListener('click', block, true); }, 0);
+                if (!reduced() && now() - drag.lastT < 80) drag.band.vel = Math.max(-1400, Math.min(1400, drag.v));
                 idle(1500);
             }
-            grid.classList.remove('is-dragging');
+            stage.classList.remove('is-dragging');
             drag = null;
         }
         window.addEventListener('pointerup', endDrag);
         window.addEventListener('pointercancel', endDrag);
 
-        // Flèches : une carte de plus ou de moins. Bouton pause / lecture.
+        // Flèches : chaque bande avance (ou recule) d'une capsule dans son propre sens. Bouton pause / lecture.
         if (nav) {
+            each(nav.querySelectorAll('button'), function (btn) { btn.setAttribute('aria-controls', 'rz-bands'); });
             each(nav.querySelectorAll('[data-rz-step]'), function (btn) {
                 btn.addEventListener('click', function () {
-                    var first = visible(items)[0];
-                    var step = (first ? first.offsetWidth : 300) + gap;
                     var dir = Number(btn.getAttribute('data-rz-step')) || 1;
+                    hide();
                     idle(3500);
-                    if (reduced()) { set(wrap(grid.scrollLeft + dir * step)); return; }
-                    nudge += dir * step;
+                    bands.forEach(function (band) {
+                        if (!band.loop) return;
+                        if (reduced()) place(band, band.pos + dir * band.dir * band.step);
+                        else band.nudge += dir * band.dir * band.step;
+                    });
                     start();
                 });
             });
-            nav.hidden = false;
         }
         if (playBtn) playBtn.addEventListener('click', function () {
             userPaused = !userPaused;
@@ -364,22 +487,30 @@
         });
         if (reduced() && playBtn) playBtn.hidden = true;   // rien ne défile seul : pas de bouton pause
 
+        build();
         if ('IntersectionObserver' in window) {
+            if (!reduced()) stage.classList.add('is-waiting');
             new IntersectionObserver(function (entries) {
                 onScreen = entries[entries.length - 1].isIntersecting;
-                if (onScreen) start();
-            }, { threshold: 0 }).observe(grid);
-        } else { onScreen = true; }
-        if ('ResizeObserver' in window) new ResizeObserver(function () { measure(); start(); }).observe(grid);
-        else window.addEventListener('resize', function () { measure(); start(); });
+                if (onScreen) { stage.classList.remove('is-waiting'); start(); }
+                else hide();
+            }, { threshold: 0 }).observe(stage);
+        } else { onScreen = true; start(); }
+        var onResize = function () {
+            if (stage.clientWidth === width) return;   // hauteur seule (filtres) : rien à recalculer
+            hide(true);
+            measure();
+        };
+        if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(stage);
+        else window.addEventListener('resize', onResize);
         document.addEventListener('visibilitychange', function () { last = 0; });
 
-        measure();
-        start();
         return {
-            reset: function () { nudge = 0; pos = 0; measure(); set(0); start(); }
+            stage: stage,
+            render: function (next) { list = next; build(); }
         };
     })();
+    var stage = strip.stage;
 
     // 2. Filtres : « Montrez-moi des projets comme le mien ».
     var filters = root.querySelector('.rz-filters');
@@ -408,19 +539,7 @@
     });
 
     function show(filter) {
-        var n = 0;
-        all.forEach(function (it) {
-            var on = matches(it, filter);
-            it.hidden = !on;
-            it.classList.remove('is-entering');
-            if (on) it.style.setProperty('--rz-i', Math.min(n++, 5));
-        });
-        stopReveal();   // après un choix de filtre, toutes les cartes retenues entrent ensemble
-        strip.reset();
-        if (!reduced()) {
-            void grid.offsetWidth;   // relance l'animation d'entrée
-            all.forEach(function (it) { if (!it.hidden) it.classList.add('is-entering'); });
-        }
+        strip.render(items.filter(function (it) { return matches(it, filter); }));
         return countFor(filter);
     }
 
@@ -463,8 +582,8 @@
 
     function endResize() {
         clearTimeout(sizeTimer);
-        grid.style.height = '';
-        grid.classList.remove('is-resizing');
+        stage.style.height = '';
+        stage.classList.remove('is-resizing');
     }
 
     function select(filter) {
@@ -479,24 +598,24 @@
 
         if (reduced()) {
             endResize();
-            grid.classList.remove('is-switching');
+            stage.classList.remove('is-switching');
             announce(filter, show(filter));
             return;
         }
-        // Fondu de sortie, puis nouvelles cartes en cascade et hauteur de grille animée (la page ne saute pas).
-        grid.classList.add('is-switching');
+        // Fondu de sortie, puis nouvelles bandes et hauteur animée (la page ne saute pas).
+        stage.classList.add('is-switching');
         switchTimer = setTimeout(function () {
-            var from = grid.getBoundingClientRect().height;
+            var from = stage.getBoundingClientRect().height;
             endResize();
             var n = show(filter);
-            var to = grid.getBoundingClientRect().height;
-            grid.classList.remove('is-switching');
+            var to = stage.getBoundingClientRect().height;
+            stage.classList.remove('is-switching');
             announce(filter, n);
             if (Math.abs(to - from) < 2) return;
-            grid.classList.add('is-resizing');
-            grid.style.height = from + 'px';
-            void grid.offsetWidth;
-            grid.style.height = to + 'px';
+            stage.classList.add('is-resizing');
+            stage.style.height = from + 'px';
+            void stage.offsetWidth;
+            stage.style.height = to + 'px';
             sizeTimer = setTimeout(endResize, 420);
         }, 200);
     }
@@ -508,19 +627,7 @@
         });
     }
 
-    // 3. Écran tactile (pas de survol) : la capture défile toute seule quand la carte passe au centre de l'écran.
-    var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
-    if (!canHover && !reduced() && 'IntersectionObserver' in window) {
-        var live = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-                var card = e.target.querySelector('.rz-card');
-                if (card) card.classList.toggle('is-live', e.isIntersecting);
-            });
-        }, { rootMargin: '-30% -30% -30% -30%', threshold: 0 });
-        all.forEach(function (it) { live.observe(it); });
-    }
-
-    // 4. Témoignages : rien n'apparaît tant que TESTIMONIALS est vide.
+    // 3. Témoignages : rien n'apparaît tant que TESTIMONIALS est vide.
     var quotes = root.querySelector('.rz-quotes');
     var quoteList = quotes && quotes.querySelector('.rz-quotes-list');
     var valid = TESTIMONIALS.filter(function (t) {
@@ -546,10 +653,10 @@
         quotes.hidden = false;
     }
 
-    // 5. Suivi : sites clients ouverts, appel « Lancer mon projet ».
+    // 4. Suivi : sites clients ouverts, appel « Lancer mon projet ».
     each(root.querySelectorAll('.rz-link'), function (link) {
         link.addEventListener('click', function () {
-            var item = link.closest('.rz-item');
+            var item = link.closest('[data-slug]');
             track('cta_click', { id: 'realisations_site_' + (item ? item.getAttribute('data-slug') : '') });
         });
     });
