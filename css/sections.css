@@ -95,6 +95,34 @@
 .of-media { position: relative; aspect-ratio: 16 / 8; overflow: hidden; background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--yx-line); }
 .of-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--of-ease); }
 .of-card:hover .of-media img, .of-card:focus-within .of-media img { transform: scale(1.04); }
+/* Vrais sites livrés, sur ordinateur et téléphone. --u = 1 % de la largeur de la scène 16:9,
+   toujours contenue dans le cadre, quelle que soit la forme de la carte. */
+.of-dev {
+    aspect-ratio: 16 / 9; container-type: size; display: grid; place-items: center;
+    background: radial-gradient(85% 80% at 50% 108%, #4a3a1c 0, #211c13 46%, #121214 100%);
+}
+.of-dev-stage { --u: min(1cqw, 1.7778cqh); position: relative; width: calc(var(--u) * 100); height: calc(var(--u) * 56.25); }
+.of-dev-lap, .of-dev-tel { position: absolute; transition: transform 0.6s var(--of-ease); }
+.of-dev-lap { left: 9%; top: 11%; width: 70%; }
+.of-dev .of-dev-lap img {
+    height: auto; aspect-ratio: 16 / 10; border: calc(var(--u) * 1.1) solid #0b0b0d;
+    border-radius: calc(var(--u) * 2.2) calc(var(--u) * 2.2) 0 0;
+    box-shadow: 0 0 0 1px #4b4b50, 0 calc(var(--u) * 5) calc(var(--u) * 8) calc(var(--u) * -3) #000;
+}
+.of-dev-lap::after {
+    content: ''; display: block; position: relative; height: calc(var(--u) * 2.1); margin: 0 -6.5%;
+    border-radius: calc(var(--u) * 0.3) calc(var(--u) * 0.3) calc(var(--u) * 2) calc(var(--u) * 2);
+    background: linear-gradient(#b9babf, #77787d 35%, #3a3b3f);
+    box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * -1) rgba(0, 0, 0, 0.9);
+}
+.of-dev-tel { right: 6.5%; bottom: 8%; width: 17.5%; }
+.of-dev .of-dev-tel img {
+    height: auto; border: calc(var(--u) * 0.75) solid #0b0b0d; border-radius: calc(var(--u) * 3);
+    box-shadow: 0 0 0 1px #6b6b70, 0 calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * -1) #000;
+}
+.of-card:hover .of-dev img, .of-card:focus-within .of-dev img { transform: none; }
+.of-card:hover .of-dev-lap, .of-card:focus-within .of-dev-lap { transform: translateY(-1.5%); }
+.of-card:hover .of-dev-tel, .of-card:focus-within .of-dev-tel { transform: translateY(-5%); }
 .of-logo {
     display: grid; place-items: center; padding: 22px 28px;
     background:
@@ -228,6 +256,8 @@ html.of-modal-open, html.of-modal-open body { overflow: hidden; }
     .of-panel.is-entering, .of-panel.is-entering .of-item { animation: none; }
     .of-card:hover, .of-card:focus-within, .of-switch:hover, .of-tab:active .of-tab-ico { transform: none; }
     .of-card:hover .of-media img, .of-card:focus-within .of-media img { transform: none; }
+    .of-dev-lap, .of-dev-tel { transition: none; }
+    .of-card:hover :is(.of-dev-lap, .of-dev-tel), .of-card:focus-within :is(.of-dev-lap, .of-dev-tel) { transform: none; }
     .of-card:hover .of-more .of-arrow, .of-more:focus-visible .of-arrow, .of-go:hover .of-arrow, .of-card:hover a.of-more .of-arrow { transform: none; }
 }
 
@@ -246,6 +276,10 @@ html[data-theme="light"] .of-tab[aria-selected="true"] .of-tab-ico { color: #fff
 html[data-theme="light"] .of-card { box-shadow: 0 18px 40px -26px rgba(20, 30, 60, 0.35); }
 html[data-theme="light"] .of-card:hover, html[data-theme="light"] .of-card:focus-within { box-shadow: 0 26px 50px -28px rgba(var(--of-accent), 0.55); }
 html[data-theme="light"] .of-media { background: rgba(255, 255, 255, 0.6); }
+html[data-theme="light"] .of-dev { background: radial-gradient(85% 80% at 50% 108%, #e3cfa2 0, #efe6d2 46%, #f4f2ee 100%); }
+html[data-theme="light"] .of-dev .of-dev-lap img { box-shadow: 0 0 0 1px #8e8f94, 0 calc(var(--u) * 5) calc(var(--u) * 8) calc(var(--u) * -3) rgba(40, 28, 6, 0.5); }
+html[data-theme="light"] .of-dev-lap::after { background: linear-gradient(#e9eaec, #c3c4c8 35%, #8f9095); box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * -1) rgba(40, 28, 6, 0.4); }
+html[data-theme="light"] .of-dev .of-dev-tel img { box-shadow: 0 0 0 1px #8e8f94, 0 calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * -1) rgba(40, 28, 6, 0.55); }
 html[data-theme="light"] .of-logo {
     background: radial-gradient(90% 120% at 50% 0%, rgba(var(--of-tint, 242, 193, 78), 0.16), transparent 70%), rgba(255, 255, 255, 0.75);
 }
