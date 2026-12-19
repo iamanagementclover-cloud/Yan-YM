@@ -134,6 +134,7 @@
 /* Deux logiciels côte à côte : bandeau de logo plus bas, logo un peu plus grand */
 .of-grid-2 .of-media { aspect-ratio: auto; height: clamp(150px, 14vw, 190px); }
 .of-grid-2 .of-logo img { max-height: 76px; max-width: 60%; }
+.of-grid-2 .of-dev { aspect-ratio: 2 / 1; height: auto; }
 
 .of-body { display: flex; flex-direction: column; flex: 1 1 auto; padding: 22px 24px 24px; }
 .of-kicker { font: 500 11px/1.35 'Space Grotesk', sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--yx-cyan); }
